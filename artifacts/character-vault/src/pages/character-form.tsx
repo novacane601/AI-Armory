@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, Save, Loader2, Upload, X } from "lucide-react";
 import { Link } from "wouter";
 import { useUpload } from "@/hooks/use-upload";
@@ -152,19 +153,37 @@ export default function CharacterForm({ characterId }: Props) {
                 <Label htmlFor="age">Age</Label>
                 <Input
                   id="age"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={120}
                   value={form.age}
-                  onChange={(e) => handleChange("age", e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === "" || (Number(val) >= 0 && Number(val) <= 120)) {
+                      handleChange("age", val);
+                    }
+                  }}
                   placeholder="e.g. 28"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="gender">Gender</Label>
-                <Input
-                  id="gender"
+                <Select
                   value={form.gender}
-                  onChange={(e) => handleChange("gender", e.target.value)}
-                  placeholder="e.g. Male"
-                />
+                  onValueChange={(val) => handleChange("gender", val)}
+                >
+                  <SelectTrigger id="gender">
+                    <SelectValue placeholder="Select gender" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
+                    <SelectItem value="Non-Binary">Non-Binary</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                    <SelectItem value="Prefer Not to Say">Prefer Not to Say</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div className="space-y-2">
