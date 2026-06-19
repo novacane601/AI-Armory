@@ -17,6 +17,7 @@ import {
   useDeleteRelationship,
   useListCharacterImages,
   useAddCharacterImage,
+  useUpdateCharacterImage,
   useDeleteCharacterImage,
   useGetVoiceProfile,
   useUpsertVoiceProfile,
@@ -72,6 +73,7 @@ import {
   Plus,
   Check,
   Image,
+  Images,
   Music,
   Video,
   MessageSquare,
@@ -87,6 +89,9 @@ import {
   Save,
   Loader2,
   Upload,
+  Shield,
+  Sparkles,
+  ImageOff,
 } from "lucide-react";
 import { useUpload } from "@/hooks/use-upload";
 
@@ -147,7 +152,7 @@ type Character = {
   catchphrases?: string | null;
 };
 
-function buildAutoPrompt(type: string, char: Character): string {
+function buildAutoPrompt(type: string, char: Character, officialImageUrl?: string, variationUrls?: string[]): string {
   const name = char.name;
   const age = char.age ? `${char.age}-year-old` : "";
   const gender = char.gender ?? "";
@@ -157,6 +162,10 @@ function buildAutoPrompt(type: string, char: Character): string {
   const voice = char.voiceInfo ?? "";
   const catchphrases = char.catchphrases ?? "";
   const descriptor = [age, gender].filter(Boolean).join(" ");
+
+  const officialReminder = officialImageUrl
+    ? `\n\n⚠️ IMPORTANT: Generated images must match the official appearance reference. Maintain exact consistency with the character's established look — same face, hair, skin tone, and distinctive features.`
+    : "";
 
   if (type === "image_generator") {
     const parts: string[] = [];
@@ -172,7 +181,8 @@ function buildAutoPrompt(type: string, char: Character): string {
     }
     if (voice) parts.push(`aura: ${voice.split(/[,\n]/)[0].trim()}`);
     parts.push("photorealistic, ultra-detailed, professional studio lighting, sharp focus, 8K resolution, cinematic color grading");
-    return parts.filter(Boolean).join(", ");
+    const base = parts.filter(Boolean).join(", ");
+    return base + officialReminder;
   }
 
   if (type === "suno_music") {
@@ -206,6 +216,9 @@ function buildAutoPrompt(type: string, char: Character): string {
     if (personality) lines.push(`Personality:\n${personality}`);
     if (voice) lines.push(`How you speak:\n${voice}`);
     if (catchphrases) lines.push(`Your signature phrases:\n${catchphrases}`);
+    if (officialImageUrl) {
+      lines.push(`Visual identity:\nYour official appearance has been established. When describing yourself, match this look exactly. Maintain absolute visual consistency across all generated content.`);
+    }
     lines.push(`Instructions:\nStay in character at all times. Speak, think, and respond exactly as ${name} would. Never break character or acknowledge that you are an AI.`);
     return lines.join("\n\n");
   }
@@ -225,7 +238,8 @@ function buildAutoPrompt(type: string, char: Character): string {
     }
     if (voice) parts.push(`presence: ${voice.split(/[,\n]/)[0].trim()}`);
     parts.push("cinematic wide shot, 4K, dramatic lighting, slow-motion reveal, epic score");
-    return parts.filter(Boolean).join(", ");
+    const base = parts.filter(Boolean).join(", ");
+    return base + officialReminder;
   }
 
   return "";
@@ -292,6 +306,7 @@ export default function CharacterDetail() {
   const createRelationship = useCreateRelationship();
   const deleteRelationship = useDeleteRelationship();
   const addImage = useAddCharacterImage();
+  const updateImage = useUpdateCharacterImage();
   const deleteImage = useDeleteCharacterImage();
   const upsertVoice = useUpsertVoiceProfile();
 
@@ -571,6 +586,11 @@ export default function CharacterDetail() {
       <Tabs defaultValue="profile" className="space-y-4">
         <TabsList className="bg-card border border-border flex-wrap h-auto gap-1 p-1">
           <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="images" className="gap-1.5">
+            <Images className="h-3.5 w-3.5" />
+            Images
+            {images && images.length > 0 && <span className="ml-0.5 text-xs bg-primary/20 text-primary rounded-full px-1.5">{images.length}</span>}
+          </TabsTrigger>
           <TabsTrigger value="prompts">
             Prompt Studio
           </TabsTrigger>
@@ -629,110 +649,234 @@ export default function CharacterDetail() {
               )}
             </div>
 
-            {/* Profile Image & Reference Images */}
+            {/* Profile Image */}
             <div className="space-y-4">
-              {character.profileImageUrl && (
+              {character.profileImageUrl ? (
                 <Card className="overflow-hidden">
                   <div className="aspect-square">
                     <img src={character.profileImageUrl} alt={character.name} className="w-full h-full object-cover" />
                   </div>
                 </Card>
-              )}
-
-              <Card>
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Reference Images</CardTitle>
-                    <Dialog open={newImageOpen} onOpenChange={(o) => { setNewImageOpen(o); if (!o) { setNewImageUrl(""); setNewImageLabel(""); } }}>
-                      <DialogTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0"><Plus className="h-4 w-4" /></Button>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader><DialogTitle>Add Reference Image</DialogTitle></DialogHeader>
-                        <div className="space-y-4 pt-2">
-                          <div className="space-y-2">
-                            <Label>Upload from Device</Label>
-                            <div className="flex items-center gap-2">
-                              <input
-                                ref={imageFileRef}
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={handleImageFileChange}
-                              />
-                              <Button
-                                type="button"
-                                variant="outline"
-                                className="gap-2 w-full"
-                                onClick={() => imageFileRef.current?.click()}
-                                disabled={imageUploading}
-                              >
-                                {imageUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                                {imageUploading ? "Reading image…" : "Choose Photo"}
-                              </Button>
-                            </div>
-                            {newImageUrl.startsWith("data:") && (
-                              <div className="w-20 h-20 rounded-md overflow-hidden border border-border">
-                                <img src={newImageUrl} alt="preview" className="w-full h-full object-cover" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="relative flex items-center gap-2">
-                            <div className="flex-1 h-px bg-border" />
-                            <span className="text-xs text-muted-foreground">or paste URL</span>
-                            <div className="flex-1 h-px bg-border" />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Image URL</Label>
-                            <Input
-                              value={newImageUrl.startsWith("data:") ? "" : newImageUrl}
-                              onChange={(e) => setNewImageUrl(e.target.value)}
-                              placeholder="https://..."
-                              disabled={newImageUrl.startsWith("data:")}
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Label (optional)</Label>
-                            <Input value={newImageLabel} onChange={(e) => setNewImageLabel(e.target.value)} placeholder="e.g. Outfit reference" />
-                          </div>
-                          <div className="flex justify-end gap-2">
-                            <Button variant="outline" onClick={() => setNewImageOpen(false)}>Cancel</Button>
-                            <Button onClick={handleAddImageUrl} disabled={!newImageUrl.trim()}>Add Image</Button>
-                          </div>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
+              ) : (
+                <Card className="overflow-hidden">
+                  <div className="aspect-square flex items-center justify-center bg-muted">
+                    <p className="text-4xl font-bold text-muted-foreground/20">{character.name[0]}</p>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  {images && images.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-2">
-                      {images.map((img) => (
-                        <div key={img.id} className="relative group">
-                          <div className="aspect-square rounded-md overflow-hidden bg-muted">
-                            <img src={img.url} alt={img.label ?? "Reference"} className="w-full h-full object-cover" />
-                          </div>
-                          {img.label && <p className="text-xs text-muted-foreground mt-1 truncate">{img.label}</p>}
-                          <button
-                            onClick={() => deleteImage.mutate({ id: characterId, imageId: img.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) }) })}
-                            className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground text-center py-4">No reference images yet</p>
-                  )}
-                </CardContent>
-              </Card>
+                </Card>
+              )}
+              {images && images.length > 0 && (
+                <p className="text-xs text-muted-foreground text-center">
+                  {images.length} reference image{images.length !== 1 ? "s" : ""} — see <span className="text-primary">Images</span> tab
+                </p>
+              )}
             </div>
           </div>
         </TabsContent>
 
+        {/* Reference Images Tab */}
+        <TabsContent value="images" className="space-y-4">
+          {/* Upload dialog reuse */}
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <p className="text-sm text-muted-foreground">
+                Mark one image as <span className="text-primary font-medium">Official Appearance</span> — it will be referenced in Prompt Studio when generating AI content.
+              </p>
+            </div>
+            <Dialog open={newImageOpen} onOpenChange={(o) => { setNewImageOpen(o); if (!o) { setNewImageUrl(""); setNewImageLabel(""); } }}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="gap-2 shrink-0">
+                  <Plus className="h-4 w-4" /> Add Image
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader><DialogTitle>Add Reference Image</DialogTitle></DialogHeader>
+                <div className="space-y-4 pt-2">
+                  <div className="space-y-2">
+                    <Label>Upload from Device</Label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={imageFileRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleImageFileChange}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="gap-2 w-full"
+                        onClick={() => imageFileRef.current?.click()}
+                        disabled={imageUploading}
+                      >
+                        {imageUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                        {imageUploading ? "Uploading…" : "Choose Photo"}
+                      </Button>
+                    </div>
+                    {newImageUrl && !newImageUrl.startsWith("http") && (
+                      <div className="w-20 h-20 rounded-md overflow-hidden border border-border">
+                        <img src={newImageUrl} alt="preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="relative flex items-center gap-2">
+                    <div className="flex-1 h-px bg-border" />
+                    <span className="text-xs text-muted-foreground">or paste URL</span>
+                    <div className="flex-1 h-px bg-border" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Image URL</Label>
+                    <Input
+                      value={newImageUrl.startsWith("http") ? newImageUrl : ""}
+                      onChange={(e) => setNewImageUrl(e.target.value)}
+                      placeholder="https://..."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Label (optional)</Label>
+                    <Input value={newImageLabel} onChange={(e) => setNewImageLabel(e.target.value)} placeholder="e.g. Outfit reference, Stage look" />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setNewImageOpen(false)}>Cancel</Button>
+                    <Button onClick={handleAddImageUrl} disabled={!newImageUrl.trim()}>Add Image</Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {/* Official Appearance */}
+          {(() => {
+            const official = (images ?? []).find((img) => img.role === "official");
+            const variations = (images ?? []).filter((img) => img.role === "variation");
+            const references = (images ?? []).filter((img) => img.role === "reference");
+            const allImages = images ?? [];
+
+            if (allImages.length === 0) {
+              return (
+                <div className="py-16 text-center border border-dashed rounded-lg">
+                  <ImageOff className="h-8 w-8 mx-auto mb-3 text-muted-foreground/40" />
+                  <p className="font-medium text-muted-foreground">No reference images yet</p>
+                  <p className="text-sm text-muted-foreground mt-1">Add images to build a visual reference gallery for this character.</p>
+                </div>
+              );
+            }
+
+            return (
+              <div className="space-y-6">
+                {/* Official Appearance section */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-primary" />
+                    <h3 className="text-sm font-semibold">Official Appearance</h3>
+                    <span className="text-xs text-muted-foreground">— used in Prompt Studio</span>
+                  </div>
+                  {official ? (
+                    <div className="relative group rounded-xl overflow-hidden border border-primary/40 bg-primary/5">
+                      <div className="aspect-video sm:aspect-square max-w-sm mx-auto sm:max-w-none sm:w-48">
+                        <img src={official.url} alt={official.label ?? "Official"} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="absolute top-2 left-2">
+                        <Badge className="bg-primary text-primary-foreground text-xs gap-1">
+                          <Shield className="h-3 w-3" /> Official
+                        </Badge>
+                      </div>
+                      <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="h-7 text-xs px-2"
+                          onClick={() => updateImage.mutate({ id: characterId, imageId: official.id, data: { role: "variation" } }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) }) })}
+                        >
+                          Demote
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button size="sm" variant="destructive" className="h-7 w-7 p-0"><Trash2 className="h-3.5 w-3.5" /></Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader><AlertDialogTitle>Delete this image?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => deleteImage.mutate({ id: characterId, imageId: official.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) }) })} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                      {official.label && (
+                        <div className="px-3 py-2 border-t border-primary/20">
+                          <p className="text-xs text-muted-foreground">{official.label}</p>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3 p-4 border border-dashed rounded-lg text-muted-foreground">
+                      <Shield className="h-5 w-5 shrink-0 opacity-40" />
+                      <p className="text-sm">No official appearance set. Hover any image below and click <strong>Set Official</strong> to designate it.</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Approved Variations */}
+                {variations.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-amber-400" />
+                      <h3 className="text-sm font-semibold">Approved Variations</h3>
+                      <span className="text-xs text-muted-foreground">— alternate looks</span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      {variations.map((img) => (
+                        <ImageCard
+                          key={img.id}
+                          img={img}
+                          characterId={characterId}
+                          queryClient={queryClient}
+                          updateImage={updateImage}
+                          deleteImage={deleteImage}
+                          getListCharacterImagesQueryKey={getListCharacterImagesQueryKey}
+                          badge={<Badge variant="outline" className="text-xs text-amber-400 border-amber-400/40 gap-1"><Sparkles className="h-3 w-3" />Variation</Badge>}
+                          hasOfficial={!!official}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Reference Images */}
+                {references.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Images className="h-4 w-4 text-muted-foreground" />
+                      <h3 className="text-sm font-semibold">Reference Gallery</h3>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      {references.map((img) => (
+                        <ImageCard
+                          key={img.id}
+                          img={img}
+                          characterId={characterId}
+                          queryClient={queryClient}
+                          updateImage={updateImage}
+                          deleteImage={deleteImage}
+                          getListCharacterImagesQueryKey={getListCharacterImagesQueryKey}
+                          hasOfficial={!!official}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+        </TabsContent>
+
         {/* Prompt Studio Tab */}
         <TabsContent value="prompts" className="space-y-3">
+          {(() => {
+            const officialImage = (images ?? []).find((img) => img.role === "official");
+            const variationImages = (images ?? []).filter((img) => img.role === "variation");
+            return (
+          <>
           <div className="flex items-center justify-between flex-wrap gap-2">
             <p className="text-sm text-muted-foreground">Auto-generated from {character.name}'s profile — copy and paste directly into your AI tools</p>
             <Link href={`/characters/${characterId}/edit`}>
@@ -743,6 +887,29 @@ export default function CharacterDetail() {
             </Link>
           </div>
 
+          {/* Official appearance banner */}
+          {officialImage ? (
+            <div className="flex items-center gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5">
+              <div className="w-12 h-12 rounded-md overflow-hidden shrink-0 border border-primary/30">
+                <img src={officialImage.url} alt="Official" className="w-full h-full object-cover" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
+                  <Shield className="h-3.5 w-3.5" /> Official Appearance Linked
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {officialImage.label || "Reference image"} — prompts include a reminder to match this look.
+                  {variationImages.length > 0 && ` +${variationImages.length} approved variation${variationImages.length !== 1 ? "s" : ""}.`}
+                </p>
+              </div>
+            </div>
+          ) : (images ?? []).length > 0 ? (
+            <div className="flex items-center gap-2 p-3 rounded-lg border border-dashed text-muted-foreground text-xs">
+              <Shield className="h-4 w-4 shrink-0 opacity-50" />
+              <span>No official appearance set. Go to the <Link href="#" onClick={(e) => { e.preventDefault(); (document.querySelector('[data-value="images"]') as HTMLElement)?.click(); }} className="text-primary underline">Images tab</Link> to mark one.</span>
+            </div>
+          ) : null}
+
           {!character.physicalAppearance && !character.personalityTraits && !character.backstory && !character.voiceInfo && (
             <div className="p-4 border border-dashed rounded-lg text-center text-muted-foreground text-sm">
               Fill in the character's profile (Appearance, Personality, Backstory, Voice Notes) to generate rich prompts.
@@ -752,7 +919,7 @@ export default function CharacterDetail() {
 
           <div className="grid grid-cols-1 gap-4">
             {PROMPT_CARDS.map((card) => {
-              const prompt = buildAutoPrompt(card.value, character as Character);
+              const prompt = buildAutoPrompt(card.value, character as Character, officialImage?.url, variationImages.map(v => v.url));
               const Icon = card.icon;
               const savedPrompts = (prompts ?? []).filter((p) => p.type === card.value);
               return (
@@ -860,6 +1027,9 @@ export default function CharacterDetail() {
               );
             })}
           </div>
+          </>
+            );
+          })()}
         </TabsContent>
 
         {/* Voice Profile Tab */}
@@ -1186,6 +1356,100 @@ export default function CharacterDetail() {
           )}
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+function ImageCard({
+  img,
+  characterId,
+  queryClient,
+  updateImage,
+  deleteImage,
+  getListCharacterImagesQueryKey,
+  badge,
+  hasOfficial,
+}: {
+  img: any;
+  characterId: number;
+  queryClient: any;
+  updateImage: any;
+  deleteImage: any;
+  getListCharacterImagesQueryKey: any;
+  badge?: React.ReactNode;
+  hasOfficial: boolean;
+}) {
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) });
+
+  return (
+    <div className="relative group rounded-lg overflow-hidden border border-border bg-card">
+      <div className="aspect-square">
+        <img src={img.url} alt={img.label ?? "Reference"} className="w-full h-full object-cover" />
+      </div>
+      {/* Role badge */}
+      {badge && (
+        <div className="absolute top-1.5 left-1.5">{badge}</div>
+      )}
+      {/* Hover controls */}
+      <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity p-2">
+        {!hasOfficial && img.role !== "official" && (
+          <Button
+            size="sm"
+            className="h-7 text-xs w-full gap-1.5"
+            onClick={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "official" } }, { onSuccess: invalidate })}
+          >
+            <Shield className="h-3 w-3" /> Set Official
+          </Button>
+        )}
+        {hasOfficial && img.role !== "official" && img.role !== "variation" && (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="h-7 text-xs w-full gap-1.5"
+            onClick={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "variation" } }, { onSuccess: invalidate })}
+          >
+            <Sparkles className="h-3 w-3" /> Mark Variation
+          </Button>
+        )}
+        {img.role === "variation" && (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="h-7 text-xs w-full"
+            onClick={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "reference" } }, { onSuccess: invalidate })}
+          >
+            Unmark Variation
+          </Button>
+        )}
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button size="sm" variant="destructive" className="h-7 text-xs w-full gap-1.5">
+              <Trash2 className="h-3 w-3" /> Delete
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this image?</AlertDialogTitle>
+              <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => deleteImage.mutate({ id: characterId, imageId: img.id }, { onSuccess: invalidate })}
+                className="bg-destructive text-destructive-foreground"
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+      {img.label && (
+        <div className="px-2 py-1 border-t border-border/60">
+          <p className="text-xs text-muted-foreground truncate">{img.label}</p>
+        </div>
+      )}
     </div>
   );
 }

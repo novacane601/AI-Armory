@@ -232,6 +232,40 @@ router.patch("/characters/:id/archive", async (req, res) => {
   res.json(serializeCharacter(updated));
 });
 
+router.patch("/characters/:id/images/:imageId", async (req, res) => {
+  const characterId = Number(req.params.id);
+  const imageId = Number(req.params.imageId);
+  if (!characterId || !imageId) {
+    res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+  const body = req.body as { role?: string; label?: string };
+  const [existing] = await db
+    .select()
+    .from(characterImagesTable)
+    .where(and(eq(characterImagesTable.id, imageId), eq(characterImagesTable.characterId, characterId)));
+  if (!existing) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+  // If setting to "official", demote any other "official" image to "reference"
+  if (body.role === "official") {
+    await db
+      .update(characterImagesTable)
+      .set({ role: "reference" })
+      .where(and(eq(characterImagesTable.characterId, characterId), eq(characterImagesTable.role, "official")));
+  }
+  const updateFields: Record<string, string> = {};
+  if (body.role) updateFields.role = body.role;
+  if (typeof body.label === "string") updateFields.label = body.label;
+  const [updated] = await db
+    .update(characterImagesTable)
+    .set(updateFields)
+    .where(eq(characterImagesTable.id, imageId))
+    .returning();
+  res.json(serializeImage(updated));
+});
+
 router.get("/characters/:id/master-prompt", async (req, res) => {
   const params = GetMasterPromptParams.safeParse({ id: Number(req.params.id) });
   if (!params.success) {

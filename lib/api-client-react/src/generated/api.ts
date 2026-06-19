@@ -25,6 +25,7 @@ import type {
   CharacterDetail,
   CharacterImage,
   CharacterImageInput,
+  CharacterImageUpdate,
   CharacterInput,
   CharacterStats,
   CharacterUpdate,
@@ -1917,6 +1918,80 @@ export const useAddCharacterImage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAddCharacterImageMutationOptions(options));
+    }
+
+export const getUpdateCharacterImageUrl = (id: number,
+    imageId: number,) => {
+
+
+
+
+  return `/api/characters/${id}/images/${imageId}`
+}
+
+/**
+ * @summary Update a reference image role or label
+ */
+export const updateCharacterImage = async (id: number,
+    imageId: number,
+    characterImageUpdate: CharacterImageUpdate, options?: RequestInit): Promise<CharacterImage> => {
+
+  return customFetch<CharacterImage>(getUpdateCharacterImageUrl(id,imageId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      characterImageUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateCharacterImageMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCharacterImage>>, TError,{id: number;imageId: number;data: BodyType<CharacterImageUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCharacterImage>>, TError,{id: number;imageId: number;data: BodyType<CharacterImageUpdate>}, TContext> => {
+
+const mutationKey = ['updateCharacterImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCharacterImage>>, {id: number;imageId: number;data: BodyType<CharacterImageUpdate>}> = (props) => {
+          const {id,imageId,data} = props ?? {};
+
+          return  updateCharacterImage(id,imageId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCharacterImageMutationResult = NonNullable<Awaited<ReturnType<typeof updateCharacterImage>>>
+    export type UpdateCharacterImageMutationBody = BodyType<CharacterImageUpdate>
+    export type UpdateCharacterImageMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a reference image role or label
+ */
+export const useUpdateCharacterImage = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCharacterImage>>, TError,{id: number;imageId: number;data: BodyType<CharacterImageUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCharacterImage>>,
+        TError,
+        {id: number;imageId: number;data: BodyType<CharacterImageUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateCharacterImageMutationOptions(options));
     }
 
 export const getDeleteCharacterImageUrl = (id: number,

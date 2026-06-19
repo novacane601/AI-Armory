@@ -5,8 +5,10 @@
  * Grind Pays Character Vault API
  * OpenAPI spec version: 0.1.0
  */
+import type { CharacterImageInputRole } from './characterImageInputRole';
 
 export interface CharacterImageInput {
   url: string;
   label?: string;
+  role?: CharacterImageInputRole;
 }

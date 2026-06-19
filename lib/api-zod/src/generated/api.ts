@@ -69,6 +69,7 @@ export const GetProjectResponse = zod.object({
   "characterId": zod.number(),
   "url": zod.string(),
   "label": zod.string().nullish(),
+  "role": zod.enum(['official', 'variation', 'reference']),
   "createdAt": zod.string()
 })).optional(),
   "prompts": zod.array(zod.object({
@@ -325,6 +326,7 @@ export const GetCharacterResponse = zod.object({
   "characterId": zod.number(),
   "url": zod.string(),
   "label": zod.string().nullish(),
+  "role": zod.enum(['official', 'variation', 'reference']),
   "createdAt": zod.string()
 })).optional(),
   "prompts": zod.array(zod.object({
@@ -509,6 +511,7 @@ export const ListCharacterImagesResponseItem = zod.object({
   "characterId": zod.number(),
   "url": zod.string(),
   "label": zod.string().nullish(),
+  "role": zod.enum(['official', 'variation', 'reference']),
   "createdAt": zod.string()
 })
 export const ListCharacterImagesResponse = zod.array(ListCharacterImagesResponseItem)
@@ -523,7 +526,31 @@ export const AddCharacterImageParams = zod.object({
 
 export const AddCharacterImageBody = zod.object({
   "url": zod.string(),
-  "label": zod.string().optional()
+  "label": zod.string().optional(),
+  "role": zod.enum(['official', 'variation', 'reference']).optional()
+})
+
+
+/**
+ * @summary Update a reference image role or label
+ */
+export const UpdateCharacterImageParams = zod.object({
+  "id": zod.coerce.number(),
+  "imageId": zod.coerce.number()
+})
+
+export const UpdateCharacterImageBody = zod.object({
+  "label": zod.string().optional(),
+  "role": zod.enum(['official', 'variation', 'reference']).optional()
+})
+
+export const UpdateCharacterImageResponse = zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "url": zod.string(),
+  "label": zod.string().nullish(),
+  "role": zod.enum(['official', 'variation', 'reference']),
+  "createdAt": zod.string()
 })
 
 

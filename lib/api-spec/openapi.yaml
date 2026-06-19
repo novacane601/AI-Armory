@@ -558,6 +558,36 @@ paths:
                 $ref: "#/components/schemas/CharacterImage"
 
   /characters/{id}/images/{imageId}:
+    patch:
+      operationId: updateCharacterImage
+      tags: [images]
+      summary: Update a reference image role or label
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: imageId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterImageUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterImage"
+        "404":
+          description: Not found
     delete:
       operationId: deleteCharacterImage
       tags: [images]
@@ -1018,7 +1048,7 @@ components:
 
     CharacterImage:
       type: object
-      required: [id, characterId, url, createdAt]
+      required: [id, characterId, url, role, createdAt]
       properties:
         id:
           type: integer
@@ -1028,6 +1058,9 @@ components:
           type: string
         label:
           type: ["string", "null"]
+        role:
+          type: string
+          enum: [official, variation, reference]
         createdAt:
           type: string
 
@@ -1039,6 +1072,18 @@ components:
           type: string
         label:
           type: string
+        role:
+          type: string
+          enum: [official, variation, reference]
+
+    CharacterImageUpdate:
+      type: object
+      properties:
+        label:
+          type: string
+        role:
+          type: string
+          enum: [official, variation, reference]
 
     Prompt:
       type: object

@@ -37,11 +37,14 @@ export const charactersTable = pgTable("characters", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const imageRoleEnum = pgEnum("image_role", ["official", "variation", "reference"]);
+
 export const characterImagesTable = pgTable("character_images", {
   id: serial("id").primaryKey(),
   characterId: integer("character_id").notNull().references(() => charactersTable.id, { onDelete: "cascade" }),
   url: text("url").notNull(),
   label: text("label"),
+  role: imageRoleEnum("role").notNull().default("reference"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

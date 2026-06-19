@@ -49,12 +49,22 @@ export const CharacterDetailStatus = {
   archived: 'archived',
 } as const;
 
+export type CharacterImageRole = typeof CharacterImageRole[keyof typeof CharacterImageRole];
+
+
+export const CharacterImageRole = {
+  official: 'official',
+  variation: 'variation',
+  reference: 'reference',
+} as const;
+
 export interface CharacterImage {
   id: number;
   characterId: number;
   url: string;
   /** @nullable */
   label?: string | null;
+  role: CharacterImageRole;
   createdAt: string;
 }
 
@@ -182,9 +192,33 @@ export interface MasterPrompt {
   prompt: string;
 }
 
+export type CharacterImageInputRole = typeof CharacterImageInputRole[keyof typeof CharacterImageInputRole];
+
+
+export const CharacterImageInputRole = {
+  official: 'official',
+  variation: 'variation',
+  reference: 'reference',
+} as const;
+
 export interface CharacterImageInput {
   url: string;
   label?: string;
+  role?: CharacterImageInputRole;
+}
+
+export type CharacterImageUpdateRole = typeof CharacterImageUpdateRole[keyof typeof CharacterImageUpdateRole];
+
+
+export const CharacterImageUpdateRole = {
+  official: 'official',
+  variation: 'variation',
+  reference: 'reference',
+} as const;
+
+export interface CharacterImageUpdate {
+  label?: string;
+  role?: CharacterImageUpdateRole;
 }
 
 export type PromptInputType = typeof PromptInputType[keyof typeof PromptInputType];

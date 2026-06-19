@@ -5,6 +5,7 @@
  * Grind Pays Character Vault API
  * OpenAPI spec version: 0.1.0
  */
+import type { CharacterImageRole } from './characterImageRole';
 
 export interface CharacterImage {
   id: number;
@@ -12,5 +13,6 @@ export interface CharacterImage {
   url: string;
   /** @nullable */
   label?: string | null;
+  role: CharacterImageRole;
   createdAt: string;
 }
