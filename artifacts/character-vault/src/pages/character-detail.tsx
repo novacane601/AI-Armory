@@ -655,9 +655,9 @@ export default function CharacterDetail() {
                 </Card>
               )}
               {(character.consistentFeatures || character.variableElements) && (
-                <Card className="border-amber-500/30 bg-amber-500/5">
+                <Card className="border-primary/20 bg-primary/5">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm text-amber-400 uppercase tracking-wider">Appearance Consistency</CardTitle>
+                    <CardTitle className="text-sm text-primary uppercase tracking-wider">Appearance Consistency</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {character.consistentFeatures && (
@@ -854,7 +854,7 @@ export default function CharacterDetail() {
                 {variations.length > 0 && (
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-amber-400" />
+                      <Sparkles className="h-4 w-4 text-primary" />
                       <h3 className="text-sm font-semibold">Approved Variations</h3>
                       <span className="text-xs text-muted-foreground">— alternate looks</span>
                     </div>
@@ -868,7 +868,7 @@ export default function CharacterDetail() {
                           updateImage={updateImage}
                           deleteImage={deleteImage}
                           getListCharacterImagesQueryKey={getListCharacterImagesQueryKey}
-                          badge={<Badge variant="outline" className="text-xs text-amber-400 border-amber-400/40 gap-1"><Sparkles className="h-3 w-3" />Variation</Badge>}
+                          badge={<Badge variant="outline" className="text-xs text-primary border-primary/40 gap-1"><Sparkles className="h-3 w-3" />Variation</Badge>}
                           hasOfficial={!!official}
                         />
                       ))}

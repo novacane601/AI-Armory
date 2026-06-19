@@ -50,37 +50,38 @@
 }
 
 :root, .dark {
-  /* Obsidian Dark Theme with Gold Accents */
-  --background: 240 10% 4%;
-  --foreground: 0 0% 95%;
+  /* Professional SaaS — Charcoal + Deep Blue */
+  --background: 222 16% 9%;
+  --foreground: 210 20% 96%;
 
-  --card: 240 6% 8%;
-  --card-foreground: 0 0% 95%;
-  --card-border: 240 6% 12%;
+  --card: 222 14% 12%;
+  --card-foreground: 210 20% 96%;
+  --card-border: 220 11% 19%;
 
-  --popover: 240 10% 6%;
-  --popover-foreground: 0 0% 95%;
-  --popover-border: 240 6% 12%;
+  --popover: 222 14% 11%;
+  --popover-foreground: 210 20% 96%;
+  --popover-border: 220 11% 19%;
 
-  /* Gold Accent */
-  --primary: 43 74% 49%;
-  --primary-foreground: 240 10% 4%;
-  
-  --secondary: 240 6% 12%;
-  --secondary-foreground: 0 0% 95%;
+  /* Deep Blue Primary */
+  --primary: 217 91% 60%;
+  --primary-foreground: 0 0% 100%;
 
-  --muted: 240 6% 15%;
-  --muted-foreground: 240 5% 60%;
+  /* Steel Gray Secondary */
+  --secondary: 220 13% 17%;
+  --secondary-foreground: 210 14% 88%;
 
-  --accent: 43 74% 49%;
-  --accent-foreground: 240 10% 4%;
+  --muted: 220 13% 16%;
+  --muted-foreground: 215 10% 54%;
 
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 0 0% 95%;
+  --accent: 217 91% 60%;
+  --accent-foreground: 0 0% 100%;
 
-  --border: 240 6% 12%;
-  --input: 240 6% 12%;
-  --ring: 43 74% 49%;
+  --destructive: 0 72% 52%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 220 11% 19%;
+  --input: 220 11% 16%;
+  --ring: 217 91% 60%;
 
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;
@@ -95,5 +96,11 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  /* Smooth number input spinners */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
   }
 }
