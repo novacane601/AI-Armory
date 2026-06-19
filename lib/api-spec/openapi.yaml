@@ -19,10 +19,173 @@ tags:
     description: Character timeline events
   - name: relationships
     description: Character relationships
+  - name: projects
+    description: Project management
   - name: Storage
     description: Object storage upload and serving endpoints.
 
 paths:
+  /projects:
+    get:
+      tags: [projects]
+      operationId: listProjects
+      summary: List all projects
+      responses:
+        '200':
+          description: List of projects with character counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectSummary'
+    post:
+      tags: [projects]
+      operationId: createProject
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectInput'
+      responses:
+        '201':
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          description: Validation error
+
+  /projects/{id}:
+    get:
+      tags: [projects]
+      operationId: getProject
+      summary: Get project with characters
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Project with characters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDetail'
+        '404':
+          description: Not found
+    patch:
+      tags: [projects]
+      operationId: updateProject
+      summary: Update a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectInput'
+      responses:
+        '200':
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '404':
+          description: Not found
+    delete:
+      tags: [projects]
+      operationId: deleteProject
+      summary: Delete a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: Not found
+
+  /projects/{id}/characters:
+    post:
+      tags: [projects]
+      operationId: addCharacterToProject
+      summary: Assign a character to a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignCharacterBody'
+      responses:
+        '201':
+          description: Character assigned
+        '404':
+          description: Project or character not found
+
+  /projects/{id}/characters/{characterId}:
+    delete:
+      tags: [projects]
+      operationId: removeCharacterFromProject
+      summary: Remove a character from a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: characterId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Removed
+        '404':
+          description: Not found
+
+  /characters/{id}/projects:
+    get:
+      tags: [projects]
+      operationId: listCharacterProjects
+      summary: List projects a character belongs to
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+
   /storage/uploads/request-url:
     post:
       tags: [Storage]
@@ -1047,6 +1210,97 @@ components:
           type: string
         sampleDialogue:
           type: string
+
+    Project:
+      type: object
+      required: [id, name, category, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [music, podcast, youtube, story, other]
+        status:
+          type: string
+          enum: [active, archived]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ProjectSummary:
+      type: object
+      required: [id, name, category, status, characterCount, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [music, podcast, youtube, story, other]
+        status:
+          type: string
+          enum: [active, archived]
+        characterCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ProjectDetail:
+      type: object
+      required: [id, name, category, status, createdAt, updatedAt, characters]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [music, podcast, youtube, story, other]
+        status:
+          type: string
+          enum: [active, archived]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        characters:
+          type: array
+          items:
+            $ref: '#/components/schemas/CharacterDetail'
+
+    ProjectInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [music, podcast, youtube, story, other]
+        status:
+          type: string
+          enum: [active, archived]
+
+    AssignCharacterBody:
+      type: object
+      required: [characterId]
+      properties:
+        characterId:
+          type: integer
 
     UploadUrlRequest:
       type: object

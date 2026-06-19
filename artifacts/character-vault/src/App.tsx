@@ -7,6 +7,8 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import CharacterForm from "@/pages/character-form";
 import CharacterDetail from "@/pages/character-detail";
+import Projects from "@/pages/projects";
+import ProjectDetail from "@/pages/project-detail";
 import { Layout } from "@/components/layout";
 
 const queryClient = new QueryClient({
@@ -30,6 +32,8 @@ function Router() {
           {(params) => <CharacterForm characterId={Number(params.id)} />}
         </Route>
         <Route path="/characters/:id" component={CharacterDetail} />
+        <Route path="/projects" component={Projects} />
+        <Route path="/projects/:id" component={ProjectDetail} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

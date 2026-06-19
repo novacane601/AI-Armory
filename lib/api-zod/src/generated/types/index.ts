@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './assignCharacterBody';
 export * from './character';
 export * from './characterDetail';
 export * from './characterDetailStatus';
@@ -20,6 +21,18 @@ export * from './healthStatus';
 export * from './listCharactersParams';
 export * from './listCharactersStatus';
 export * from './masterPrompt';
+export * from './project';
+export * from './projectCategory';
+export * from './projectDetail';
+export * from './projectDetailCategory';
+export * from './projectDetailStatus';
+export * from './projectInput';
+export * from './projectInputCategory';
+export * from './projectInputStatus';
+export * from './projectStatus';
+export * from './projectSummary';
+export * from './projectSummaryCategory';
+export * from './projectSummaryStatus';
 export * from './prompt';
 export * from './promptInput';
 export * from './promptInputType';

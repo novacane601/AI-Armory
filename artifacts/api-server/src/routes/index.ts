@@ -7,11 +7,13 @@ import eventsRouter from "./events";
 import relationshipsRouter from "./relationships";
 import voiceProfileRouter from "./voice-profile";
 import storageRouter from "./storage";
+import projectsRouter from "./projects";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(storageRouter);
+router.use(projectsRouter);
 router.use(charactersRouter);
 router.use(characterImagesRouter);
 router.use(promptsRouter);

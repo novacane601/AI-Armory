@@ -18,6 +18,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
               Dashboard
             </Link>
             <Link 
+              href="/projects" 
+              className={`text-sm font-medium transition-colors hover:text-primary ${location.startsWith('/projects') ? 'text-primary' : 'text-muted-foreground'}`}
+            >
+              Projects
+            </Link>
+            <Link 
               href="/characters/new" 
               className={`text-sm font-medium transition-colors hover:text-primary ${location === '/characters/new' ? 'text-primary' : 'text-muted-foreground'}`}
             >

@@ -1,2 +1,3 @@
 - [Character Vault frontend serving](character-vault-deploy.md) — Vite workflow broken (proxy not registered); frontend built as static files served from Express API server at /api/app/.
 - [API server zod imports](api-server-zod.md) — api-server esbuild cannot bundle "zod" or "zod/v4" directly; use plain JS validation or import via @workspace/api-zod only.
+- [Orval split mode duplicate exports](orval-split-mode.md) — inline request body schemas cause TS2308; always use named $ref schemas in components/schemas instead.

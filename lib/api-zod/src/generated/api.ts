@@ -9,6 +9,173 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary List all projects
+ */
+export const ListProjectsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.enum(['music', 'podcast', 'youtube', 'story', 'other']),
+  "status": zod.enum(['active', 'archived']),
+  "characterCount": zod.number(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListProjectsResponse = zod.array(ListProjectsResponseItem)
+
+
+/**
+ * @summary Create a new project
+ */
+export const CreateProjectBody = zod.object({
+  "name": zod.string(),
+  "description": zod.string().optional(),
+  "category": zod.enum(['music', 'podcast', 'youtube', 'story', 'other']).optional(),
+  "status": zod.enum(['active', 'archived']).optional()
+})
+
+
+/**
+ * @summary Get project with characters
+ */
+export const GetProjectParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetProjectResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.enum(['music', 'podcast', 'youtube', 'story', 'other']),
+  "status": zod.enum(['active', 'archived']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "characters": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "age": zod.string().nullish(),
+  "gender": zod.string().nullish(),
+  "profileImageUrl": zod.string().nullish(),
+  "physicalAppearance": zod.string().nullish(),
+  "personalityTraits": zod.string().nullish(),
+  "backstory": zod.string().nullish(),
+  "voiceInfo": zod.string().nullish(),
+  "catchphrases": zod.string().nullish(),
+  "status": zod.enum(['active', 'archived']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "images": zod.array(zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "url": zod.string(),
+  "label": zod.string().nullish(),
+  "createdAt": zod.string()
+})).optional(),
+  "prompts": zod.array(zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "type": zod.enum(['image_generator', 'suno_music', 'video_kling', 'chatgpt_conversation', 'custom']),
+  "title": zod.string().nullish(),
+  "content": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})).optional(),
+  "events": zod.array(zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "type": zod.enum(['album', 'song', 'video', 'story', 'milestone', 'other']),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "eventDate": zod.string().nullish(),
+  "createdAt": zod.string()
+})).optional(),
+  "relationships": zod.array(zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "relatedCharacterId": zod.number().nullable(),
+  "relatedCharacterName": zod.string(),
+  "relationshipType": zod.string(),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string()
+})).optional()
+}))
+})
+
+
+/**
+ * @summary Update a project
+ */
+export const UpdateProjectParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateProjectBody = zod.object({
+  "name": zod.string(),
+  "description": zod.string().optional(),
+  "category": zod.enum(['music', 'podcast', 'youtube', 'story', 'other']).optional(),
+  "status": zod.enum(['active', 'archived']).optional()
+})
+
+export const UpdateProjectResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.enum(['music', 'podcast', 'youtube', 'story', 'other']),
+  "status": zod.enum(['active', 'archived']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a project
+ */
+export const DeleteProjectParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Assign a character to a project
+ */
+export const AddCharacterToProjectParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AddCharacterToProjectBody = zod.object({
+  "characterId": zod.number()
+})
+
+
+/**
+ * @summary Remove a character from a project
+ */
+export const RemoveCharacterFromProjectParams = zod.object({
+  "id": zod.coerce.number(),
+  "characterId": zod.coerce.number()
+})
+
+
+/**
+ * @summary List projects a character belongs to
+ */
+export const ListCharacterProjectsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListCharacterProjectsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.enum(['music', 'podcast', 'youtube', 'story', 'other']),
+  "status": zod.enum(['active', 'archived']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListCharacterProjectsResponse = zod.array(ListCharacterProjectsResponseItem)
+
+
+/**
  * @summary Request a presigned URL for file upload
  */
 

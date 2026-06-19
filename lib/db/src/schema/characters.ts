@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, integer, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer, pgEnum, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -86,6 +86,32 @@ export const voiceProfilesTable = pgTable("voice_profiles", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+export const projectCategoryEnum = pgEnum("project_category", ["music", "podcast", "youtube", "story", "other"]);
+export const projectStatusEnum = pgEnum("project_status", ["project_active", "project_archived"]);
+
+export const projectsTable = pgTable("projects", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  category: projectCategoryEnum("category").notNull().default("other"),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const characterProjectsTable = pgTable("character_projects", {
+  id: serial("id").primaryKey(),
+  characterId: integer("character_id").notNull().references(() => charactersTable.id, { onDelete: "cascade" }),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => [unique().on(t.characterId, t.projectId)]);
+
+export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: true, createdAt: true, updatedAt: true });
+
+export type Project = typeof projectsTable.$inferSelect;
+export type InsertProject = typeof projectsTable.$inferInsert;
+export type CharacterProject = typeof characterProjectsTable.$inferSelect;
 
 export const insertCharacterSchema = createInsertSchema(charactersTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCharacterImageSchema = createInsertSchema(characterImagesTable).omit({ id: true, createdAt: true });
