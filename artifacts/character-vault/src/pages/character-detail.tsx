@@ -424,61 +424,68 @@ export default function CharacterDetail() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3">
         <Link href="/">
-          <Button variant="ghost" size="sm" className="gap-2 mt-1">
+          <Button variant="ghost" size="sm" className="gap-2 mt-1 shrink-0">
             <ArrowLeft className="h-4 w-4" />
-            Back
+            <span className="hidden sm:inline">Back</span>
           </Button>
         </Link>
+
+        {/* Name + badges + action buttons — stacks vertically on mobile, row on sm+ */}
         <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">{character.name}</h1>
-            <Badge variant={character.status === "active" ? "default" : "secondary"} className="text-xs">
+          {/* Name row */}
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight break-words min-w-0">
+              {character.name}
+            </h1>
+            <Badge variant={character.status === "active" ? "default" : "secondary"} className="text-xs shrink-0">
               {character.status}
             </Badge>
           </div>
           {character.age && character.gender && (
             <p className="text-muted-foreground text-sm mt-1">{character.age} &middot; {character.gender}</p>
           )}
-        </div>
-        <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">
-          <Link href={`/characters/${characterId}/edit`}>
-            <Button variant="outline" size="sm" className="gap-2">
-              <Edit className="h-4 w-4" />
-              Edit
-            </Button>
-          </Link>
-          <Button variant="outline" size="sm" onClick={handleDuplicate} className="gap-2">
-            <Copy className="h-4 w-4" />
-            Duplicate
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleArchive} className="gap-2">
-            <Archive className="h-4 w-4" />
-            {character.status === "active" ? "Archive" : "Unarchive"}
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm" className="gap-2">
-                <Trash2 className="h-4 w-4" />
-                Delete
+
+          {/* Action buttons — full-width row on mobile, auto-width inline on sm+ */}
+          <div className="flex flex-wrap items-center gap-2 mt-3 sm:mt-2">
+            <Link href={`/characters/${characterId}/edit`}>
+              <Button variant="outline" size="sm" className="gap-2">
+                <Edit className="h-4 w-4" />
+                Edit
               </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete {character.name}?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will permanently delete this character and all associated data. This cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                  Delete Character
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+            </Link>
+            <Button variant="outline" size="sm" onClick={handleDuplicate} className="gap-2">
+              <Copy className="h-4 w-4" />
+              Duplicate
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleArchive} className="gap-2">
+              <Archive className="h-4 w-4" />
+              {character.status === "active" ? "Archive" : "Unarchive"}
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="sm" className="gap-2">
+                  <Trash2 className="h-4 w-4" />
+                  Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete {character.name}?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete this character and all associated data. This cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                    Delete Character
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </div>
       </div>
 
