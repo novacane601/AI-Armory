@@ -32,6 +32,8 @@ export const charactersTable = pgTable("characters", {
   backstory: text("backstory"),
   voiceInfo: text("voice_info"),
   catchphrases: text("catchphrases"),
+  consistentFeatures: text("consistent_features"),
+  variableElements: text("variable_elements"),
   status: characterStatusEnum("status").notNull().default("active"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

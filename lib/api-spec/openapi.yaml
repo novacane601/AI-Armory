@@ -919,6 +919,10 @@ components:
           type: ["string", "null"]
         catchphrases:
           type: ["string", "null"]
+        consistentFeatures:
+          type: ["string", "null"]
+        variableElements:
+          type: ["string", "null"]
         status:
           type: string
           enum: [active, archived]
@@ -950,6 +954,10 @@ components:
         voiceInfo:
           type: ["string", "null"]
         catchphrases:
+          type: ["string", "null"]
+        consistentFeatures:
+          type: ["string", "null"]
+        variableElements:
           type: ["string", "null"]
         status:
           type: string
@@ -998,6 +1006,10 @@ components:
           type: string
         catchphrases:
           type: string
+        consistentFeatures:
+          type: string
+        variableElements:
+          type: string
 
     CharacterUpdate:
       type: object
@@ -1020,6 +1032,10 @@ components:
         voiceInfo:
           type: string
         catchphrases:
+          type: string
+        consistentFeatures:
+          type: string
+        variableElements:
           type: string
 
     CharacterStats:

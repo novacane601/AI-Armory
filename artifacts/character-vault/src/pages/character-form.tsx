@@ -36,6 +36,8 @@ export default function CharacterForm({ characterId }: Props) {
     backstory: "",
     voiceInfo: "",
     catchphrases: "",
+    consistentFeatures: "",
+    variableElements: "",
   });
 
   useEffect(() => {
@@ -50,6 +52,8 @@ export default function CharacterForm({ characterId }: Props) {
         backstory: existing.backstory ?? "",
         voiceInfo: existing.voiceInfo ?? "",
         catchphrases: existing.catchphrases ?? "",
+        consistentFeatures: existing.consistentFeatures ?? "",
+        variableElements: existing.variableElements ?? "",
       });
     }
   }, [existing]);
@@ -77,6 +81,8 @@ export default function CharacterForm({ characterId }: Props) {
       backstory: form.backstory || undefined,
       voiceInfo: form.voiceInfo || undefined,
       catchphrases: form.catchphrases || undefined,
+      consistentFeatures: form.consistentFeatures || undefined,
+      variableElements: form.variableElements || undefined,
     };
 
     if (isEdit && characterId) {
@@ -225,7 +231,7 @@ export default function CharacterForm({ characterId }: Props) {
             <CardTitle className="text-lg">Appearance</CardTitle>
             <CardDescription>How the character looks</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="physicalAppearance">Physical Appearance</Label>
               <Textarea
@@ -234,6 +240,26 @@ export default function CharacterForm({ characterId }: Props) {
                 onChange={(e) => handleChange("physicalAppearance", e.target.value)}
                 placeholder="Describe their look — height, build, hair, clothing style, distinctive features..."
                 rows={4}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="consistentFeatures">Consistent Features <span className="text-xs text-muted-foreground font-normal">(never changes)</span></Label>
+              <Textarea
+                id="consistentFeatures"
+                value={form.consistentFeatures}
+                onChange={(e) => handleChange("consistentFeatures", e.target.value)}
+                placeholder="e.g. Facial features, hair, beard, glasses, and overall demeanor remain the same across all content"
+                rows={2}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="variableElements">Variable Styling <span className="text-xs text-muted-foreground font-normal">(changes per episode/context)</span></Label>
+              <Textarea
+                id="variableElements"
+                value={form.variableElements}
+                onChange={(e) => handleChange("variableElements", e.target.value)}
+                placeholder="e.g. Clothing changes to complement the guest and episode theme"
+                rows={2}
               />
             </div>
           </CardContent>

@@ -68,6 +68,8 @@ function buildMasterPrompt(c: typeof charactersTable.$inferSelect): string {
   if (c.backstory) parts.push(`Backstory: ${c.backstory}`);
   if (c.voiceInfo) parts.push(`Voice: ${c.voiceInfo}`);
   if (c.catchphrases) parts.push(`Catchphrases: ${c.catchphrases}`);
+  if (c.consistentFeatures) parts.push(`Consistent Features: ${c.consistentFeatures}`);
+  if (c.variableElements) parts.push(`Variable Styling: ${c.variableElements}`);
   return parts.join(". ");
 }
 
@@ -120,6 +122,8 @@ router.post("/characters", async (req, res) => {
       backstory: body.backstory ?? null,
       voiceInfo: body.voiceInfo ?? null,
       catchphrases: body.catchphrases ?? null,
+      consistentFeatures: body.consistentFeatures ?? null,
+      variableElements: body.variableElements ?? null,
     })
     .returning();
   res.status(201).json(serializeCharacter(character));

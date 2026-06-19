@@ -26,6 +26,10 @@ export interface Character {
   voiceInfo?: string | null;
   /** @nullable */
   catchphrases?: string | null;
+  /** @nullable */
+  consistentFeatures?: string | null;
+  /** @nullable */
+  variableElements?: string | null;
   status: CharacterStatus;
   createdAt: string;
   updatedAt: string;

@@ -150,6 +150,8 @@ type Character = {
   backstory?: string | null;
   voiceInfo?: string | null;
   catchphrases?: string | null;
+  consistentFeatures?: string | null;
+  variableElements?: string | null;
 };
 
 function buildAutoPrompt(type: string, char: Character, officialImageUrl?: string, variationUrls?: string[]): string {
@@ -163,9 +165,16 @@ function buildAutoPrompt(type: string, char: Character, officialImageUrl?: strin
   const catchphrases = char.catchphrases ?? "";
   const descriptor = [age, gender].filter(Boolean).join(" ");
 
-  const officialReminder = officialImageUrl
-    ? `\n\n⚠️ IMPORTANT: Generated images must match the official appearance reference. Maintain exact consistency with the character's established look — same face, hair, skin tone, and distinctive features.`
-    : "";
+  const consistentFeatures = char.consistentFeatures ?? "";
+  const variableElements = char.variableElements ?? "";
+
+  const consistencyBlock = (() => {
+    const lines: string[] = [];
+    if (officialImageUrl) lines.push("⚠️ Match the official appearance reference exactly.");
+    if (consistentFeatures) lines.push(`🔒 LOCKED (never changes): ${consistentFeatures}`);
+    if (variableElements) lines.push(`🎨 VARIABLE (adapt to context): ${variableElements}`);
+    return lines.length ? `\n\n${lines.join("\n")}` : "";
+  })();
 
   if (type === "image_generator") {
     const parts: string[] = [];
@@ -182,7 +191,7 @@ function buildAutoPrompt(type: string, char: Character, officialImageUrl?: strin
     if (voice) parts.push(`aura: ${voice.split(/[,\n]/)[0].trim()}`);
     parts.push("photorealistic, ultra-detailed, professional studio lighting, sharp focus, 8K resolution, cinematic color grading");
     const base = parts.filter(Boolean).join(", ");
-    return base + officialReminder;
+    return base + consistencyBlock;
   }
 
   if (type === "suno_music") {
@@ -216,8 +225,12 @@ function buildAutoPrompt(type: string, char: Character, officialImageUrl?: strin
     if (personality) lines.push(`Personality:\n${personality}`);
     if (voice) lines.push(`How you speak:\n${voice}`);
     if (catchphrases) lines.push(`Your signature phrases:\n${catchphrases}`);
-    if (officialImageUrl) {
-      lines.push(`Visual identity:\nYour official appearance has been established. When describing yourself, match this look exactly. Maintain absolute visual consistency across all generated content.`);
+    if (officialImageUrl || consistentFeatures || variableElements) {
+      const vlines: string[] = [];
+      if (officialImageUrl) vlines.push("Your official appearance has been established — match it exactly when describing yourself.");
+      if (consistentFeatures) vlines.push(`Always consistent: ${consistentFeatures}`);
+      if (variableElements) vlines.push(`Adapts to context: ${variableElements}`);
+      lines.push(`Visual identity:\n${vlines.join("\n")}`);
     }
     lines.push(`Instructions:\nStay in character at all times. Speak, think, and respond exactly as ${name} would. Never break character or acknowledge that you are an AI.`);
     return lines.join("\n\n");
@@ -239,7 +252,7 @@ function buildAutoPrompt(type: string, char: Character, officialImageUrl?: strin
     if (voice) parts.push(`presence: ${voice.split(/[,\n]/)[0].trim()}`);
     parts.push("cinematic wide shot, 4K, dramatic lighting, slow-motion reveal, epic score");
     const base = parts.filter(Boolean).join(", ");
-    return base + officialReminder;
+    return base + consistencyBlock;
   }
 
   return "";
@@ -639,6 +652,27 @@ export default function CharacterDetail() {
                 <Card>
                   <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Catchphrases</CardTitle></CardHeader>
                   <CardContent><p className="text-sm leading-relaxed whitespace-pre-wrap">{character.catchphrases}</p></CardContent>
+                </Card>
+              )}
+              {(character.consistentFeatures || character.variableElements) && (
+                <Card className="border-amber-500/30 bg-amber-500/5">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm text-amber-400 uppercase tracking-wider">Appearance Consistency</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {character.consistentFeatures && (
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground mb-1">🔒 Always consistent</p>
+                        <p className="text-sm leading-relaxed">{character.consistentFeatures}</p>
+                      </div>
+                    )}
+                    {character.variableElements && (
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground mb-1">🎨 Changes per context</p>
+                        <p className="text-sm leading-relaxed">{character.variableElements}</p>
+                      </div>
+                    )}
+                  </CardContent>
                 </Card>
               )}
               {!character.physicalAppearance && !character.personalityTraits && !character.backstory && (

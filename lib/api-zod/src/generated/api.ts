@@ -61,6 +61,8 @@ export const GetProjectResponse = zod.object({
   "backstory": zod.string().nullish(),
   "voiceInfo": zod.string().nullish(),
   "catchphrases": zod.string().nullish(),
+  "consistentFeatures": zod.string().nullish(),
+  "variableElements": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
@@ -249,6 +251,8 @@ export const ListCharactersResponseItem = zod.object({
   "backstory": zod.string().nullish(),
   "voiceInfo": zod.string().nullish(),
   "catchphrases": zod.string().nullish(),
+  "consistentFeatures": zod.string().nullish(),
+  "variableElements": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -271,7 +275,9 @@ export const CreateCharacterBody = zod.object({
   "personalityTraits": zod.string().optional(),
   "backstory": zod.string().optional(),
   "voiceInfo": zod.string().optional(),
-  "catchphrases": zod.string().optional()
+  "catchphrases": zod.string().optional(),
+  "consistentFeatures": zod.string().optional(),
+  "variableElements": zod.string().optional()
 })
 
 
@@ -293,6 +299,8 @@ export const GetCharacterStatsResponse = zod.object({
   "backstory": zod.string().nullish(),
   "voiceInfo": zod.string().nullish(),
   "catchphrases": zod.string().nullish(),
+  "consistentFeatures": zod.string().nullish(),
+  "variableElements": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -318,6 +326,8 @@ export const GetCharacterResponse = zod.object({
   "backstory": zod.string().nullish(),
   "voiceInfo": zod.string().nullish(),
   "catchphrases": zod.string().nullish(),
+  "consistentFeatures": zod.string().nullish(),
+  "variableElements": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
@@ -378,7 +388,9 @@ export const UpdateCharacterBody = zod.object({
   "personalityTraits": zod.string().optional(),
   "backstory": zod.string().optional(),
   "voiceInfo": zod.string().optional(),
-  "catchphrases": zod.string().optional()
+  "catchphrases": zod.string().optional(),
+  "consistentFeatures": zod.string().optional(),
+  "variableElements": zod.string().optional()
 })
 
 export const UpdateCharacterResponse = zod.object({
@@ -392,6 +404,8 @@ export const UpdateCharacterResponse = zod.object({
   "backstory": zod.string().nullish(),
   "voiceInfo": zod.string().nullish(),
   "catchphrases": zod.string().nullish(),
+  "consistentFeatures": zod.string().nullish(),
+  "variableElements": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -432,6 +446,8 @@ export const ToggleArchiveCharacterResponse = zod.object({
   "backstory": zod.string().nullish(),
   "voiceInfo": zod.string().nullish(),
   "catchphrases": zod.string().nullish(),
+  "consistentFeatures": zod.string().nullish(),
+  "variableElements": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()

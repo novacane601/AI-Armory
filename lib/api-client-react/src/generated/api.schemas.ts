@@ -36,6 +36,10 @@ export interface Character {
   voiceInfo?: string | null;
   /** @nullable */
   catchphrases?: string | null;
+  /** @nullable */
+  consistentFeatures?: string | null;
+  /** @nullable */
+  variableElements?: string | null;
   status: CharacterStatus;
   createdAt: string;
   updatedAt: string;
@@ -145,6 +149,10 @@ export interface CharacterDetail {
   voiceInfo?: string | null;
   /** @nullable */
   catchphrases?: string | null;
+  /** @nullable */
+  consistentFeatures?: string | null;
+  /** @nullable */
+  variableElements?: string | null;
   status: CharacterDetailStatus;
   createdAt: string;
   updatedAt: string;
@@ -165,6 +173,8 @@ export interface CharacterInput {
   backstory?: string;
   voiceInfo?: string;
   catchphrases?: string;
+  consistentFeatures?: string;
+  variableElements?: string;
 }
 
 export interface CharacterUpdate {
@@ -178,6 +188,8 @@ export interface CharacterUpdate {
   backstory?: string;
   voiceInfo?: string;
   catchphrases?: string;
+  consistentFeatures?: string;
+  variableElements?: string;
 }
 
 export interface CharacterStats {

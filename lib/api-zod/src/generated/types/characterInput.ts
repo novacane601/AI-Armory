@@ -17,4 +17,6 @@ export interface CharacterInput {
   backstory?: string;
   voiceInfo?: string;
   catchphrases?: string;
+  consistentFeatures?: string;
+  variableElements?: string;
 }
