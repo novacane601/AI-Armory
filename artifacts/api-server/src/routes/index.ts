@@ -6,10 +6,12 @@ import promptsRouter from "./prompts";
 import eventsRouter from "./events";
 import relationshipsRouter from "./relationships";
 import voiceProfileRouter from "./voice-profile";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(storageRouter);
 router.use(charactersRouter);
 router.use(characterImagesRouter);
 router.use(promptsRouter);

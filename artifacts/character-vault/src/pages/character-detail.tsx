@@ -88,6 +88,7 @@ import {
   Loader2,
   Upload,
 } from "lucide-react";
+import { useUpload } from "@/hooks/use-upload";
 
 const STUDIO_TABS = [
   { value: "image_generator", label: "Image Generator", icon: Image, color: "text-purple-400" },
@@ -188,14 +189,6 @@ function EventTypeIcon({ type }: { type: string }) {
   return <Icon className="h-4 w-4" />;
 }
 
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 export default function CharacterDetail() {
   const { id } = useParams<{ id: string }>();
@@ -259,8 +252,8 @@ export default function CharacterDetail() {
   const [newImageOpen, setNewImageOpen] = useState(false);
   const [newImageUrl, setNewImageUrl] = useState("");
   const [newImageLabel, setNewImageLabel] = useState("");
-  const [imageUploading, setImageUploading] = useState(false);
   const imageFileRef = useRef<HTMLInputElement>(null);
+  const { uploadFile: uploadImageFile, isUploading: imageUploading } = useUpload();
 
   const [voiceForm, setVoiceForm] = useState({
     voiceName: "",
@@ -398,13 +391,8 @@ export default function CharacterDetail() {
   async function handleImageFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setImageUploading(true);
-    try {
-      const dataUrl = await readFileAsDataUrl(file);
-      setNewImageUrl(dataUrl);
-    } finally {
-      setImageUploading(false);
-    }
+    const url = await uploadImageFile(file);
+    if (url) setNewImageUrl(url);
   }
 
   if (isLoading) {
