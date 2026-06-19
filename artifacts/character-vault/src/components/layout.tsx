@@ -8,7 +8,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <header className="border-b border-border bg-card sticky top-0 z-50">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-primary font-bold text-xl tracking-tight">
-            <span>Grind Pays Vault</span>
+            <span>AI Armory</span>
           </Link>
           <nav className="flex items-center gap-4">
             <Link 

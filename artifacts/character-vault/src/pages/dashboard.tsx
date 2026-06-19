@@ -16,8 +16,8 @@ export default function Dashboard() {
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight">Vault Dashboard</h1>
-          <p className="text-muted-foreground mt-2">Manage your creative assets and characters.</p>
+          <h1 className="text-4xl font-bold tracking-tight">AI Armory</h1>
+          <p className="text-muted-foreground mt-2">Build, manage, and maintain consistent AI characters across music, video, voice, storytelling, and social media.</p>
         </div>
         <Link href="/characters/new">
           <Button className="font-bold">
