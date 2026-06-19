@@ -1,0 +1,1 @@
+- [Character Vault frontend serving](character-vault-deploy.md) — Vite workflow broken (proxy not registered); frontend built as static files served from Express API server at /api/app/.

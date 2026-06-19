@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Grind Pays Character Vault API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: characters
+    description: Character management
+  - name: images
+    description: Character reference images
+  - name: prompts
+    description: AI prompts for characters
+  - name: events
+    description: Character timeline events
+  - name: relationships
+    description: Character relationships
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,528 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /characters:
+    get:
+      operationId: listCharacters
+      tags: [characters]
+      summary: List all characters
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, archived]
+      responses:
+        "200":
+          description: List of characters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Character"
+    post:
+      operationId: createCharacter
+      tags: [characters]
+      summary: Create a new character
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+
+  /characters/stats:
+    get:
+      operationId: getCharacterStats
+      tags: [characters]
+      summary: Dashboard stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterStats"
+
+  /characters/{id}:
+    get:
+      operationId: getCharacter
+      tags: [characters]
+      summary: Get character details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterDetail"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCharacter
+      tags: [characters]
+      summary: Update character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteCharacter
+      tags: [characters]
+      summary: Delete character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /characters/{id}/duplicate:
+    post:
+      operationId: duplicateCharacter
+      tags: [characters]
+      summary: Duplicate a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Duplicated character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+
+  /characters/{id}/archive:
+    patch:
+      operationId: toggleArchiveCharacter
+      tags: [characters]
+      summary: Toggle archive status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+
+  /characters/{id}/master-prompt:
+    get:
+      operationId: getMasterPrompt
+      tags: [characters]
+      summary: Get master character description prompt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Master prompt text
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterPrompt"
+        "404":
+          description: Not found
+
+  /characters/{id}/images:
+    get:
+      operationId: listCharacterImages
+      tags: [images]
+      summary: List reference images for character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Images
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CharacterImage"
+    post:
+      operationId: addCharacterImage
+      tags: [images]
+      summary: Add a reference image URL for character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterImageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterImage"
+
+  /characters/{id}/images/{imageId}:
+    delete:
+      operationId: deleteCharacterImage
+      tags: [images]
+      summary: Delete a reference image
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: imageId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /characters/{id}/prompts:
+    get:
+      operationId: listPrompts
+      tags: [prompts]
+      summary: List AI prompts for character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Prompts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prompt"
+    post:
+      operationId: createPrompt
+      tags: [prompts]
+      summary: Create an AI prompt for character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prompt"
+
+  /characters/{id}/prompts/{promptId}:
+    patch:
+      operationId: updatePrompt
+      tags: [prompts]
+      summary: Update a prompt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: promptId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prompt"
+    delete:
+      operationId: deletePrompt
+      tags: [prompts]
+      summary: Delete a prompt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: promptId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /characters/{id}/events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List timeline events for character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimelineEvent"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create a timeline event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimelineEventInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimelineEvent"
+
+  /characters/{id}/events/{eventId}:
+    patch:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update a timeline event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimelineEventUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimelineEvent"
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete a timeline event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /characters/{id}/relationships:
+    get:
+      operationId: listRelationships
+      tags: [relationships]
+      summary: List relationships for character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Relationships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Relationship"
+    post:
+      operationId: createRelationship
+      tags: [relationships]
+      summary: Add a relationship
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RelationshipInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Relationship"
+
+  /characters/{id}/relationships/{relId}:
+    patch:
+      operationId: updateRelationship
+      tags: [relationships]
+      summary: Update a relationship
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: relId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RelationshipUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Relationship"
+    delete:
+      operationId: deleteRelationship
+      tags: [relationships]
+      summary: Remove a relationship
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: relId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +565,311 @@ components:
       required:
         - status
 
+    Character:
+      type: object
+      required: [id, name, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        age:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        profileImageUrl:
+          type: ["string", "null"]
+        physicalAppearance:
+          type: ["string", "null"]
+        personalityTraits:
+          type: ["string", "null"]
+        backstory:
+          type: ["string", "null"]
+        voiceInfo:
+          type: ["string", "null"]
+        catchphrases:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, archived]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    CharacterDetail:
+      type: object
+      required: [id, name, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        age:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        profileImageUrl:
+          type: ["string", "null"]
+        physicalAppearance:
+          type: ["string", "null"]
+        personalityTraits:
+          type: ["string", "null"]
+        backstory:
+          type: ["string", "null"]
+        voiceInfo:
+          type: ["string", "null"]
+        catchphrases:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, archived]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/CharacterImage"
+        prompts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Prompt"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineEvent"
+        relationships:
+          type: array
+          items:
+            $ref: "#/components/schemas/Relationship"
+
+    CharacterInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        age:
+          type: string
+        gender:
+          type: string
+        profileImageUrl:
+          type: string
+        physicalAppearance:
+          type: string
+        personalityTraits:
+          type: string
+        backstory:
+          type: string
+        voiceInfo:
+          type: string
+        catchphrases:
+          type: string
+
+    CharacterUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        age:
+          type: string
+        gender:
+          type: string
+        profileImageUrl:
+          type: string
+        physicalAppearance:
+          type: string
+        personalityTraits:
+          type: string
+        backstory:
+          type: string
+        voiceInfo:
+          type: string
+        catchphrases:
+          type: string
+
+    CharacterStats:
+      type: object
+      required: [total, active, archived, recentCharacters]
+      properties:
+        total:
+          type: integer
+        active:
+          type: integer
+        archived:
+          type: integer
+        recentCharacters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Character"
+
+    MasterPrompt:
+      type: object
+      required: [characterId, prompt]
+      properties:
+        characterId:
+          type: integer
+        prompt:
+          type: string
+
+    CharacterImage:
+      type: object
+      required: [id, characterId, url, createdAt]
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        url:
+          type: string
+        label:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CharacterImageInput:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+        label:
+          type: string
+
+    Prompt:
+      type: object
+      required: [id, characterId, type, content, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        type:
+          type: string
+          enum: [image_generator, suno_music, video_kling, chatgpt_conversation, custom]
+        title:
+          type: ["string", "null"]
+        content:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    PromptInput:
+      type: object
+      required: [type, content]
+      properties:
+        type:
+          type: string
+          enum: [image_generator, suno_music, video_kling, chatgpt_conversation, custom]
+        title:
+          type: string
+        content:
+          type: string
+
+    PromptUpdate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [image_generator, suno_music, video_kling, chatgpt_conversation, custom]
+        title:
+          type: string
+        content:
+          type: string
+
+    TimelineEvent:
+      type: object
+      required: [id, characterId, type, title, createdAt]
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        type:
+          type: string
+          enum: [album, song, video, story, milestone, other]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        eventDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TimelineEventInput:
+      type: object
+      required: [type, title]
+      properties:
+        type:
+          type: string
+          enum: [album, song, video, story, milestone, other]
+        title:
+          type: string
+        description:
+          type: string
+        eventDate:
+          type: string
+
+    TimelineEventUpdate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [album, song, video, story, milestone, other]
+        title:
+          type: string
+        description:
+          type: string
+        eventDate:
+          type: string
+
+    Relationship:
+      type: object
+      required: [id, characterId, relatedCharacterId, relatedCharacterName, relationshipType, createdAt]
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        relatedCharacterId:
+          type: ["integer", "null"]
+        relatedCharacterName:
+          type: string
+        relationshipType:
+          type: string
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    RelationshipInput:
+      type: object
+      required: [relatedCharacterName, relationshipType]
+      properties:
+        relatedCharacterId:
+          type: integer
+        relatedCharacterName:
+          type: string
+        relationshipType:
+          type: string
+        description:
+          type: string
+
+    RelationshipUpdate:
+      type: object
+      properties:
+        relatedCharacterId:
+          type: integer
+        relatedCharacterName:
+          type: string
+        relationshipType:
+          type: string
+        description:
+          type: string
