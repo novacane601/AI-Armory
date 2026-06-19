@@ -38,7 +38,9 @@ import type {
   RelationshipUpdate,
   TimelineEvent,
   TimelineEventInput,
-  TimelineEventUpdate
+  TimelineEventUpdate,
+  VoiceProfile,
+  VoiceProfileInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -797,6 +799,155 @@ export function useGetMasterPrompt<TData = Awaited<ReturnType<typeof getMasterPr
 
 
 
+
+export const getGetVoiceProfileUrl = (id: number,) => {
+
+
+
+
+  return `/api/characters/${id}/voice-profile`
+}
+
+/**
+ * @summary Get voice profile for a character
+ */
+export const getVoiceProfile = async (id: number, options?: RequestInit): Promise<VoiceProfile | null> => {
+
+  return customFetch<VoiceProfile | null>(getGetVoiceProfileUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVoiceProfileQueryKey = (id: number,) => {
+    return [
+    `/api/characters/${id}/voice-profile`
+    ] as const;
+    }
+
+
+export const getGetVoiceProfileQueryOptions = <TData = Awaited<ReturnType<typeof getVoiceProfile>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVoiceProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVoiceProfileQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVoiceProfile>>> = ({ signal }) => getVoiceProfile(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVoiceProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVoiceProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getVoiceProfile>>>
+export type GetVoiceProfileQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get voice profile for a character
+ */
+
+export function useGetVoiceProfile<TData = Awaited<ReturnType<typeof getVoiceProfile>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVoiceProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVoiceProfileQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpsertVoiceProfileUrl = (id: number,) => {
+
+
+
+
+  return `/api/characters/${id}/voice-profile`
+}
+
+/**
+ * @summary Create or update voice profile
+ */
+export const upsertVoiceProfile = async (id: number,
+    voiceProfileInput: VoiceProfileInput, options?: RequestInit): Promise<VoiceProfile> => {
+
+  return customFetch<VoiceProfile>(getUpsertVoiceProfileUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      voiceProfileInput,)
+  }
+);}
+
+
+
+
+export const getUpsertVoiceProfileMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertVoiceProfile>>, TError,{id: number;data: BodyType<VoiceProfileInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertVoiceProfile>>, TError,{id: number;data: BodyType<VoiceProfileInput>}, TContext> => {
+
+const mutationKey = ['upsertVoiceProfile'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertVoiceProfile>>, {id: number;data: BodyType<VoiceProfileInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  upsertVoiceProfile(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertVoiceProfileMutationResult = NonNullable<Awaited<ReturnType<typeof upsertVoiceProfile>>>
+    export type UpsertVoiceProfileMutationBody = BodyType<VoiceProfileInput>
+    export type UpsertVoiceProfileMutationError = ErrorType<void>
+
+    /**
+ * @summary Create or update voice profile
+ */
+export const useUpsertVoiceProfile = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertVoiceProfile>>, TError,{id: number;data: BodyType<VoiceProfileInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertVoiceProfile>>,
+        TError,
+        {id: number;data: BodyType<VoiceProfileInput>},
+        TContext
+      > => {
+      return useMutation(getUpsertVoiceProfileMutationOptions(options));
+    }
 
 export const getListCharacterImagesUrl = (id: number,) => {
 

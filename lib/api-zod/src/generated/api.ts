@@ -237,6 +237,54 @@ export const GetMasterPromptResponse = zod.object({
 
 
 /**
+ * @summary Get voice profile for a character
+ */
+export const GetVoiceProfileParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetVoiceProfileResponse = zod.union([zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "voiceName": zod.string().nullish(),
+  "elevenLabsVoiceId": zod.string().nullish(),
+  "speakingStyle": zod.string().nullish(),
+  "accent": zod.string().nullish(),
+  "sampleDialogue": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),zod.null()])
+
+
+/**
+ * @summary Create or update voice profile
+ */
+export const UpsertVoiceProfileParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpsertVoiceProfileBody = zod.object({
+  "voiceName": zod.string().optional(),
+  "elevenLabsVoiceId": zod.string().optional(),
+  "speakingStyle": zod.string().optional(),
+  "accent": zod.string().optional(),
+  "sampleDialogue": zod.string().optional()
+})
+
+export const UpsertVoiceProfileResponse = zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "voiceName": zod.string().nullish(),
+  "elevenLabsVoiceId": zod.string().nullish(),
+  "speakingStyle": zod.string().nullish(),
+  "accent": zod.string().nullish(),
+  "sampleDialogue": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
  * @summary List reference images for character
  */
 export const ListCharacterImagesParams = zod.object({

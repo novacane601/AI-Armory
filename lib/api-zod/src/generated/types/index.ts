@@ -34,3 +34,5 @@ export * from './timelineEventInputType';
 export * from './timelineEventType';
 export * from './timelineEventUpdate';
 export * from './timelineEventUpdateType';
+export * from './voiceProfile';
+export * from './voiceProfileInput';

@@ -5,6 +5,7 @@ import characterImagesRouter from "./character-images";
 import promptsRouter from "./prompts";
 import eventsRouter from "./events";
 import relationshipsRouter from "./relationships";
+import voiceProfileRouter from "./voice-profile";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(characterImagesRouter);
 router.use(promptsRouter);
 router.use(eventsRouter);
 router.use(relationshipsRouter);
+router.use(voiceProfileRouter);
 
 export default router;

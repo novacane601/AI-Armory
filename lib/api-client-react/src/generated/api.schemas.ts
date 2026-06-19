@@ -273,6 +273,31 @@ export interface RelationshipUpdate {
   description?: string;
 }
 
+export interface VoiceProfile {
+  id: number;
+  characterId: number;
+  /** @nullable */
+  voiceName?: string | null;
+  /** @nullable */
+  elevenLabsVoiceId?: string | null;
+  /** @nullable */
+  speakingStyle?: string | null;
+  /** @nullable */
+  accent?: string | null;
+  /** @nullable */
+  sampleDialogue?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VoiceProfileInput {
+  voiceName?: string;
+  elevenLabsVoiceId?: string;
+  speakingStyle?: string;
+  accent?: string;
+  sampleDialogue?: string;
+}
+
 export type ListCharactersParams = {
 search?: string;
 status?: ListCharactersStatus;

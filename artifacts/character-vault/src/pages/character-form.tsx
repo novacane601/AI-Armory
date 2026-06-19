@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useCreateCharacter, useGetCharacter, useUpdateCharacter, getListCharactersQueryKey, getGetCharacterStatsQueryKey, getGetCharacterQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -7,17 +7,28 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Upload, X } from "lucide-react";
 import { Link } from "wouter";
 
 interface Props {
   characterId?: number;
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function CharacterForm({ characterId }: Props) {
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const isEdit = !!characterId;
+  const profileImageFileRef = useRef<HTMLInputElement>(null);
+  const [imageUploading, setImageUploading] = useState(false);
 
   const { data: existing } = useGetCharacter(characterId ?? 0, {
     query: { enabled: isEdit, queryKey: getGetCharacterQueryKey(characterId ?? 0) },
@@ -159,12 +170,64 @@ export default function CharacterForm({ characterId }: Props) {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="profileImageUrl">Profile Image URL</Label>
+              <Label>Profile Image</Label>
+              <input
+                ref={profileImageFileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setImageUploading(true);
+                  try {
+                    const dataUrl = await readFileAsDataUrl(file);
+                    handleChange("profileImageUrl", dataUrl);
+                  } finally {
+                    setImageUploading(false);
+                  }
+                }}
+              />
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="gap-2 flex-1"
+                  onClick={() => profileImageFileRef.current?.click()}
+                  disabled={imageUploading}
+                >
+                  {imageUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                  {imageUploading ? "Reading…" : "Upload Photo"}
+                </Button>
+                {form.profileImageUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleChange("profileImageUrl", "")}
+                    className="gap-1 text-muted-foreground"
+                  >
+                    <X className="h-4 w-4" />
+                    Clear
+                  </Button>
+                )}
+              </div>
+              {form.profileImageUrl && (
+                <div className="w-20 h-20 rounded-md overflow-hidden border border-border">
+                  <img src={form.profileImageUrl} alt="Profile preview" className="w-full h-full object-cover" />
+                </div>
+              )}
+              <div className="relative flex items-center gap-2">
+                <div className="flex-1 h-px bg-border" />
+                <span className="text-xs text-muted-foreground">or paste URL</span>
+                <div className="flex-1 h-px bg-border" />
+              </div>
               <Input
                 id="profileImageUrl"
-                value={form.profileImageUrl}
+                value={form.profileImageUrl.startsWith("data:") ? "" : form.profileImageUrl}
                 onChange={(e) => handleChange("profileImageUrl", e.target.value)}
                 placeholder="https://..."
+                disabled={form.profileImageUrl.startsWith("data:")}
               />
             </div>
           </CardContent>

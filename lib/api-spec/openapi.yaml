@@ -213,6 +213,60 @@ paths:
         "404":
           description: Not found
 
+  /characters/{id}/voice-profile:
+    get:
+      operationId: getVoiceProfile
+      tags: [characters]
+      summary: Get voice profile for a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Voice profile (null if not set)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/VoiceProfile"
+                  - type: "null"
+        "404":
+          description: Character not found
+    put:
+      operationId: upsertVoiceProfile
+      tags: [characters]
+      summary: Create or update voice profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceProfileInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceProfile"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceProfile"
+        "404":
+          description: Character not found
+
   /characters/{id}/images:
     get:
       operationId: listCharacterImages
@@ -872,4 +926,41 @@ components:
         relationshipType:
           type: string
         description:
+          type: string
+
+    VoiceProfile:
+      type: object
+      required: [id, characterId, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        voiceName:
+          type: ["string", "null"]
+        elevenLabsVoiceId:
+          type: ["string", "null"]
+        speakingStyle:
+          type: ["string", "null"]
+        accent:
+          type: ["string", "null"]
+        sampleDialogue:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    VoiceProfileInput:
+      type: object
+      properties:
+        voiceName:
+          type: string
+        elevenLabsVoiceId:
+          type: string
+        speakingStyle:
+          type: string
+        accent:
+          type: string
+        sampleDialogue:
           type: string

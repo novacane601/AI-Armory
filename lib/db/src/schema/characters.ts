@@ -75,6 +75,18 @@ export const relationshipsTable = pgTable("relationships", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const voiceProfilesTable = pgTable("voice_profiles", {
+  id: serial("id").primaryKey(),
+  characterId: integer("character_id").notNull().unique().references(() => charactersTable.id, { onDelete: "cascade" }),
+  voiceName: text("voice_name"),
+  elevenLabsVoiceId: text("eleven_labs_voice_id"),
+  speakingStyle: text("speaking_style"),
+  accent: text("accent"),
+  sampleDialogue: text("sample_dialogue"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const insertCharacterSchema = createInsertSchema(charactersTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCharacterImageSchema = createInsertSchema(characterImagesTable).omit({ id: true, createdAt: true });
 export const insertPromptSchema = createInsertSchema(promptsTable).omit({ id: true, createdAt: true, updatedAt: true });

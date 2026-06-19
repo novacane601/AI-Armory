@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import {
   useGetCharacter,
@@ -18,6 +18,8 @@ import {
   useListCharacterImages,
   useAddCharacterImage,
   useDeleteCharacterImage,
+  useGetVoiceProfile,
+  useUpsertVoiceProfile,
   getGetCharacterQueryKey,
   getGetMasterPromptQueryKey,
   getListPromptsQueryKey,
@@ -26,6 +28,7 @@ import {
   getListCharacterImagesQueryKey,
   getListCharactersQueryKey,
   getGetCharacterStatsQueryKey,
+  getGetVoiceProfileQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -80,26 +83,90 @@ import {
   BookOpen,
   Star,
   MoreHorizontal,
+  Mic2,
+  Save,
+  Loader2,
+  Upload,
 } from "lucide-react";
 
-const PROMPT_TYPES = [
-  { value: "image_generator", label: "Image AI", icon: Image },
-  { value: "suno_music", label: "Suno Music", icon: Music },
-  { value: "video_kling", label: "Kling Video", icon: Video },
-  { value: "chatgpt_conversation", label: "ChatGPT", icon: MessageSquare },
-  { value: "custom", label: "Custom", icon: Zap },
+const STUDIO_TABS = [
+  { value: "image_generator", label: "Image Generator", icon: Image, color: "text-purple-400" },
+  { value: "suno_music", label: "Suno Music", icon: Music, color: "text-pink-400" },
+  { value: "video_kling", label: "Kling Video", icon: Video, color: "text-blue-400" },
+  { value: "chatgpt_conversation", label: "ChatGPT", icon: MessageSquare, color: "text-green-400" },
 ] as const;
 
 const EVENT_TYPES = [
-  { value: "album", label: "Album", icon: Disc },
   { value: "song", label: "Song", icon: Music },
+  { value: "album", label: "Album", icon: Disc },
   { value: "video", label: "Video", icon: Film },
   { value: "story", label: "Story", icon: BookOpen },
   { value: "milestone", label: "Milestone", icon: Star },
   { value: "other", label: "Other", icon: MoreHorizontal },
 ] as const;
 
-function CopyButton({ text }: { text: string }) {
+type Character = {
+  name: string;
+  age?: string | null;
+  gender?: string | null;
+  physicalAppearance?: string | null;
+  personalityTraits?: string | null;
+  backstory?: string | null;
+  voiceInfo?: string | null;
+  catchphrases?: string | null;
+};
+
+function buildAutoPrompt(type: string, char: Character): string {
+  const name = char.name;
+  const age = char.age ? `${char.age}-year-old` : "";
+  const gender = char.gender ?? "";
+  const appearance = char.physicalAppearance ?? "";
+  const personality = char.personalityTraits ?? "";
+  const backstory = char.backstory ?? "";
+  const voice = char.voiceInfo ?? "";
+  const catchphrases = char.catchphrases ?? "";
+
+  if (type === "image_generator") {
+    const parts = [name];
+    if (age || gender) parts.push([age, gender].filter(Boolean).join(" "));
+    if (appearance) parts.push(appearance);
+    parts.push("photorealistic portrait, ultra-detailed, professional studio lighting, sharp focus, 8K");
+    return parts.filter(Boolean).join(", ");
+  }
+
+  if (type === "suno_music") {
+    const lines = [];
+    lines.push(`Artist character: ${name}`);
+    if (voice) lines.push(`Voice style: ${voice}`);
+    if (personality) lines.push(`Vibe: ${personality}`);
+    if (catchphrases) lines.push(`Signature lyric hooks: "${catchphrases.split("\n")[0]}"`);
+    lines.push("high-quality production, original vocals, authentic character");
+    return lines.join("\n");
+  }
+
+  if (type === "video_kling") {
+    const parts = [`${name} steps into frame`];
+    if (appearance) parts.push(appearance);
+    if (personality) parts.push(`energy: ${personality.split(",")[0].trim()}`);
+    parts.push("cinematic wide shot, 4K, moody dramatic lighting, slow motion");
+    return parts.filter(Boolean).join(", ");
+  }
+
+  if (type === "chatgpt_conversation") {
+    const lines = [
+      `You are ${name}${age ? `, ${age}` : ""}${gender ? ` ${gender}` : ""}.`,
+    ];
+    if (backstory) lines.push(`Background: ${backstory}`);
+    if (personality) lines.push(`Your personality: ${personality}`);
+    if (catchphrases) lines.push(`Your signature phrases: ${catchphrases}`);
+    lines.push("Stay in character at all times. Speak and respond exactly as this character would.");
+    return lines.join("\n\n");
+  }
+
+  return "";
+}
+
+function CopyButton({ text, size = "sm" }: { text: string; size?: "sm" | "xs" }) {
   const [copied, setCopied] = useState(false);
   function handleCopy() {
     navigator.clipboard.writeText(text);
@@ -107,18 +174,11 @@ function CopyButton({ text }: { text: string }) {
     setTimeout(() => setCopied(false), 1800);
   }
   return (
-    <Button variant="outline" size="sm" onClick={handleCopy} className="gap-2 shrink-0">
+    <Button variant="outline" size={size as any} onClick={handleCopy} className="gap-1.5 shrink-0">
       {copied ? <Check className="h-3.5 w-3.5 text-green-400" /> : <Copy className="h-3.5 w-3.5" />}
       {copied ? "Copied" : "Copy"}
     </Button>
   );
-}
-
-function PromptTypeIcon({ type }: { type: string }) {
-  const found = PROMPT_TYPES.find((t) => t.value === type);
-  if (!found) return <Zap className="h-4 w-4" />;
-  const Icon = found.icon;
-  return <Icon className="h-4 w-4" />;
 }
 
 function EventTypeIcon({ type }: { type: string }) {
@@ -126,6 +186,15 @@ function EventTypeIcon({ type }: { type: string }) {
   if (!found) return <MoreHorizontal className="h-4 w-4" />;
   const Icon = found.icon;
   return <Icon className="h-4 w-4" />;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 export default function CharacterDetail() {
@@ -152,6 +221,9 @@ export default function CharacterDetail() {
   const { data: images } = useListCharacterImages(characterId, {
     query: { enabled: !!characterId, queryKey: getListCharacterImagesQueryKey(characterId) },
   });
+  const { data: voiceProfile } = useGetVoiceProfile(characterId, {
+    query: { enabled: !!characterId, queryKey: getGetVoiceProfileQueryKey(characterId) },
+  });
 
   const deleteMutation = useDeleteCharacter();
   const duplicateMutation = useDuplicateCharacter();
@@ -164,17 +236,20 @@ export default function CharacterDetail() {
   const deleteRelationship = useDeleteRelationship();
   const addImage = useAddCharacterImage();
   const deleteImage = useDeleteCharacterImage();
+  const upsertVoice = useUpsertVoiceProfile();
 
   const [newPromptOpen, setNewPromptOpen] = useState(false);
   const [newPromptType, setNewPromptType] = useState<string>("image_generator");
   const [newPromptTitle, setNewPromptTitle] = useState("");
   const [newPromptContent, setNewPromptContent] = useState("");
+  const [activeStudioTab, setActiveStudioTab] = useState("image_generator");
 
   const [newEventOpen, setNewEventOpen] = useState(false);
   const [newEventType, setNewEventType] = useState<string>("song");
   const [newEventTitle, setNewEventTitle] = useState("");
   const [newEventDesc, setNewEventDesc] = useState("");
   const [newEventDate, setNewEventDate] = useState("");
+  const [timelineFilter, setTimelineFilter] = useState<string>("all");
 
   const [newRelOpen, setNewRelOpen] = useState(false);
   const [newRelName, setNewRelName] = useState("");
@@ -184,6 +259,44 @@ export default function CharacterDetail() {
   const [newImageOpen, setNewImageOpen] = useState(false);
   const [newImageUrl, setNewImageUrl] = useState("");
   const [newImageLabel, setNewImageLabel] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
+  const imageFileRef = useRef<HTMLInputElement>(null);
+
+  const [voiceForm, setVoiceForm] = useState({
+    voiceName: "",
+    elevenLabsVoiceId: "",
+    speakingStyle: "",
+    accent: "",
+    sampleDialogue: "",
+  });
+  const [voiceEditing, setVoiceEditing] = useState(false);
+  const [voiceSaving, setVoiceSaving] = useState(false);
+
+  function startVoiceEdit() {
+    setVoiceForm({
+      voiceName: voiceProfile?.voiceName ?? "",
+      elevenLabsVoiceId: voiceProfile?.elevenLabsVoiceId ?? "",
+      speakingStyle: voiceProfile?.speakingStyle ?? "",
+      accent: voiceProfile?.accent ?? "",
+      sampleDialogue: voiceProfile?.sampleDialogue ?? "",
+    });
+    setVoiceEditing(true);
+  }
+
+  function handleVoiceSave() {
+    setVoiceSaving(true);
+    upsertVoice.mutate(
+      { id: characterId, data: voiceForm },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetVoiceProfileQueryKey(characterId) });
+          setVoiceEditing(false);
+          setVoiceSaving(false);
+        },
+        onError: () => setVoiceSaving(false),
+      }
+    );
+  }
 
   function invalidateCharacter() {
     queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(characterId) });
@@ -229,7 +342,6 @@ export default function CharacterDetail() {
           setNewPromptOpen(false);
           setNewPromptTitle("");
           setNewPromptContent("");
-          setNewPromptType("image_generator");
         },
       }
     );
@@ -268,7 +380,7 @@ export default function CharacterDetail() {
     );
   }
 
-  function handleAddImage() {
+  function handleAddImageUrl() {
     if (!newImageUrl.trim()) return;
     addImage.mutate(
       { data: { url: newImageUrl, label: newImageLabel || undefined }, id: characterId },
@@ -281,6 +393,18 @@ export default function CharacterDetail() {
         },
       }
     );
+  }
+
+  async function handleImageFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImageUploading(true);
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setNewImageUrl(dataUrl);
+    } finally {
+      setImageUploading(false);
+    }
   }
 
   if (isLoading) {
@@ -299,6 +423,15 @@ export default function CharacterDetail() {
       </div>
     );
   }
+
+  const filteredEvents = timelineFilter === "all"
+    ? (events ?? [])
+    : (events ?? []).filter((e) => e.type === timelineFilter);
+
+  const hasVoiceProfile = voiceProfile && (
+    voiceProfile.voiceName || voiceProfile.elevenLabsVoiceId ||
+    voiceProfile.speakingStyle || voiceProfile.accent || voiceProfile.sampleDialogue
+  );
 
   return (
     <div className="space-y-6">
@@ -321,7 +454,7 @@ export default function CharacterDetail() {
             <p className="text-muted-foreground text-sm mt-1">{character.age} &middot; {character.gender}</p>
           )}
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">
           <Link href={`/characters/${characterId}/edit`}>
             <Button variant="outline" size="sm" className="gap-2">
               <Edit className="h-4 w-4" />
@@ -347,7 +480,7 @@ export default function CharacterDetail() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete {character.name}?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete this character and all associated prompts, timeline events, and relationships. This cannot be undone.
+                  This will permanently delete this character and all associated data. This cannot be undone.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -378,10 +511,15 @@ export default function CharacterDetail() {
 
       {/* Tabs */}
       <Tabs defaultValue="profile" className="space-y-4">
-        <TabsList className="bg-card border border-border">
+        <TabsList className="bg-card border border-border flex-wrap h-auto gap-1 p-1">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="prompts">
-            Prompts {prompts && prompts.length > 0 && <span className="ml-1.5 text-xs bg-primary/20 text-primary rounded-full px-1.5">{prompts.length}</span>}
+            Prompt Studio
+          </TabsTrigger>
+          <TabsTrigger value="voice">
+            <Mic2 className="h-3.5 w-3.5 mr-1.5" />
+            Voice Profile
+            {hasVoiceProfile && <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-primary inline-block" />}
           </TabsTrigger>
           <TabsTrigger value="timeline">
             Timeline {events && events.length > 0 && <span className="ml-1.5 text-xs bg-primary/20 text-primary rounded-full px-1.5">{events.length}</span>}
@@ -415,7 +553,7 @@ export default function CharacterDetail() {
               )}
               {character.voiceInfo && (
                 <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Voice</CardTitle></CardHeader>
+                  <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Voice Notes</CardTitle></CardHeader>
                   <CardContent><p className="text-sm leading-relaxed">{character.voiceInfo}</p></CardContent>
                 </Card>
               )}
@@ -447,7 +585,7 @@ export default function CharacterDetail() {
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Reference Images</CardTitle>
-                    <Dialog open={newImageOpen} onOpenChange={setNewImageOpen}>
+                    <Dialog open={newImageOpen} onOpenChange={(o) => { setNewImageOpen(o); if (!o) { setNewImageUrl(""); setNewImageLabel(""); } }}>
                       <DialogTrigger asChild>
                         <Button variant="ghost" size="sm" className="h-7 w-7 p-0"><Plus className="h-4 w-4" /></Button>
                       </DialogTrigger>
@@ -455,8 +593,45 @@ export default function CharacterDetail() {
                         <DialogHeader><DialogTitle>Add Reference Image</DialogTitle></DialogHeader>
                         <div className="space-y-4 pt-2">
                           <div className="space-y-2">
+                            <Label>Upload from Device</Label>
+                            <div className="flex items-center gap-2">
+                              <input
+                                ref={imageFileRef}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={handleImageFileChange}
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="gap-2 w-full"
+                                onClick={() => imageFileRef.current?.click()}
+                                disabled={imageUploading}
+                              >
+                                {imageUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                                {imageUploading ? "Reading image…" : "Choose Photo"}
+                              </Button>
+                            </div>
+                            {newImageUrl.startsWith("data:") && (
+                              <div className="w-20 h-20 rounded-md overflow-hidden border border-border">
+                                <img src={newImageUrl} alt="preview" className="w-full h-full object-cover" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="relative flex items-center gap-2">
+                            <div className="flex-1 h-px bg-border" />
+                            <span className="text-xs text-muted-foreground">or paste URL</span>
+                            <div className="flex-1 h-px bg-border" />
+                          </div>
+                          <div className="space-y-2">
                             <Label>Image URL</Label>
-                            <Input value={newImageUrl} onChange={(e) => setNewImageUrl(e.target.value)} placeholder="https://..." />
+                            <Input
+                              value={newImageUrl.startsWith("data:") ? "" : newImageUrl}
+                              onChange={(e) => setNewImageUrl(e.target.value)}
+                              placeholder="https://..."
+                              disabled={newImageUrl.startsWith("data:")}
+                            />
                           </div>
                           <div className="space-y-2">
                             <Label>Label (optional)</Label>
@@ -464,7 +639,7 @@ export default function CharacterDetail() {
                           </div>
                           <div className="flex justify-end gap-2">
                             <Button variant="outline" onClick={() => setNewImageOpen(false)}>Cancel</Button>
-                            <Button onClick={handleAddImage} disabled={!newImageUrl.trim()}>Add Image</Button>
+                            <Button onClick={handleAddImageUrl} disabled={!newImageUrl.trim()}>Add Image</Button>
                           </div>
                         </div>
                       </DialogContent>
@@ -498,102 +673,293 @@ export default function CharacterDetail() {
           </div>
         </TabsContent>
 
-        {/* Prompts Tab */}
+        {/* Prompt Studio Tab */}
         <TabsContent value="prompts" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <p className="text-sm text-muted-foreground">Ready-to-copy prompts for AI tools</p>
-            <Dialog open={newPromptOpen} onOpenChange={setNewPromptOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="gap-2"><Plus className="h-4 w-4" />Add Prompt</Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-lg">
-                <DialogHeader><DialogTitle>New AI Prompt</DialogTitle></DialogHeader>
-                <div className="space-y-4 pt-2">
-                  <div className="space-y-2">
-                    <Label>Prompt Type</Label>
-                    <Select value={newPromptType} onValueChange={setNewPromptType}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {PROMPT_TYPES.map((t) => (
-                          <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Title (optional)</Label>
-                    <Input value={newPromptTitle} onChange={(e) => setNewPromptTitle(e.target.value)} placeholder="e.g. Action scene prompt" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Prompt Content</Label>
-                    <Textarea value={newPromptContent} onChange={(e) => setNewPromptContent(e.target.value)} placeholder="Enter the full prompt text..." rows={6} />
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setNewPromptOpen(false)}>Cancel</Button>
-                    <Button onClick={handleAddPrompt} disabled={!newPromptContent.trim()}>Save Prompt</Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">Auto-generated prompts from character profile — copy and use directly</p>
           </div>
 
-          {PROMPT_TYPES.map((pt) => {
-            const typePrompts = (prompts ?? []).filter((p) => p.type === pt.value);
-            if (typePrompts.length === 0) return null;
-            return (
-              <div key={pt.value} className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  <pt.icon className="h-3.5 w-3.5" />
-                  {pt.label}
-                </div>
-                {typePrompts.map((prompt) => (
-                  <Card key={prompt.id}>
-                    <CardContent className="pt-4 pb-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          {prompt.title && <p className="text-sm font-semibold mb-1">{prompt.title}</p>}
-                          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{prompt.content}</p>
+          <Tabs value={activeStudioTab} onValueChange={setActiveStudioTab} className="space-y-4">
+            <TabsList className="bg-muted/50 border border-border w-full grid grid-cols-4">
+              {STUDIO_TABS.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <TabsTrigger key={tab.value} value={tab.value} className="gap-1.5 text-xs sm:text-sm">
+                    <Icon className={`h-3.5 w-3.5 ${tab.color}`} />
+                    <span className="hidden sm:inline">{tab.label}</span>
+                    <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+
+            {STUDIO_TABS.map((tab) => {
+              const autoPrompt = buildAutoPrompt(tab.value, character as Character);
+              const savedPrompts = (prompts ?? []).filter((p) => p.type === tab.value);
+              const Icon = tab.icon;
+
+              return (
+                <TabsContent key={tab.value} value={tab.value} className="space-y-4">
+                  {/* Auto-generated prompt */}
+                  <Card className="border-primary/20 bg-gradient-to-br from-card to-primary/5">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center`}>
+                            <Icon className={`h-4 w-4 ${tab.color}`} />
+                          </div>
+                          <div>
+                            <CardTitle className="text-sm font-semibold">Auto-Generated {tab.label} Prompt</CardTitle>
+                            <p className="text-xs text-muted-foreground mt-0.5">Built from {character.name}'s profile — edit the profile to update this</p>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <CopyButton text={prompt.content} />
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Delete this prompt?</AlertDialogTitle>
-                                <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => deletePrompt.mutate({ id: characterId, promptId: prompt.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListPromptsQueryKey(characterId) }) })} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        </div>
+                        <CopyButton text={autoPrompt} />
                       </div>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground/80 bg-background/50 rounded-md p-3 border border-border/50">{autoPrompt}</p>
                     </CardContent>
                   </Card>
-                ))}
-              </div>
-            );
-          })}
 
-          {(!prompts || prompts.length === 0) && (
+                  {/* Saved custom prompts */}
+                  {savedPrompts.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Saved Custom Prompts</p>
+                      {savedPrompts.map((prompt) => (
+                        <Card key={prompt.id}>
+                          <CardContent className="pt-4 pb-4">
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex-1 min-w-0">
+                                {prompt.title && <p className="text-sm font-semibold mb-1">{prompt.title}</p>}
+                                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{prompt.content}</p>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <CopyButton text={prompt.content} />
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive">
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Delete this prompt?</AlertDialogTitle>
+                                      <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => deletePrompt.mutate({ id: characterId, promptId: prompt.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListPromptsQueryKey(characterId) }) })} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Add custom prompt for this type */}
+                  <Dialog
+                    open={newPromptOpen && newPromptType === tab.value}
+                    onOpenChange={(o) => {
+                      setNewPromptOpen(o);
+                      if (o) setNewPromptType(tab.value);
+                      else { setNewPromptTitle(""); setNewPromptContent(""); }
+                    }}
+                  >
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2 w-full border-dashed"
+                        onClick={() => { setNewPromptType(tab.value); setNewPromptOpen(true); }}
+                      >
+                        <Plus className="h-4 w-4" />
+                        Save Custom {tab.label.split(" ")[0]} Prompt
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-lg">
+                      <DialogHeader><DialogTitle>New {tab.label} Prompt</DialogTitle></DialogHeader>
+                      <div className="space-y-4 pt-2">
+                        <div className="space-y-2">
+                          <Label>Title (optional)</Label>
+                          <Input value={newPromptTitle} onChange={(e) => setNewPromptTitle(e.target.value)} placeholder="e.g. Close-up shot prompt" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Prompt Content</Label>
+                          <Textarea value={newPromptContent} onChange={(e) => setNewPromptContent(e.target.value)} placeholder="Enter your custom prompt..." rows={6} />
+                        </div>
+                        <div className="flex justify-end gap-2">
+                          <Button variant="outline" onClick={() => setNewPromptOpen(false)}>Cancel</Button>
+                          <Button onClick={handleAddPrompt} disabled={!newPromptContent.trim() || createPrompt.isPending}>Save Prompt</Button>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </TabsContent>
+              );
+            })}
+          </Tabs>
+        </TabsContent>
+
+        {/* Voice Profile Tab */}
+        <TabsContent value="voice" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">ElevenLabs voice settings and speaking style</p>
+            </div>
+            {!voiceEditing && (
+              <Button size="sm" onClick={startVoiceEdit} className="gap-2">
+                <Edit className="h-4 w-4" />
+                {hasVoiceProfile ? "Edit Voice Profile" : "Set Up Voice Profile"}
+              </Button>
+            )}
+          </div>
+
+          {voiceEditing ? (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Voice Profile</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Voice Name</Label>
+                    <Input
+                      value={voiceForm.voiceName}
+                      onChange={(e) => setVoiceForm((f) => ({ ...f, voiceName: e.target.value }))}
+                      placeholder="e.g. Rachel, Antoni, Marcus"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>ElevenLabs Voice ID</Label>
+                    <Input
+                      value={voiceForm.elevenLabsVoiceId}
+                      onChange={(e) => setVoiceForm((f) => ({ ...f, elevenLabsVoiceId: e.target.value }))}
+                      placeholder="e.g. 21m00Tcm4TlvDq8ikWAM"
+                      className="font-mono text-sm"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Speaking Style</Label>
+                    <Input
+                      value={voiceForm.speakingStyle}
+                      onChange={(e) => setVoiceForm((f) => ({ ...f, speakingStyle: e.target.value }))}
+                      placeholder="e.g. Confident, slow, authoritative"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Accent</Label>
+                    <Input
+                      value={voiceForm.accent}
+                      onChange={(e) => setVoiceForm((f) => ({ ...f, accent: e.target.value }))}
+                      placeholder="e.g. American South, British RP, NYC"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Sample Dialogue</Label>
+                  <Textarea
+                    value={voiceForm.sampleDialogue}
+                    onChange={(e) => setVoiceForm((f) => ({ ...f, sampleDialogue: e.target.value }))}
+                    placeholder="Write a few lines that capture how this character talks — used for voice cloning reference..."
+                    rows={4}
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button variant="outline" onClick={() => setVoiceEditing(false)}>Cancel</Button>
+                  <Button onClick={handleVoiceSave} disabled={voiceSaving} className="gap-2">
+                    {voiceSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    Save Voice Profile
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : hasVoiceProfile ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {voiceProfile.voiceName && (
+                <Card>
+                  <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground uppercase tracking-wider">Voice Name</CardTitle></CardHeader>
+                  <CardContent><p className="text-sm font-medium">{voiceProfile.voiceName}</p></CardContent>
+                </Card>
+              )}
+              {voiceProfile.elevenLabsVoiceId && (
+                <Card>
+                  <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground uppercase tracking-wider">ElevenLabs Voice ID</CardTitle></CardHeader>
+                  <CardContent>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-mono truncate">{voiceProfile.elevenLabsVoiceId}</p>
+                      <CopyButton text={voiceProfile.elevenLabsVoiceId} />
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+              {voiceProfile.speakingStyle && (
+                <Card>
+                  <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground uppercase tracking-wider">Speaking Style</CardTitle></CardHeader>
+                  <CardContent><p className="text-sm">{voiceProfile.speakingStyle}</p></CardContent>
+                </Card>
+              )}
+              {voiceProfile.accent && (
+                <Card>
+                  <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground uppercase tracking-wider">Accent</CardTitle></CardHeader>
+                  <CardContent><p className="text-sm">{voiceProfile.accent}</p></CardContent>
+                </Card>
+              )}
+              {voiceProfile.sampleDialogue && (
+                <Card className="sm:col-span-2">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-xs text-muted-foreground uppercase tracking-wider">Sample Dialogue</CardTitle>
+                      <CopyButton text={voiceProfile.sampleDialogue} />
+                    </div>
+                  </CardHeader>
+                  <CardContent><p className="text-sm leading-relaxed whitespace-pre-wrap italic">{voiceProfile.sampleDialogue}</p></CardContent>
+                </Card>
+              )}
+            </div>
+          ) : (
             <div className="py-16 text-center border border-dashed rounded-lg text-muted-foreground">
-              <p className="font-medium">No prompts yet</p>
-              <p className="text-sm mt-1">Add prompts for image generators, Suno, Kling, or ChatGPT</p>
+              <Mic2 className="h-8 w-8 mx-auto mb-3 opacity-40" />
+              <p className="font-medium">No voice profile yet</p>
+              <p className="text-sm mt-1">Add ElevenLabs voice settings and speaking style</p>
+              <Button size="sm" className="mt-4" onClick={startVoiceEdit}>Set Up Voice Profile</Button>
             </div>
           )}
         </TabsContent>
 
         {/* Timeline Tab */}
         <TabsContent value="timeline" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <p className="text-sm text-muted-foreground">Albums, songs, videos, and story events</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                variant={timelineFilter === "all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setTimelineFilter("all")}
+                className="h-7 text-xs"
+              >
+                All {events && events.length > 0 && `(${events.length})`}
+              </Button>
+              {EVENT_TYPES.map((et) => {
+                const count = (events ?? []).filter((e) => e.type === et.value).length;
+                if (count === 0) return null;
+                const Icon = et.icon;
+                return (
+                  <Button
+                    key={et.value}
+                    variant={timelineFilter === et.value ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setTimelineFilter(et.value)}
+                    className="h-7 text-xs gap-1.5"
+                  >
+                    <Icon className="h-3 w-3" />
+                    {et.label} ({count})
+                  </Button>
+                );
+              })}
+            </div>
             <Dialog open={newEventOpen} onOpenChange={setNewEventOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" className="gap-2"><Plus className="h-4 w-4" />Add Event</Button>
@@ -633,53 +999,53 @@ export default function CharacterDetail() {
             </Dialog>
           </div>
 
-          {events && events.length > 0 ? (
-            <div className="relative space-y-3">
-              <div className="absolute left-4 top-0 bottom-0 w-px bg-border" />
-              {events.map((event) => (
-                <div key={event.id} className="relative flex gap-4 pl-10">
-                  <div className="absolute left-2 top-3 w-4 h-4 rounded-full bg-primary/20 border border-primary/50 flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  </div>
-                  <Card className="flex-1">
-                    <CardContent className="py-3 px-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <EventTypeIcon type={event.type} />
-                            <span className="font-medium text-sm">{event.title}</span>
-                            <Badge variant="outline" className="text-xs">{event.type}</Badge>
-                            {event.eventDate && <span className="text-xs text-muted-foreground flex items-center gap-1"><Calendar className="h-3 w-3" />{event.eventDate}</span>}
-                          </div>
-                          {event.description && <p className="text-sm text-muted-foreground mt-1">{event.description}</p>}
-                        </div>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0">
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Delete this event?</AlertDialogTitle>
-                              <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => deleteEvent.mutate({ id: characterId, eventId: event.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListEventsQueryKey(characterId) }) })} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+          {filteredEvents.length > 0 ? (
+            <div className="space-y-3">
+              {/* Group by type when showing all */}
+              {timelineFilter === "all" ? (
+                EVENT_TYPES.map((et) => {
+                  const typeEvents = filteredEvents.filter((e) => e.type === et.value);
+                  if (typeEvents.length === 0) return null;
+                  const Icon = et.icon;
+                  return (
+                    <div key={et.value} className="space-y-2">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider pt-2">
+                        <Icon className="h-3.5 w-3.5" />
+                        {et.label}s
+                        <div className="flex-1 h-px bg-border" />
                       </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              ))}
+                      {typeEvents.map((event) => (
+                        <TimelineEventCard
+                          key={event.id}
+                          event={event}
+                          characterId={characterId}
+                          queryClient={queryClient}
+                          deleteEvent={deleteEvent}
+                          getListEventsQueryKey={getListEventsQueryKey}
+                        />
+                      ))}
+                    </div>
+                  );
+                })
+              ) : (
+                filteredEvents.map((event) => (
+                  <TimelineEventCard
+                    key={event.id}
+                    event={event}
+                    characterId={characterId}
+                    queryClient={queryClient}
+                    deleteEvent={deleteEvent}
+                    getListEventsQueryKey={getListEventsQueryKey}
+                  />
+                ))
+              )}
             </div>
           ) : (
             <div className="py-16 text-center border border-dashed rounded-lg text-muted-foreground">
-              <p className="font-medium">No events yet</p>
-              <p className="text-sm mt-1">Track albums, songs, videos, and story milestones</p>
+              <p className="font-medium">
+                {timelineFilter === "all" ? "No events yet" : `No ${timelineFilter}s yet`}
+              </p>
+              <p className="text-sm mt-1">Track songs, albums, videos, and story milestones</p>
             </div>
           )}
         </TabsContent>
@@ -763,5 +1129,61 @@ export default function CharacterDetail() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function TimelineEventCard({
+  event,
+  characterId,
+  queryClient,
+  deleteEvent,
+  getListEventsQueryKey,
+}: {
+  event: any;
+  characterId: number;
+  queryClient: any;
+  deleteEvent: any;
+  getListEventsQueryKey: any;
+}) {
+  return (
+    <Card>
+      <CardContent className="py-3 px-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-medium text-sm">{event.title}</span>
+              {event.eventDate && (
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Calendar className="h-3 w-3" />{event.eventDate}
+                </span>
+              )}
+            </div>
+            {event.description && <p className="text-sm text-muted-foreground mt-1">{event.description}</p>}
+          </div>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0">
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this event?</AlertDialogTitle>
+                <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => deleteEvent.mutate({ id: characterId, eventId: event.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListEventsQueryKey(characterId) }) })}
+                  className="bg-destructive text-destructive-foreground"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
