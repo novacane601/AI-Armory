@@ -90,12 +90,42 @@ import {
 } from "lucide-react";
 import { useUpload } from "@/hooks/use-upload";
 
-const STUDIO_TABS = [
-  { value: "image_generator", label: "Image Generator", icon: Image, color: "text-purple-400" },
-  { value: "suno_music", label: "Suno Music", icon: Music, color: "text-pink-400" },
-  { value: "video_kling", label: "Kling Video", icon: Video, color: "text-blue-400" },
-  { value: "chatgpt_conversation", label: "ChatGPT", icon: MessageSquare, color: "text-green-400" },
+const PROMPT_CARDS = [
+  {
+    value: "image_generator",
+    label: "Image Generation Prompt",
+    icon: Image,
+    color: "text-purple-400",
+    bg: "bg-purple-400/10",
+    description: "Use in Midjourney, DALL·E, Stable Diffusion, or similar",
+  },
+  {
+    value: "suno_music",
+    label: "Suno Music Prompt",
+    icon: Music,
+    color: "text-pink-400",
+    bg: "bg-pink-400/10",
+    description: "Paste directly into Suno's style and song description fields",
+  },
+  {
+    value: "chatgpt_conversation",
+    label: "ChatGPT Character Prompt",
+    icon: MessageSquare,
+    color: "text-green-400",
+    bg: "bg-green-400/10",
+    description: "Use as a system prompt to roleplay or converse as this character",
+  },
+  {
+    value: "video_generator",
+    label: "Video Generation Prompt",
+    icon: Video,
+    color: "text-blue-400",
+    bg: "bg-blue-400/10",
+    description: "Use in Kling, Runway, Pika, or similar video generation tools",
+  },
 ] as const;
+
+const STUDIO_TABS = PROMPT_CARDS;
 
 const EVENT_TYPES = [
   { value: "song", label: "Song", icon: Music },
@@ -126,42 +156,76 @@ function buildAutoPrompt(type: string, char: Character): string {
   const backstory = char.backstory ?? "";
   const voice = char.voiceInfo ?? "";
   const catchphrases = char.catchphrases ?? "";
+  const descriptor = [age, gender].filter(Boolean).join(" ");
 
   if (type === "image_generator") {
-    const parts = [name];
-    if (age || gender) parts.push([age, gender].filter(Boolean).join(" "));
+    const parts: string[] = [];
+    parts.push(`portrait of ${name}${descriptor ? `, ${descriptor}` : ""}`);
     if (appearance) parts.push(appearance);
-    parts.push("photorealistic portrait, ultra-detailed, professional studio lighting, sharp focus, 8K");
+    if (personality) {
+      const mood = personality.split(/[,\n]/)[0].trim().toLowerCase();
+      if (mood) parts.push(`expression: ${mood}`);
+    }
+    if (backstory) {
+      const world = backstory.split(/[.\n]/)[0].trim();
+      if (world) parts.push(`setting inspired by: ${world}`);
+    }
+    if (voice) parts.push(`aura: ${voice.split(/[,\n]/)[0].trim()}`);
+    parts.push("photorealistic, ultra-detailed, professional studio lighting, sharp focus, 8K resolution, cinematic color grading");
     return parts.filter(Boolean).join(", ");
   }
 
   if (type === "suno_music") {
-    const lines = [];
-    lines.push(`Artist character: ${name}`);
-    if (voice) lines.push(`Voice style: ${voice}`);
-    if (personality) lines.push(`Vibe: ${personality}`);
-    if (catchphrases) lines.push(`Signature lyric hooks: "${catchphrases.split("\n")[0]}"`);
-    lines.push("high-quality production, original vocals, authentic character");
+    const lines: string[] = [];
+    lines.push(`[Artist] ${name}`);
+    if (personality) {
+      const vibes = personality.split(/[,\n]/).slice(0, 3).map((s) => s.trim()).filter(Boolean).join(", ");
+      if (vibes) lines.push(`[Mood & Vibe] ${vibes}`);
+    }
+    if (voice) lines.push(`[Vocal Style] ${voice}`);
+    if (backstory) {
+      const theme = backstory.split(/[.\n]/)[0].trim();
+      if (theme) lines.push(`[Lyrical Theme] ${theme}`);
+    }
+    if (appearance) {
+      const aesthetic = appearance.split(/[,\n]/)[0].trim();
+      if (aesthetic) lines.push(`[Aesthetic] ${aesthetic}`);
+    }
+    if (catchphrases) {
+      const hook = catchphrases.split("\n")[0].trim();
+      if (hook) lines.push(`[Hook / Signature Line] "${hook}"`);
+    }
+    lines.push(`[Production] high-quality production, authentic character voice, original composition`);
     return lines.join("\n");
   }
 
-  if (type === "video_kling") {
-    const parts = [`${name} steps into frame`];
-    if (appearance) parts.push(appearance);
-    if (personality) parts.push(`energy: ${personality.split(",")[0].trim()}`);
-    parts.push("cinematic wide shot, 4K, moody dramatic lighting, slow motion");
-    return parts.filter(Boolean).join(", ");
+  if (type === "chatgpt_conversation") {
+    const lines: string[] = [];
+    lines.push(`You are ${name}${descriptor ? `, a ${descriptor}` : ""}.`);
+    if (backstory) lines.push(`Background:\n${backstory}`);
+    if (personality) lines.push(`Personality:\n${personality}`);
+    if (voice) lines.push(`How you speak:\n${voice}`);
+    if (catchphrases) lines.push(`Your signature phrases:\n${catchphrases}`);
+    lines.push(`Instructions:\nStay in character at all times. Speak, think, and respond exactly as ${name} would. Never break character or acknowledge that you are an AI.`);
+    return lines.join("\n\n");
   }
 
-  if (type === "chatgpt_conversation") {
-    const lines = [
-      `You are ${name}${age ? `, ${age}` : ""}${gender ? ` ${gender}` : ""}.`,
-    ];
-    if (backstory) lines.push(`Background: ${backstory}`);
-    if (personality) lines.push(`Your personality: ${personality}`);
-    if (catchphrases) lines.push(`Your signature phrases: ${catchphrases}`);
-    lines.push("Stay in character at all times. Speak and respond exactly as this character would.");
-    return lines.join("\n\n");
+  if (type === "video_generator") {
+    const parts: string[] = [];
+    parts.push(`${name} enters the scene`);
+    if (descriptor) parts.push(descriptor);
+    if (appearance) parts.push(appearance);
+    if (personality) {
+      const energy = personality.split(/[,\n]/)[0].trim().toLowerCase();
+      if (energy) parts.push(`energy is ${energy}`);
+    }
+    if (backstory) {
+      const world = backstory.split(/[.\n]/)[0].trim();
+      if (world) parts.push(`world: ${world}`);
+    }
+    if (voice) parts.push(`presence: ${voice.split(/[,\n]/)[0].trim()}`);
+    parts.push("cinematic wide shot, 4K, dramatic lighting, slow-motion reveal, epic score");
+    return parts.filter(Boolean).join(", ");
   }
 
   return "";
@@ -235,7 +299,6 @@ export default function CharacterDetail() {
   const [newPromptType, setNewPromptType] = useState<string>("image_generator");
   const [newPromptTitle, setNewPromptTitle] = useState("");
   const [newPromptContent, setNewPromptContent] = useState("");
-  const [activeStudioTab, setActiveStudioTab] = useState("image_generator");
 
   const [newEventOpen, setNewEventOpen] = useState(false);
   const [newEventType, setNewEventType] = useState<string>("song");
@@ -669,134 +732,134 @@ export default function CharacterDetail() {
         </TabsContent>
 
         {/* Prompt Studio Tab */}
-        <TabsContent value="prompts" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Auto-generated prompts from character profile — copy and use directly</p>
+        <TabsContent value="prompts" className="space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <p className="text-sm text-muted-foreground">Auto-generated from {character.name}'s profile — copy and paste directly into your AI tools</p>
+            <Link href={`/characters/${characterId}/edit`}>
+              <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground hover:text-primary">
+                <Edit className="h-3.5 w-3.5" />
+                Edit profile to update prompts
+              </Button>
+            </Link>
           </div>
 
-          <Tabs value={activeStudioTab} onValueChange={setActiveStudioTab} className="space-y-4">
-            <TabsList className="bg-muted/50 border border-border w-full grid grid-cols-4">
-              {STUDIO_TABS.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <TabsTrigger key={tab.value} value={tab.value} className="gap-1.5 text-xs sm:text-sm">
-                    <Icon className={`h-3.5 w-3.5 ${tab.color}`} />
-                    <span className="hidden sm:inline">{tab.label}</span>
-                    <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
+          {!character.physicalAppearance && !character.personalityTraits && !character.backstory && !character.voiceInfo && (
+            <div className="p-4 border border-dashed rounded-lg text-center text-muted-foreground text-sm">
+              Fill in the character's profile (Appearance, Personality, Backstory, Voice Notes) to generate rich prompts.
+              <Link href={`/characters/${characterId}/edit`}> <span className="text-primary underline cursor-pointer">Edit profile →</span></Link>
+            </div>
+          )}
 
-            {STUDIO_TABS.map((tab) => {
-              const autoPrompt = buildAutoPrompt(tab.value, character as Character);
-              const savedPrompts = (prompts ?? []).filter((p) => p.type === tab.value);
-              const Icon = tab.icon;
-
+          <div className="grid grid-cols-1 gap-4">
+            {PROMPT_CARDS.map((card) => {
+              const prompt = buildAutoPrompt(card.value, character as Character);
+              const Icon = card.icon;
+              const savedPrompts = (prompts ?? []).filter((p) => p.type === card.value);
               return (
-                <TabsContent key={tab.value} value={tab.value} className="space-y-4">
-                  {/* Auto-generated prompt */}
-                  <Card className="border-primary/20 bg-gradient-to-br from-card to-primary/5">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <div className={`w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center`}>
-                            <Icon className={`h-4 w-4 ${tab.color}`} />
-                          </div>
-                          <div>
-                            <CardTitle className="text-sm font-semibold">Auto-Generated {tab.label} Prompt</CardTitle>
-                            <p className="text-xs text-muted-foreground mt-0.5">Built from {character.name}'s profile — edit the profile to update this</p>
-                          </div>
-                        </div>
-                        <CopyButton text={autoPrompt} />
+                <Card key={card.value} className="overflow-hidden">
+                  {/* Card header */}
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/60">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-8 h-8 rounded-lg ${card.bg} flex items-center justify-center shrink-0`}>
+                        <Icon className={`h-4 w-4 ${card.color}`} />
                       </div>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground/80 bg-background/50 rounded-md p-3 border border-border/50">{autoPrompt}</p>
-                    </CardContent>
-                  </Card>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold leading-tight">{card.label}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 truncate">{card.description}</p>
+                      </div>
+                    </div>
+                    <CopyButton text={prompt} />
+                  </div>
+
+                  {/* Prompt text */}
+                  <CardContent className="p-0">
+                    <pre className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground/80 bg-background/40 p-4 m-0 rounded-none overflow-x-auto">{prompt}</pre>
+                  </CardContent>
 
                   {/* Saved custom prompts */}
                   {savedPrompts.length > 0 && (
-                    <div className="space-y-2">
+                    <div className="border-t border-border/60 px-4 py-3 space-y-2">
                       <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Saved Custom Prompts</p>
-                      {savedPrompts.map((prompt) => (
-                        <Card key={prompt.id}>
-                          <CardContent className="pt-4 pb-4">
-                            <div className="flex items-start justify-between gap-4">
-                              <div className="flex-1 min-w-0">
-                                {prompt.title && <p className="text-sm font-semibold mb-1">{prompt.title}</p>}
-                                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{prompt.content}</p>
-                              </div>
-                              <div className="flex items-center gap-2 shrink-0">
-                                <CopyButton text={prompt.content} />
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive">
-                                      <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>Delete this prompt?</AlertDialogTitle>
-                                      <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => deletePrompt.mutate({ id: characterId, promptId: prompt.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListPromptsQueryKey(characterId) }) })} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
+                      {savedPrompts.map((p) => (
+                        <div key={p.id} className="flex items-start justify-between gap-3 rounded-md bg-muted/40 px-3 py-2">
+                          <div className="flex-1 min-w-0">
+                            {p.title && <p className="text-xs font-semibold mb-0.5">{p.title}</p>}
+                            <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">{p.content}</p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <CopyButton text={p.content} size="xs" />
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive">
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete this prompt?</AlertDialogTitle>
+                                  <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => deletePrompt.mutate({ id: characterId, promptId: p.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListPromptsQueryKey(characterId) }) })}
+                                    className="bg-destructive text-destructive-foreground"
+                                  >
+                                    Delete
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                        </div>
                       ))}
                     </div>
                   )}
 
-                  {/* Add custom prompt for this type */}
-                  <Dialog
-                    open={newPromptOpen && newPromptType === tab.value}
-                    onOpenChange={(o) => {
-                      setNewPromptOpen(o);
-                      if (o) setNewPromptType(tab.value);
-                      else { setNewPromptTitle(""); setNewPromptContent(""); }
-                    }}
-                  >
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-2 w-full border-dashed"
-                        onClick={() => { setNewPromptType(tab.value); setNewPromptOpen(true); }}
-                      >
-                        <Plus className="h-4 w-4" />
-                        Save Custom {tab.label.split(" ")[0]} Prompt
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-lg">
-                      <DialogHeader><DialogTitle>New {tab.label} Prompt</DialogTitle></DialogHeader>
-                      <div className="space-y-4 pt-2">
-                        <div className="space-y-2">
-                          <Label>Title (optional)</Label>
-                          <Input value={newPromptTitle} onChange={(e) => setNewPromptTitle(e.target.value)} placeholder="e.g. Close-up shot prompt" />
+                  {/* Save custom prompt footer */}
+                  <div className="border-t border-border/40 px-4 py-2">
+                    <Dialog
+                      open={newPromptOpen && newPromptType === card.value}
+                      onOpenChange={(o) => {
+                        setNewPromptOpen(o);
+                        if (o) setNewPromptType(card.value);
+                        else { setNewPromptTitle(""); setNewPromptContent(""); }
+                      }}
+                    >
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="gap-1.5 text-xs text-muted-foreground hover:text-primary w-full justify-start"
+                          onClick={() => { setNewPromptType(card.value); setNewPromptOpen(true); }}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Save a custom version
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-lg">
+                        <DialogHeader><DialogTitle>Save Custom {card.label}</DialogTitle></DialogHeader>
+                        <div className="space-y-4 pt-2">
+                          <div className="space-y-2">
+                            <Label>Title (optional)</Label>
+                            <Input value={newPromptTitle} onChange={(e) => setNewPromptTitle(e.target.value)} placeholder="e.g. Close-up portrait" />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Prompt</Label>
+                            <Textarea value={newPromptContent} onChange={(e) => setNewPromptContent(e.target.value)} placeholder="Paste or write your custom prompt..." rows={6} />
+                          </div>
+                          <div className="flex justify-end gap-2">
+                            <Button variant="outline" onClick={() => setNewPromptOpen(false)}>Cancel</Button>
+                            <Button onClick={handleAddPrompt} disabled={!newPromptContent.trim() || createPrompt.isPending}>Save</Button>
+                          </div>
                         </div>
-                        <div className="space-y-2">
-                          <Label>Prompt Content</Label>
-                          <Textarea value={newPromptContent} onChange={(e) => setNewPromptContent(e.target.value)} placeholder="Enter your custom prompt..." rows={6} />
-                        </div>
-                        <div className="flex justify-end gap-2">
-                          <Button variant="outline" onClick={() => setNewPromptOpen(false)}>Cancel</Button>
-                          <Button onClick={handleAddPrompt} disabled={!newPromptContent.trim() || createPrompt.isPending}>Save Prompt</Button>
-                        </div>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
-                </TabsContent>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                </Card>
               );
             })}
-          </Tabs>
+          </div>
         </TabsContent>
 
         {/* Voice Profile Tab */}
