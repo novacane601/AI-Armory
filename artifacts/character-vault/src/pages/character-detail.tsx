@@ -94,6 +94,7 @@ import {
   ImageOff,
 } from "lucide-react";
 import { useUpload } from "@/hooks/use-upload";
+import { CharacterImage } from "@/components/character-image";
 
 const PROMPT_CARDS = [
   {
@@ -701,19 +702,17 @@ export default function CharacterDetail() {
 
             {/* Profile Image */}
             <div className="space-y-4">
-              {character.profileImageUrl ? (
-                <Card className="overflow-hidden">
-                  <div className="aspect-square">
-                    <img src={character.profileImageUrl} alt={character.name} className="w-full h-full object-cover" />
-                  </div>
-                </Card>
-              ) : (
-                <Card className="overflow-hidden">
-                  <div className="aspect-square flex items-center justify-center bg-muted">
-                    <p className="text-4xl font-bold text-muted-foreground/20">{character.name[0]}</p>
-                  </div>
-                </Card>
-              )}
+              <Card className="overflow-hidden">
+                <div className="aspect-square">
+                  <CharacterImage
+                    src={character.profileImageUrl}
+                    alt={character.name}
+                    fallback={character.name}
+                    className="w-full h-full"
+                    iconSize="lg"
+                  />
+                </div>
+              </Card>
               {images && images.length > 0 && (
                 <p className="text-xs text-muted-foreground text-center">
                   {images.length} reference image{images.length !== 1 ? "s" : ""} — see <span className="text-primary">Images</span> tab
@@ -823,7 +822,12 @@ export default function CharacterDetail() {
                   {official ? (
                     <div className="relative group rounded-xl overflow-hidden border border-primary/40 bg-primary/5">
                       <div className="aspect-video sm:aspect-square max-w-sm mx-auto sm:max-w-none sm:w-48">
-                        <img src={official.url} alt={official.label ?? "Official"} className="w-full h-full object-cover" />
+                        <CharacterImage
+                          src={official.url}
+                          alt={official.label ?? "Official"}
+                          className="w-full h-full"
+                          iconSize="lg"
+                        />
                       </div>
                       <div className="absolute top-2 left-2">
                         <Badge className="bg-primary text-primary-foreground text-xs gap-1">
@@ -940,9 +944,12 @@ export default function CharacterDetail() {
           {/* Official appearance banner */}
           {officialImage ? (
             <div className="flex items-center gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5">
-              <div className="w-12 h-12 rounded-md overflow-hidden shrink-0 border border-primary/30">
-                <img src={officialImage.url} alt="Official" className="w-full h-full object-cover" />
-              </div>
+              <CharacterImage
+                src={officialImage.url}
+                alt="Official"
+                className="w-12 h-12 rounded-md shrink-0 border border-primary/30"
+                iconSize="sm"
+              />
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
                   <Shield className="h-3.5 w-3.5" /> Official Appearance Linked
@@ -1435,7 +1442,12 @@ function ImageCard({
   return (
     <div className="relative group rounded-lg overflow-hidden border border-border bg-card">
       <div className="aspect-square">
-        <img src={img.url} alt={img.label ?? "Reference"} className="w-full h-full object-cover" />
+        <CharacterImage
+          src={img.url}
+          alt={img.label ?? "Reference"}
+          className="w-full h-full"
+          iconSize="md"
+        />
       </div>
       {/* Role badge */}
       {badge && (

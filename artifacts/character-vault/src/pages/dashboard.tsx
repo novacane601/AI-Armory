@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Search, Plus, Music, Mic2, Video, BookOpen, FolderOpen, Users, ArrowRight, User, ChevronRight } from "lucide-react";
+import { Search, Plus, Music, Mic2, Video, BookOpen, FolderOpen, ArrowRight, User, ChevronRight } from "lucide-react";
+import { CharacterImage } from "@/components/character-image";
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
   music: Music,
@@ -184,13 +185,13 @@ export default function Dashboard() {
                 <Card className="hover:border-primary/40 hover:bg-card/80 transition-all cursor-pointer group">
                   <CardContent className="p-4 flex gap-3 items-start">
                     {/* Avatar */}
-                    <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-secondary flex items-center justify-center">
-                      {char.profileImageUrl ? (
-                        <img src={char.profileImageUrl} alt={char.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-xl font-bold text-muted-foreground/50">{char.name[0]}</span>
-                      )}
-                    </div>
+                    <CharacterImage
+                      src={char.profileImageUrl}
+                      alt={char.name}
+                      fallback={char.name}
+                      className="w-14 h-14 rounded-lg shrink-0"
+                      iconSize="md"
+                    />
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
