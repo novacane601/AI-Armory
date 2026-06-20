@@ -713,6 +713,21 @@ export const AddCharacterImageBody = zod.object({
 
 
 /**
+ * Generates a new image of the character using Gemini's image model. The character's official appearance image is automatically attached as a reference so the face/identity stays consistent while the scene (pose, outfit, location, scenario) changes. The generated image is stored and added to the character's images as a variation.
+
+ * @summary Generate a face-consistent image from the character's official image
+ */
+export const GenerateCharacterImageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GenerateCharacterImageBody = zod.object({
+  "scene": zod.string().describe('Description of the desired pose, outfit, location, or scenario.'),
+  "label": zod.string().optional().describe('Optional label for the generated image.')
+})
+
+
+/**
  * @summary Update a reference image role or label
  */
 export const UpdateCharacterImageParams = zod.object({

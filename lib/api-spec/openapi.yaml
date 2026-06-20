@@ -690,6 +690,45 @@ paths:
               schema:
                 $ref: "#/components/schemas/CharacterImage"
 
+  /characters/{id}/images/generate:
+    post:
+      operationId: generateCharacterImage
+      tags: [images]
+      summary: Generate a face-consistent image from the character's official image
+      description: >
+        Generates a new image of the character using Gemini's image model. The
+        character's official appearance image is automatically attached as a
+        reference so the face/identity stays consistent while the scene
+        (pose, outfit, location, scenario) changes. The generated image is stored
+        and added to the character's images as a variation.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateImageInput"
+      responses:
+        "201":
+          description: Generated image saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterImage"
+        "400":
+          description: No official image set or invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Character not found
+
   /characters/{id}/images/{imageId}:
     patch:
       operationId: updateCharacterImage
@@ -1265,6 +1304,17 @@ components:
         role:
           type: string
           enum: [official, variation, reference]
+
+    GenerateImageInput:
+      type: object
+      required: [scene]
+      properties:
+        scene:
+          type: string
+          description: Description of the desired pose, outfit, location, or scenario.
+        label:
+          type: string
+          description: Optional label for the generated image.
 
     Prompt:
       type: object

@@ -260,6 +260,13 @@ export interface CharacterImageUpdate {
   role?: CharacterImageUpdateRole;
 }
 
+export interface GenerateImageInput {
+  /** Description of the desired pose, outfit, location, or scenario. */
+  scene: string;
+  /** Optional label for the generated image. */
+  label?: string;
+}
+
 export type PromptInputType = typeof PromptInputType[keyof typeof PromptInputType];
 
 

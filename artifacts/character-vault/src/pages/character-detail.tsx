@@ -17,6 +17,7 @@ import {
   useDeleteRelationship,
   useListCharacterImages,
   useAddCharacterImage,
+  useGenerateCharacterImage,
   useUpdateCharacterImage,
   useDeleteCharacterImage,
   useGetVoiceProfile,
@@ -320,6 +321,7 @@ export default function CharacterDetail() {
   const createRelationship = useCreateRelationship();
   const deleteRelationship = useDeleteRelationship();
   const addImage = useAddCharacterImage();
+  const generateImage = useGenerateCharacterImage();
   const updateImage = useUpdateCharacterImage();
   const deleteImage = useDeleteCharacterImage();
   const upsertVoice = useUpsertVoiceProfile();
@@ -346,6 +348,10 @@ export default function CharacterDetail() {
   const [newImageLabel, setNewImageLabel] = useState("");
   const imageFileRef = useRef<HTMLInputElement>(null);
   const { uploadFile: uploadImageFile, isUploading: imageUploading } = useUpload();
+
+  const [genOpen, setGenOpen] = useState(false);
+  const [genScene, setGenScene] = useState("");
+  const [genError, setGenError] = useState<string | null>(null);
 
   const [voiceForm, setVoiceForm] = useState({
     voiceName: "",
@@ -485,6 +491,24 @@ export default function CharacterDetail() {
     if (!file) return;
     const url = await uploadImageFile(file);
     if (url) setNewImageUrl(url);
+  }
+
+  function handleGenerateImage() {
+    if (!genScene.trim()) return;
+    setGenError(null);
+    generateImage.mutate(
+      { data: { scene: genScene.trim() }, id: characterId },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) });
+          setGenOpen(false);
+          setGenScene("");
+        },
+        onError: () => {
+          setGenError("Couldn't generate the image. Please try again in a moment.");
+        },
+      }
+    );
   }
 
   if (isLoading) {
@@ -731,6 +755,71 @@ export default function CharacterDetail() {
                 Mark one image as <span className="text-primary font-medium">Official Appearance</span> — it will be referenced in Prompt Studio when generating AI content.
               </p>
             </div>
+            <div className="flex items-center gap-2 shrink-0">
+            {(() => {
+              const officialImg = (images ?? []).find((img) => img.role === "official");
+              return (
+                <Dialog open={genOpen} onOpenChange={(o) => { setGenOpen(o); if (!o) { setGenScene(""); setGenError(null); } }}>
+                  <DialogTrigger asChild>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="gap-2 shrink-0"
+                      disabled={!officialImg}
+                      title={officialImg ? undefined : "Set an Official Appearance image first to generate face-consistent images"}
+                    >
+                      <Sparkles className="h-4 w-4" /> Generate with AI
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Generate Face-Consistent Image</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 pt-2">
+                      {officialImg ? (
+                        <>
+                          <div className="flex items-start gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5">
+                            <CharacterImage
+                              src={officialImg.url}
+                              alt="Official reference"
+                              className="w-16 h-16 rounded-md shrink-0 border border-primary/30"
+                              iconSize="sm"
+                            />
+                            <div className="min-w-0 text-xs">
+                              <p className="font-semibold text-primary flex items-center gap-1.5"><Shield className="h-3.5 w-3.5" /> Identity locked to official image</p>
+                              <p className="text-muted-foreground mt-1">{character.name}'s face is automatically attached as a reference. The generated image keeps the same identity while applying your scene.</p>
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Describe the scene</Label>
+                            <Textarea
+                              value={genScene}
+                              onChange={(e) => setGenScene(e.target.value)}
+                              placeholder="e.g. Standing on a neon-lit Tokyo street at night, wearing a black leather jacket, confident pose"
+                              rows={4}
+                            />
+                            <p className="text-xs text-muted-foreground">Specify pose, outfit, location, and scenario. Don't re-describe the face — that's carried by the official image.</p>
+                          </div>
+                          {genError && <p className="text-xs text-destructive">{genError}</p>}
+                          <div className="flex justify-end gap-2">
+                            <Button variant="outline" onClick={() => setGenOpen(false)} disabled={generateImage.isPending}>Cancel</Button>
+                            <Button onClick={handleGenerateImage} disabled={!genScene.trim() || generateImage.isPending} className="gap-2">
+                              {generateImage.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                              {generateImage.isPending ? "Generating…" : "Generate"}
+                            </Button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex items-start gap-3 p-4 border border-dashed rounded-lg text-muted-foreground">
+                          <Shield className="h-5 w-5 shrink-0 opacity-40 mt-0.5" />
+                          <p className="text-sm">Set an <strong>Official Appearance</strong> image first. The generator attaches it as the reference so every image keeps the same face. Add an image below, then hover it and click <strong>Set Official</strong>.</p>
+                        </div>
+                      )}
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              );
+            })()}
             <Dialog open={newImageOpen} onOpenChange={(o) => { setNewImageOpen(o); if (!o) { setNewImageUrl(""); setNewImageLabel(""); } }}>
               <DialogTrigger asChild>
                 <Button size="sm" className="gap-2 shrink-0">
@@ -791,6 +880,7 @@ export default function CharacterDetail() {
                 </div>
               </DialogContent>
             </Dialog>
+            </div>
           </div>
 
           {/* Official Appearance */}

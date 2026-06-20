@@ -23,6 +23,7 @@ export * from './characterType';
 export * from './characterTypeInput';
 export * from './characterUpdate';
 export * from './errorEnvelope';
+export * from './generateImageInput';
 export * from './healthStatus';
 export * from './listCharactersParams';
 export * from './listCharactersStatus';

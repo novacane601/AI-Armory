@@ -32,6 +32,7 @@ import type {
   CharacterTypeInput,
   CharacterUpdate,
   ErrorEnvelope,
+  GenerateImageInput,
   HealthStatus,
   ListCharactersParams,
   MasterPrompt,
@@ -2430,6 +2431,80 @@ export const useAddCharacterImage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAddCharacterImageMutationOptions(options));
+    }
+
+export const getGenerateCharacterImageUrl = (id: number,) => {
+
+
+
+
+  return `/api/characters/${id}/images/generate`
+}
+
+/**
+ * Generates a new image of the character using Gemini's image model. The character's official appearance image is automatically attached as a reference so the face/identity stays consistent while the scene (pose, outfit, location, scenario) changes. The generated image is stored and added to the character's images as a variation.
+
+ * @summary Generate a face-consistent image from the character's official image
+ */
+export const generateCharacterImage = async (id: number,
+    generateImageInput: GenerateImageInput, options?: RequestInit): Promise<CharacterImage> => {
+
+  return customFetch<CharacterImage>(getGenerateCharacterImageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      generateImageInput,)
+  }
+);}
+
+
+
+
+export const getGenerateCharacterImageMutationOptions = <TError = ErrorType<ErrorEnvelope | void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateCharacterImage>>, TError,{id: number;data: BodyType<GenerateImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateCharacterImage>>, TError,{id: number;data: BodyType<GenerateImageInput>}, TContext> => {
+
+const mutationKey = ['generateCharacterImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateCharacterImage>>, {id: number;data: BodyType<GenerateImageInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  generateCharacterImage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateCharacterImageMutationResult = NonNullable<Awaited<ReturnType<typeof generateCharacterImage>>>
+    export type GenerateCharacterImageMutationBody = BodyType<GenerateImageInput>
+    export type GenerateCharacterImageMutationError = ErrorType<ErrorEnvelope | void>
+
+    /**
+ * @summary Generate a face-consistent image from the character's official image
+ */
+export const useGenerateCharacterImage = <TError = ErrorType<ErrorEnvelope | void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateCharacterImage>>, TError,{id: number;data: BodyType<GenerateImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateCharacterImage>>,
+        TError,
+        {id: number;data: BodyType<GenerateImageInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateCharacterImageMutationOptions(options));
     }
 
 export const getUpdateCharacterImageUrl = (id: number,
