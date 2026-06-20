@@ -55,6 +55,18 @@ export const GetProjectResponse = zod.object({
   "name": zod.string(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
+  "typeId": zod.number().nullish(),
+  "type": zod.union([zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})),
   "profileImageUrl": zod.string().nullish(),
   "physicalAppearance": zod.string().nullish(),
   "personalityTraits": zod.string().nullish(),
@@ -233,6 +245,95 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary List all character types (default + custom)
+ */
+export const ListCharacterTypesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListCharacterTypesResponse = zod.array(ListCharacterTypesResponseItem)
+
+
+/**
+ * @summary Create a custom character type
+ */
+
+
+
+export const CreateCharacterTypeBody = zod.object({
+  "name": zod.string().min(1)
+})
+
+
+/**
+ * @summary Rename a custom character type
+ */
+export const UpdateCharacterTypeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const UpdateCharacterTypeBody = zod.object({
+  "name": zod.string().min(1)
+})
+
+export const UpdateCharacterTypeResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a custom character type
+ */
+export const DeleteCharacterTypeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List all tags
+ */
+export const ListTagsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListTagsResponse = zod.array(ListTagsResponseItem)
+
+
+/**
+ * @summary Create or find a tag by name
+ */
+
+
+
+export const CreateTagBody = zod.object({
+  "name": zod.string().min(1)
+})
+
+export const CreateTagResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a tag
+ */
+export const DeleteTagParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary List all characters
  */
 export const ListCharactersQueryParams = zod.object({
@@ -245,6 +346,18 @@ export const ListCharactersResponseItem = zod.object({
   "name": zod.string(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
+  "typeId": zod.number().nullish(),
+  "type": zod.union([zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})),
   "profileImageUrl": zod.string().nullish(),
   "physicalAppearance": zod.string().nullish(),
   "personalityTraits": zod.string().nullish(),
@@ -270,6 +383,8 @@ export const CreateCharacterBody = zod.object({
   "name": zod.string().min(1),
   "age": zod.string().optional(),
   "gender": zod.string().optional(),
+  "typeId": zod.number().nullish(),
+  "tagNames": zod.array(zod.string()).optional(),
   "profileImageUrl": zod.string().optional(),
   "physicalAppearance": zod.string().optional(),
   "personalityTraits": zod.string().optional(),
@@ -293,6 +408,18 @@ export const GetCharacterStatsResponse = zod.object({
   "name": zod.string(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
+  "typeId": zod.number().nullish(),
+  "type": zod.union([zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})),
   "profileImageUrl": zod.string().nullish(),
   "physicalAppearance": zod.string().nullish(),
   "personalityTraits": zod.string().nullish(),
@@ -320,6 +447,18 @@ export const GetCharacterResponse = zod.object({
   "name": zod.string(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
+  "typeId": zod.number().nullish(),
+  "type": zod.union([zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})),
   "profileImageUrl": zod.string().nullish(),
   "physicalAppearance": zod.string().nullish(),
   "personalityTraits": zod.string().nullish(),
@@ -383,6 +522,8 @@ export const UpdateCharacterBody = zod.object({
   "name": zod.string().min(1).optional(),
   "age": zod.string().optional(),
   "gender": zod.string().optional(),
+  "typeId": zod.number().nullish(),
+  "tagNames": zod.array(zod.string()).optional(),
   "profileImageUrl": zod.string().optional(),
   "physicalAppearance": zod.string().optional(),
   "personalityTraits": zod.string().optional(),
@@ -398,6 +539,18 @@ export const UpdateCharacterResponse = zod.object({
   "name": zod.string(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
+  "typeId": zod.number().nullish(),
+  "type": zod.union([zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})),
   "profileImageUrl": zod.string().nullish(),
   "physicalAppearance": zod.string().nullish(),
   "personalityTraits": zod.string().nullish(),
@@ -440,6 +593,18 @@ export const ToggleArchiveCharacterResponse = zod.object({
   "name": zod.string(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
+  "typeId": zod.number().nullish(),
+  "type": zod.union([zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})),
   "profileImageUrl": zod.string().nullish(),
   "physicalAppearance": zod.string().nullish(),
   "personalityTraits": zod.string().nullish(),

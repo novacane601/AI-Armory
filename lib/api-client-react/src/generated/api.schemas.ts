@@ -17,6 +17,19 @@ export const CharacterStatus = {
   archived: 'archived',
 } as const;
 
+export interface CharacterType {
+  id: number;
+  name: string;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+export interface Tag {
+  id: number;
+  name: string;
+  createdAt: string;
+}
+
 export interface Character {
   id: number;
   name: string;
@@ -24,6 +37,10 @@ export interface Character {
   age?: string | null;
   /** @nullable */
   gender?: string | null;
+  /** @nullable */
+  typeId?: number | null;
+  type?: CharacterType | null;
+  tags: Tag[];
   /** @nullable */
   profileImageUrl?: string | null;
   /** @nullable */
@@ -138,6 +155,10 @@ export interface CharacterDetail {
   /** @nullable */
   gender?: string | null;
   /** @nullable */
+  typeId?: number | null;
+  type?: CharacterType | null;
+  tags: Tag[];
+  /** @nullable */
   profileImageUrl?: string | null;
   /** @nullable */
   physicalAppearance?: string | null;
@@ -167,6 +188,9 @@ export interface CharacterInput {
   name: string;
   age?: string;
   gender?: string;
+  /** @nullable */
+  typeId?: number | null;
+  tagNames?: string[];
   profileImageUrl?: string;
   physicalAppearance?: string;
   personalityTraits?: string;
@@ -182,6 +206,9 @@ export interface CharacterUpdate {
   name?: string;
   age?: string;
   gender?: string;
+  /** @nullable */
+  typeId?: number | null;
+  tagNames?: string[];
   profileImageUrl?: string;
   physicalAppearance?: string;
   personalityTraits?: string;
@@ -479,6 +506,16 @@ export interface UploadUrlResponse {
   uploadURL: string;
   objectPath: string;
   metadata?: UploadUrlRequest;
+}
+
+export interface CharacterTypeInput {
+  /** @minLength 1 */
+  name: string;
+}
+
+export interface TagInput {
+  /** @minLength 1 */
+  name: string;
 }
 
 export interface ErrorEnvelope {

@@ -533,9 +533,25 @@ export default function CharacterDetail() {
             <Badge variant={character.status === "active" ? "default" : "secondary"} className="text-xs shrink-0">
               {character.status}
             </Badge>
+            {character.type && (
+              <Badge variant="outline" className="text-xs shrink-0 border-primary/40 text-primary">
+                {character.type.name}
+              </Badge>
+            )}
           </div>
-          {character.age && character.gender && (
-            <p className="text-muted-foreground text-sm mt-1">{character.age} &middot; {character.gender}</p>
+          {(character.age || character.gender) && (
+            <p className="text-muted-foreground text-sm mt-1">
+              {[character.age, character.gender].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          {character.tags && character.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-1.5">
+              {character.tags.map((tag) => (
+                <Badge key={tag.id} variant="secondary" className="text-xs px-2 py-0">
+                  {tag.name}
+                </Badge>
+              ))}
+            </div>
           )}
 
           {/* Action buttons — full-width row on mobile, auto-width inline on sm+ */}

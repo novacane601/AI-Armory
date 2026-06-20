@@ -11,6 +11,9 @@ export interface CharacterInput {
   name: string;
   age?: string;
   gender?: string;
+  /** @nullable */
+  typeId?: number | null;
+  tagNames?: string[];
   profileImageUrl?: string;
   physicalAppearance?: string;
   personalityTraits?: string;

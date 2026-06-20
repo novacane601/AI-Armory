@@ -1,6 +1,19 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
-import { useCreateCharacter, useGetCharacter, useUpdateCharacter, getListCharactersQueryKey, getGetCharacterStatsQueryKey, getGetCharacterQueryKey } from "@workspace/api-client-react";
+import {
+  useCreateCharacter,
+  useGetCharacter,
+  useUpdateCharacter,
+  useListCharacterTypes,
+  useCreateCharacterType,
+  useUpdateCharacterType,
+  useDeleteCharacterType,
+  useListTags,
+  getListCharactersQueryKey,
+  getGetCharacterStatsQueryKey,
+  getGetCharacterQueryKey,
+  getListCharacterTypesQueryKey,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +21,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Save, Loader2, Upload, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, Save, Loader2, Upload, X, Plus, Tag, Settings, Pencil, Trash2, Check } from "lucide-react";
 import { Link } from "wouter";
 import { useUpload } from "@/hooks/use-upload";
 
@@ -16,21 +31,320 @@ interface Props {
   characterId?: number;
 }
 
+/* ── Tags Input ─────────────────────────────────────────────────── */
+
+function TagsInput({
+  value,
+  onChange,
+  allTags,
+}: {
+  value: string[];
+  onChange: (tags: string[]) => void;
+  allTags: Array<{ id: number; name: string }>;
+}) {
+  const [inputValue, setInputValue] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const filtered = allTags
+    .filter(
+      (t) =>
+        t.name.toLowerCase().includes(inputValue.toLowerCase()) &&
+        !value.includes(t.name)
+    )
+    .slice(0, 8);
+
+  const addTag = (tagName: string) => {
+    const trimmed = tagName.trim();
+    if (trimmed && !value.includes(trimmed)) onChange([...value, trimmed]);
+    setInputValue("");
+  };
+
+  const removeTag = (tag: string) => onChange(value.filter((t) => t !== tag));
+
+  const exactMatch = allTags.find(
+    (t) => t.name.toLowerCase() === inputValue.trim().toLowerCase()
+  );
+  const showCreate = inputValue.trim() && !exactMatch;
+
+  return (
+    <div className="space-y-2">
+      {value.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {value.map((tag) => (
+            <Badge key={tag} variant="secondary" className="gap-1 pr-1 text-xs">
+              {tag}
+              <button
+                type="button"
+                onClick={() => removeTag(tag)}
+                className="ml-0.5 rounded-sm hover:bg-destructive/20 p-0.5"
+              >
+                <X className="h-2.5 w-2.5" />
+              </button>
+            </Badge>
+          ))}
+        </div>
+      )}
+      <div className="relative">
+        <Input
+          value={inputValue}
+          onChange={(e) => {
+            setInputValue(e.target.value);
+            setShowSuggestions(true);
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === "Enter" || e.key === ",") && inputValue.trim()) {
+              e.preventDefault();
+              addTag(inputValue);
+            } else if (e.key === "Backspace" && !inputValue && value.length) {
+              removeTag(value[value.length - 1]);
+            } else if (e.key === "Escape") {
+              setShowSuggestions(false);
+            }
+          }}
+          onFocus={() => setShowSuggestions(true)}
+          onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+          placeholder="Type to search or add tags…"
+          className="text-sm"
+        />
+        {showSuggestions && (filtered.length > 0 || showCreate) && (
+          <div className="absolute z-50 top-full mt-1 left-0 right-0 bg-popover border border-border rounded-md shadow-lg overflow-hidden">
+            {filtered.map((tag) => (
+              <button
+                key={tag.id}
+                type="button"
+                className="w-full px-3 py-2 text-sm text-left hover:bg-secondary flex items-center gap-2"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  addTag(tag.name);
+                }}
+              >
+                <Tag className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+                {tag.name}
+              </button>
+            ))}
+            {showCreate && (
+              <button
+                type="button"
+                className="w-full px-3 py-2 text-sm text-left hover:bg-secondary flex items-center gap-2 text-primary border-t border-border"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  addTag(inputValue);
+                }}
+              >
+                <Plus className="h-3 w-3 flex-shrink-0" />
+                Create "{inputValue.trim()}"
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">Press Enter or comma to add a tag</p>
+    </div>
+  );
+}
+
+/* ── Manage Types Dialog ────────────────────────────────────────── */
+
+function ManageTypesDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
+  const queryClient = useQueryClient();
+  const { data: types = [] } = useListCharacterTypes({
+    query: { enabled: open },
+  });
+  const createMutation = useCreateCharacterType();
+  const updateMutation = useUpdateCharacterType();
+  const deleteMutation = useDeleteCharacterType();
+
+  const [newName, setNewName] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingName, setEditingName] = useState("");
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: getListCharacterTypesQueryKey() });
+
+  const handleCreate = () => {
+    const name = newName.trim();
+    if (!name) return;
+    createMutation.mutate(
+      { data: { name } },
+      { onSuccess: () => { setNewName(""); invalidate(); } }
+    );
+  };
+
+  const handleUpdate = (id: number) => {
+    const name = editingName.trim();
+    if (!name) return;
+    updateMutation.mutate(
+      { id, data: { name } },
+      { onSuccess: () => { setEditingId(null); invalidate(); } }
+    );
+  };
+
+  const handleDelete = (id: number) => {
+    deleteMutation.mutate(
+      { id },
+      { onSuccess: invalidate }
+    );
+  };
+
+  const defaults = types.filter((t) => t.isDefault);
+  const custom = types.filter((t) => !t.isDefault);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Manage Character Types</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4 pt-2">
+          {defaults.length > 0 && (
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                Default Types
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {defaults.map((t) => (
+                  <Badge key={t.id} variant="outline" className="text-xs">
+                    {t.name}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+              Custom Types
+            </p>
+            {custom.length === 0 && (
+              <p className="text-sm text-muted-foreground">No custom types yet.</p>
+            )}
+            <div className="space-y-1">
+              {custom.map((t) =>
+                editingId === t.id ? (
+                  <div key={t.id} className="flex items-center gap-2">
+                    <Input
+                      value={editingName}
+                      onChange={(e) => setEditingName(e.target.value)}
+                      className="h-8 text-sm flex-1"
+                      autoFocus
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleUpdate(t.id);
+                        if (e.key === "Escape") setEditingId(null);
+                      }}
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 w-8 p-0"
+                      onClick={() => handleUpdate(t.id)}
+                      disabled={updateMutation.isPending}
+                    >
+                      <Check className="h-3.5 w-3.5 text-green-500" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 w-8 p-0"
+                      onClick={() => setEditingId(null)}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div key={t.id} className="flex items-center justify-between gap-2 py-1 px-2 rounded hover:bg-secondary/50 group">
+                    <span className="text-sm">{t.name}</span>
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 w-7 p-0"
+                        onClick={() => {
+                          setEditingId(t.id);
+                          setEditingName(t.name);
+                        }}
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 w-7 p-0 hover:text-destructive"
+                        onClick={() => handleDelete(t.id)}
+                        disabled={deleteMutation.isPending}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="border-t border-border pt-4">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+              Add New Type
+            </p>
+            <div className="flex gap-2">
+              <Input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="e.g. Trickster, Mascot, Rival…"
+                className="text-sm h-9"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleCreate();
+                }}
+              />
+              <Button
+                size="sm"
+                onClick={handleCreate}
+                disabled={!newName.trim() || createMutation.isPending}
+                className="h-9"
+              >
+                {createMutation.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ── Character Form ─────────────────────────────────────────────── */
+
 export default function CharacterForm({ characterId }: Props) {
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const isEdit = !!characterId;
   const profileImageFileRef = useRef<HTMLInputElement>(null);
   const { uploadFile, isUploading: imageUploading } = useUpload();
+  const [manageTypesOpen, setManageTypesOpen] = useState(false);
 
   const { data: existing } = useGetCharacter(characterId ?? 0, {
     query: { enabled: isEdit, queryKey: getGetCharacterQueryKey(characterId ?? 0) },
   });
 
+  const { data: characterTypes = [] } = useListCharacterTypes();
+  const { data: allTags = [] } = useListTags();
+
   const [form, setForm] = useState({
     name: "",
     age: "",
     gender: "",
+    typeId: null as number | null,
+    tagNames: [] as string[],
     profileImageUrl: "",
     physicalAppearance: "",
     personalityTraits: "",
@@ -47,6 +361,8 @@ export default function CharacterForm({ characterId }: Props) {
         name: existing.name ?? "",
         age: existing.age ?? "",
         gender: existing.gender ?? "",
+        typeId: existing.typeId ?? null,
+        tagNames: existing.tags?.map((t) => t.name) ?? [],
         profileImageUrl: existing.profileImageUrl ?? "",
         physicalAppearance: existing.physicalAppearance ?? "",
         personalityTraits: existing.personalityTraits ?? "",
@@ -61,7 +377,6 @@ export default function CharacterForm({ characterId }: Props) {
 
   const createMutation = useCreateCharacter();
   const updateMutation = useUpdateCharacter();
-
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   function handleChange(field: string, value: string) {
@@ -76,6 +391,8 @@ export default function CharacterForm({ characterId }: Props) {
       name: form.name,
       age: form.age || undefined,
       gender: form.gender || undefined,
+      typeId: form.typeId ?? null,
+      tagNames: form.tagNames,
       profileImageUrl: form.profileImageUrl || undefined,
       physicalAppearance: form.physicalAppearance || undefined,
       personalityTraits: form.personalityTraits || undefined,
@@ -88,13 +405,12 @@ export default function CharacterForm({ characterId }: Props) {
 
     if (isEdit && characterId) {
       updateMutation.mutate(
-        { data: payload, id: characterId },
+        { id: characterId, data: payload },
         {
-          onSuccess: (char) => {
+          onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(characterId) });
-            queryClient.invalidateQueries({ queryKey: getGetCharacterStatsQueryKey() });
-            navigate(`/characters/${char.id}`);
+            navigate(`/characters/${characterId}`);
           },
         }
       );
@@ -148,6 +464,7 @@ export default function CharacterForm({ characterId }: Props) {
                 required
               />
             </div>
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="age">Age</Label>
@@ -186,6 +503,48 @@ export default function CharacterForm({ characterId }: Props) {
                 </Select>
               </div>
             </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Character Type</Label>
+                <button
+                  type="button"
+                  onClick={() => setManageTypesOpen(true)}
+                  className="text-xs text-primary hover:underline flex items-center gap-1"
+                >
+                  <Settings className="h-3 w-3" />
+                  Manage custom types
+                </button>
+              </div>
+              <Select
+                value={form.typeId?.toString() ?? "__none__"}
+                onValueChange={(val) =>
+                  setForm((prev) => ({ ...prev, typeId: val === "__none__" ? null : Number(val) }))
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a type (optional)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">None</SelectItem>
+                  {characterTypes.map((t) => (
+                    <SelectItem key={t.id} value={t.id.toString()}>
+                      {t.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Tags</Label>
+              <TagsInput
+                value={form.tagNames}
+                onChange={(tags) => setForm((prev) => ({ ...prev, tagNames: tags }))}
+                allTags={allTags}
+              />
+            </div>
+
             <div className="space-y-2">
               <Label>Profile Image</Label>
               <input
@@ -262,7 +621,10 @@ export default function CharacterForm({ characterId }: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="consistentFeatures">Consistent Features <span className="text-xs text-muted-foreground font-normal">(never changes)</span></Label>
+              <Label htmlFor="consistentFeatures">
+                Consistent Features{" "}
+                <span className="text-xs text-muted-foreground font-normal">(never changes)</span>
+              </Label>
               <Textarea
                 id="consistentFeatures"
                 value={form.consistentFeatures}
@@ -272,7 +634,10 @@ export default function CharacterForm({ characterId }: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="variableElements">Variable Styling <span className="text-xs text-muted-foreground font-normal">(changes per episode/context)</span></Label>
+              <Label htmlFor="variableElements">
+                Variable Styling{" "}
+                <span className="text-xs text-muted-foreground font-normal">(changes per episode/context)</span>
+              </Label>
               <Textarea
                 id="variableElements"
                 value={form.variableElements}
@@ -352,6 +717,8 @@ export default function CharacterForm({ characterId }: Props) {
           </Button>
         </div>
       </form>
+
+      <ManageTypesDialog open={manageTypesOpen} onOpenChange={setManageTypesOpen} />
     </div>
   );
 }

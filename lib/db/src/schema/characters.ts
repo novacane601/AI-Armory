@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, integer, pgEnum, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer, pgEnum, unique, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -21,6 +21,17 @@ export const eventTypeEnum = pgEnum("event_type", [
   "other",
 ]);
 
+export const imageRoleEnum = pgEnum("image_role", ["official", "variation", "reference"]);
+
+/* ── Character Types ────────────────────────────────────────────── */
+export const characterTypesTable = pgTable("character_types", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  isDefault: boolean("is_default").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/* ── Characters ─────────────────────────────────────────────────── */
 export const charactersTable = pgTable("characters", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -34,13 +45,25 @@ export const charactersTable = pgTable("characters", {
   catchphrases: text("catchphrases"),
   consistentFeatures: text("consistent_features"),
   variableElements: text("variable_elements"),
+  typeId: integer("type_id").references(() => characterTypesTable.id, { onDelete: "set null" }),
   status: characterStatusEnum("status").notNull().default("active"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const imageRoleEnum = pgEnum("image_role", ["official", "variation", "reference"]);
+/* ── Tags ───────────────────────────────────────────────────────── */
+export const tagsTable = pgTable("tags", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
 
+export const characterTagsTable = pgTable("character_tags", {
+  characterId: integer("character_id").notNull().references(() => charactersTable.id, { onDelete: "cascade" }),
+  tagId: integer("tag_id").notNull().references(() => tagsTable.id, { onDelete: "cascade" }),
+}, (t) => [unique().on(t.characterId, t.tagId)]);
+
+/* ── Rest of schema ─────────────────────────────────────────────── */
 export const characterImagesTable = pgTable("character_images", {
   id: serial("id").primaryKey(),
   characterId: integer("character_id").notNull().references(() => charactersTable.id, { onDelete: "cascade" }),
@@ -112,18 +135,18 @@ export const characterProjectsTable = pgTable("character_projects", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => [unique().on(t.characterId, t.projectId)]);
 
+/* ── Zod schemas ─────────────────────────────────────────────────── */
 export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: true, createdAt: true, updatedAt: true });
-
-export type Project = typeof projectsTable.$inferSelect;
-export type InsertProject = typeof projectsTable.$inferInsert;
-export type CharacterProject = typeof characterProjectsTable.$inferSelect;
-
 export const insertCharacterSchema = createInsertSchema(charactersTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCharacterImageSchema = createInsertSchema(characterImagesTable).omit({ id: true, createdAt: true });
 export const insertPromptSchema = createInsertSchema(promptsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTimelineEventSchema = createInsertSchema(timelineEventsTable).omit({ id: true, createdAt: true });
 export const insertRelationshipSchema = createInsertSchema(relationshipsTable).omit({ id: true, createdAt: true });
 
+/* ── Types ───────────────────────────────────────────────────────── */
+export type Project = typeof projectsTable.$inferSelect;
+export type InsertProject = z.infer<typeof insertProjectSchema>;
+export type CharacterProject = typeof characterProjectsTable.$inferSelect;
 export type Character = typeof charactersTable.$inferSelect;
 export type InsertCharacter = z.infer<typeof insertCharacterSchema>;
 export type CharacterImage = typeof characterImagesTable.$inferSelect;
@@ -134,3 +157,5 @@ export type TimelineEvent = typeof timelineEventsTable.$inferSelect;
 export type InsertTimelineEvent = z.infer<typeof insertTimelineEventSchema>;
 export type Relationship = typeof relationshipsTable.$inferSelect;
 export type InsertRelationship = z.infer<typeof insertRelationshipSchema>;
+export type CharacterType = typeof characterTypesTable.$inferSelect;
+export type Tag = typeof tagsTable.$inferSelect;

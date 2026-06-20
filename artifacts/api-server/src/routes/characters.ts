@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import {
   charactersTable,
   characterImagesTable,
+  characterTypesTable,
   promptsTable,
   timelineEventsTable,
   relationshipsTable,
@@ -18,49 +19,58 @@ import {
   GetMasterPromptParams,
   ListCharactersQueryParams,
 } from "@workspace/api-zod";
+import { setCharacterTags, getCharacterTags } from "./types-tags";
 
 const router: IRouter = Router();
 
-function serializeCharacter(c: typeof charactersTable.$inferSelect) {
+type CharType = { id: number; name: string; isDefault: boolean } | null;
+type CharTag = { id: number; name: string };
+
+function serializeCharacter(
+  c: typeof charactersTable.$inferSelect,
+  type: CharType = null,
+  tags: CharTag[] = []
+) {
   return {
     ...c,
     createdAt: c.createdAt.toISOString(),
     updatedAt: c.updatedAt.toISOString(),
+    type,
+    tags,
   };
 }
 
 function serializeImage(img: typeof characterImagesTable.$inferSelect) {
-  return {
-    ...img,
-    createdAt: img.createdAt.toISOString(),
-  };
+  return { ...img, createdAt: img.createdAt.toISOString() };
 }
 
 function serializePrompt(p: typeof promptsTable.$inferSelect) {
-  return {
-    ...p,
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-  };
+  return { ...p, createdAt: p.createdAt.toISOString(), updatedAt: p.updatedAt.toISOString() };
 }
 
 function serializeEvent(e: typeof timelineEventsTable.$inferSelect) {
-  return {
-    ...e,
-    createdAt: e.createdAt.toISOString(),
-  };
+  return { ...e, createdAt: e.createdAt.toISOString() };
 }
 
 function serializeRelationship(r: typeof relationshipsTable.$inferSelect) {
-  return {
-    ...r,
-    createdAt: r.createdAt.toISOString(),
-  };
+  return { ...r, createdAt: r.createdAt.toISOString() };
 }
 
-function buildMasterPrompt(c: typeof charactersTable.$inferSelect): string {
+async function resolveType(typeId: number | null | undefined): Promise<CharType> {
+  if (!typeId) return null;
+  const [t] = await db.select().from(characterTypesTable).where(eq(characterTypesTable.id, typeId));
+  return t ? { id: t.id, name: t.name, isDefault: t.isDefault } : null;
+}
+
+function buildMasterPrompt(
+  c: typeof charactersTable.$inferSelect,
+  type: CharType,
+  tags: CharTag[]
+): string {
   const parts: string[] = [];
   parts.push(`Character Name: ${c.name}`);
+  if (type) parts.push(`Character Type: ${type.name}`);
+  if (tags.length) parts.push(`Tags: ${tags.map((t) => t.name).join(", ")}`);
   if (c.age) parts.push(`Age: ${c.age}`);
   if (c.gender) parts.push(`Gender: ${c.gender}`);
   if (c.physicalAppearance) parts.push(`Physical Appearance: ${c.physicalAppearance}`);
@@ -73,6 +83,8 @@ function buildMasterPrompt(c: typeof charactersTable.$inferSelect): string {
   return parts.join(". ");
 }
 
+/* ── Stats ───────────────────────────────────────────────────────── */
+
 router.get("/characters/stats", async (_req, res) => {
   const all = await db.select().from(charactersTable);
   const total = all.length;
@@ -81,28 +93,38 @@ router.get("/characters/stats", async (_req, res) => {
   const recentCharacters = all
     .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
     .slice(0, 5)
-    .map(serializeCharacter);
+    .map((c) => serializeCharacter(c));
   res.json({ total, active, archived, recentCharacters });
 });
+
+/* ── List ────────────────────────────────────────────────────────── */
 
 router.get("/characters", async (req, res) => {
   const parsed = ListCharactersQueryParams.safeParse(req.query);
   const search = parsed.success ? parsed.data.search : undefined;
   const status = parsed.success ? parsed.data.status : undefined;
 
-  let results = await db.select().from(charactersTable);
+  const rows = await db
+    .select({ character: charactersTable, type: characterTypesTable })
+    .from(charactersTable)
+    .leftJoin(characterTypesTable, eq(charactersTable.typeId, characterTypesTable.id));
 
-  if (status) {
-    results = results.filter((c) => c.status === status);
-  }
+  let results = rows.map((r) => ({
+    char: r.character,
+    type: r.type ? { id: r.type.id, name: r.type.name, isDefault: r.type.isDefault } : null,
+  }));
+
+  if (status) results = results.filter((r) => r.char.status === status);
   if (search) {
     const lower = search.toLowerCase();
-    results = results.filter((c) => c.name.toLowerCase().includes(lower));
+    results = results.filter((r) => r.char.name.toLowerCase().includes(lower));
   }
 
-  results.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-  res.json(results.map(serializeCharacter));
+  results.sort((a, b) => b.char.updatedAt.getTime() - a.char.updatedAt.getTime());
+  res.json(results.map((r) => serializeCharacter(r.char, r.type)));
 });
+
+/* ── Create ──────────────────────────────────────────────────────── */
 
 router.post("/characters", async (req, res) => {
   const body = req.body;
@@ -124,33 +146,44 @@ router.post("/characters", async (req, res) => {
       catchphrases: body.catchphrases ?? null,
       consistentFeatures: body.consistentFeatures ?? null,
       variableElements: body.variableElements ?? null,
+      typeId: body.typeId ?? null,
     })
     .returning();
-  res.status(201).json(serializeCharacter(character));
+
+  const tagNames: string[] = Array.isArray(body.tagNames) ? body.tagNames : [];
+  if (tagNames.length) await setCharacterTags(character.id, tagNames);
+
+  const [type, tags] = await Promise.all([
+    resolveType(character.typeId),
+    getCharacterTags(character.id),
+  ]);
+
+  res.status(201).json(serializeCharacter(character, type, tags));
 });
+
+/* ── Detail ──────────────────────────────────────────────────────── */
 
 router.get("/characters/:id", async (req, res) => {
   const params = GetCharacterParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
+
   const [character] = await db
     .select()
     .from(charactersTable)
     .where(eq(charactersTable.id, params.data.id));
-  if (!character) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
-  const [images, prompts, events, relationships] = await Promise.all([
+  if (!character) { res.status(404).json({ error: "Not found" }); return; }
+
+  const [images, prompts, events, relationships, type, tags] = await Promise.all([
     db.select().from(characterImagesTable).where(eq(characterImagesTable.characterId, character.id)),
     db.select().from(promptsTable).where(eq(promptsTable.characterId, character.id)),
     db.select().from(timelineEventsTable).where(eq(timelineEventsTable.characterId, character.id)),
     db.select().from(relationshipsTable).where(eq(relationshipsTable.characterId, character.id)),
+    resolveType(character.typeId),
+    getCharacterTags(character.id),
   ]);
+
   res.json({
-    ...serializeCharacter(character),
+    ...serializeCharacter(character, type, tags),
     images: images.map(serializeImage),
     prompts: prompts.map(serializePrompt),
     events: events.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).map(serializeEvent),
@@ -158,101 +191,105 @@ router.get("/characters/:id", async (req, res) => {
   });
 });
 
+/* ── Update ──────────────────────────────────────────────────────── */
+
 router.patch("/characters/:id", async (req, res) => {
   const params = UpdateCharacterParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
   const body = UpdateCharacterBody.safeParse(req.body);
-  if (!body.success) {
-    res.status(400).json({ error: "Invalid body" });
-    return;
-  }
+  if (!body.success) { res.status(400).json({ error: "Invalid body" }); return; }
+
   const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
-  if (!existing) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
+  if (!existing) { res.status(404).json({ error: "Not found" }); return; }
+
+  const updateData: Record<string, unknown> = { ...body.data, updatedAt: new Date() };
+  if (req.body.typeId !== undefined) updateData.typeId = req.body.typeId ?? null;
+
   const [updated] = await db
     .update(charactersTable)
-    .set({ ...body.data, updatedAt: new Date() })
+    .set(updateData)
     .where(eq(charactersTable.id, params.data.id))
     .returning();
-  res.json(serializeCharacter(updated));
+
+  if (Array.isArray(req.body.tagNames)) {
+    await setCharacterTags(updated.id, req.body.tagNames);
+  }
+
+  const [type, tags] = await Promise.all([
+    resolveType(updated.typeId),
+    getCharacterTags(updated.id),
+  ]);
+
+  res.json(serializeCharacter(updated, type, tags));
 });
+
+/* ── Delete ──────────────────────────────────────────────────────── */
 
 router.delete("/characters/:id", async (req, res) => {
   const params = DeleteCharacterParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
   const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
-  if (!existing) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
+  if (!existing) { res.status(404).json({ error: "Not found" }); return; }
   await db.delete(charactersTable).where(eq(charactersTable.id, params.data.id));
   res.status(204).send();
 });
 
+/* ── Duplicate ───────────────────────────────────────────────────── */
+
 router.post("/characters/:id/duplicate", async (req, res) => {
   const params = DuplicateCharacterParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
   const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
-  if (!existing) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
+  if (!existing) { res.status(404).json({ error: "Not found" }); return; }
   const { id, createdAt, updatedAt, ...rest } = existing;
   const [duplicate] = await db
     .insert(charactersTable)
     .values({ ...rest, name: `${rest.name} (Copy)`, status: "active" })
     .returning();
-  res.status(201).json(serializeCharacter(duplicate));
+
+  const originalTags = await getCharacterTags(existing.id);
+  if (originalTags.length) {
+    await setCharacterTags(duplicate.id, originalTags.map((t) => t.name));
+  }
+  const [type, tags] = await Promise.all([
+    resolveType(duplicate.typeId),
+    getCharacterTags(duplicate.id),
+  ]);
+  res.status(201).json(serializeCharacter(duplicate, type, tags));
 });
+
+/* ── Archive toggle ──────────────────────────────────────────────── */
 
 router.patch("/characters/:id/archive", async (req, res) => {
   const params = ToggleArchiveCharacterParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
   const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
-  if (!existing) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
+  if (!existing) { res.status(404).json({ error: "Not found" }); return; }
   const newStatus = existing.status === "active" ? "archived" : "active";
   const [updated] = await db
     .update(charactersTable)
     .set({ status: newStatus, updatedAt: new Date() })
     .where(eq(charactersTable.id, params.data.id))
     .returning();
-  res.json(serializeCharacter(updated));
+  const [type, tags] = await Promise.all([
+    resolveType(updated.typeId),
+    getCharacterTags(updated.id),
+  ]);
+  res.json(serializeCharacter(updated, type, tags));
 });
+
+/* ── Image role update ───────────────────────────────────────────── */
 
 router.patch("/characters/:id/images/:imageId", async (req, res) => {
   const characterId = Number(req.params.id);
   const imageId = Number(req.params.imageId);
-  if (!characterId || !imageId) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  if (!characterId || !imageId) { res.status(400).json({ error: "Invalid id" }); return; }
   const body = req.body as { role?: string; label?: string };
   const [existing] = await db
     .select()
     .from(characterImagesTable)
     .where(and(eq(characterImagesTable.id, imageId), eq(characterImagesTable.characterId, characterId)));
-  if (!existing) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
-  // If setting to "official", demote any other "official" image to "reference"
+  if (!existing) { res.status(404).json({ error: "Not found" }); return; }
   if (body.role === "official") {
     await db
       .update(characterImagesTable)
@@ -270,18 +307,18 @@ router.patch("/characters/:id/images/:imageId", async (req, res) => {
   res.json(serializeImage(updated));
 });
 
+/* ── Master prompt ───────────────────────────────────────────────── */
+
 router.get("/characters/:id/master-prompt", async (req, res) => {
   const params = GetMasterPromptParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
   const [character] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
-  if (!character) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
-  res.json({ characterId: character.id, prompt: buildMasterPrompt(character) });
+  if (!character) { res.status(404).json({ error: "Not found" }); return; }
+  const [type, tags] = await Promise.all([
+    resolveType(character.typeId),
+    getCharacterTags(character.id),
+  ]);
+  res.json({ prompt: buildMasterPrompt(character, type, tags) });
 });
 
 export default router;

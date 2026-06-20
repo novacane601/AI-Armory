@@ -11,6 +11,10 @@ tags:
     description: Health operations
   - name: characters
     description: Character management
+  - name: character-types
+    description: Character type management
+  - name: tags
+    description: Character tag management
   - name: images
     description: Character reference images
   - name: prompts
@@ -279,6 +283,135 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /character-types:
+    get:
+      operationId: listCharacterTypes
+      tags: [character-types]
+      summary: List all character types (default + custom)
+      responses:
+        "200":
+          description: List of character types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CharacterType"
+    post:
+      operationId: createCharacterType
+      tags: [character-types]
+      summary: Create a custom character type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterTypeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterType"
+        "409":
+          description: Name already exists
+
+  /character-types/{id}:
+    patch:
+      operationId: updateCharacterType
+      tags: [character-types]
+      summary: Rename a custom character type
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterTypeInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterType"
+        "403":
+          description: Cannot edit default types
+    delete:
+      operationId: deleteCharacterType
+      tags: [character-types]
+      summary: Delete a custom character type
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Cannot delete default types
+
+  /tags:
+    get:
+      operationId: listTags
+      tags: [tags]
+      summary: List all tags
+      responses:
+        "200":
+          description: List of tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tag"
+    post:
+      operationId: createTag
+      tags: [tags]
+      summary: Create or find a tag by name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagInput"
+      responses:
+        "200":
+          description: Existing tag found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "201":
+          description: Tag created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+
+  /tags/{id}:
+    delete:
+      operationId: deleteTag
+      tags: [tags]
+      summary: Delete a tag
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 
   /characters:
     get:
@@ -897,7 +1030,7 @@ components:
 
     Character:
       type: object
-      required: [id, name, status, createdAt, updatedAt]
+      required: [id, name, status, createdAt, updatedAt, tags]
       properties:
         id:
           type: integer
@@ -907,6 +1040,16 @@ components:
           type: ["string", "null"]
         gender:
           type: ["string", "null"]
+        typeId:
+          type: ["integer", "null"]
+        type:
+          oneOf:
+            - $ref: "#/components/schemas/CharacterType"
+            - type: "null"
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
         profileImageUrl:
           type: ["string", "null"]
         physicalAppearance:
@@ -933,7 +1076,7 @@ components:
 
     CharacterDetail:
       type: object
-      required: [id, name, status, createdAt, updatedAt]
+      required: [id, name, status, createdAt, updatedAt, tags]
       properties:
         id:
           type: integer
@@ -943,6 +1086,16 @@ components:
           type: ["string", "null"]
         gender:
           type: ["string", "null"]
+        typeId:
+          type: ["integer", "null"]
+        type:
+          oneOf:
+            - $ref: "#/components/schemas/CharacterType"
+            - type: "null"
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
         profileImageUrl:
           type: ["string", "null"]
         physicalAppearance:
@@ -994,6 +1147,12 @@ components:
           type: string
         gender:
           type: string
+        typeId:
+          type: ["integer", "null"]
+        tagNames:
+          type: array
+          items:
+            type: string
         profileImageUrl:
           type: string
         physicalAppearance:
@@ -1021,6 +1180,12 @@ components:
           type: string
         gender:
           type: string
+        typeId:
+          type: ["integer", "null"]
+        tagNames:
+          type: array
+          items:
+            type: string
         profileImageUrl:
           type: string
         physicalAppearance:
@@ -1387,6 +1552,46 @@ components:
           type: string
         metadata:
           $ref: '#/components/schemas/UploadUrlRequest'
+    CharacterType:
+      type: object
+      required: [id, name, isDefault, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        isDefault:
+          type: boolean
+        createdAt:
+          type: string
+
+    CharacterTypeInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+
+    Tag:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        createdAt:
+          type: string
+
+    TagInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+
     ErrorEnvelope:
       type: object
       required: [error]
