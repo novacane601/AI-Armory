@@ -90,3 +90,9 @@ id = "Q0uREskBMYpsGJzpSv6vB"
 uri = "file://attached_assets/previews/new_shades_cap_id22.png"
 type = "image"
 title = "Jimmy Hylle — ID 22 (sunglasses, cap, shorter beard)"
+
+[[outputs]]
+id = "FJW7POin3cruJZJSjgv07"
+uri = "file://attached_assets/previews/concert2_id23.png"
+type = "image"
+title = "Jimmy Hylle — ID 23 (sold-out concert, age 27)"
