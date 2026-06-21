@@ -96,3 +96,9 @@ id = "FJW7POin3cruJZJSjgv07"
 uri = "file://attached_assets/previews/concert2_id23.png"
 type = "image"
 title = "Jimmy Hylle — ID 23 (sold-out concert, age 27)"
+
+[[outputs]]
+id = "DLMT6UnMlA2wSb-hftYvT"
+uri = "file://attached_assets/previews/age40_id24.png"
+type = "image"
+title = "Jimmy Hylle — ID 24 (age 40)"
