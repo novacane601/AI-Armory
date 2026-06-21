@@ -257,3 +257,9 @@ id = "OAeUWh4Gx-d6ocnVFJLQj"
 uri = "file://attached_assets/previews/nathen_70.png"
 type = "image"
 title = "Nathen Terrie at age 70 — professional studio portrait"
+
+[[outputs]]
+id = "OYYf_Gqc2QTrwRShIzTkZ"
+uri = "file://attached_assets/previews/nathen_concert.png"
+type = "image"
+title = "Nathen Terrie performing on a sold-out concert stage"
