@@ -6,3 +6,27 @@ id = "JzooysMdqs-pRlrjVBys0"
 uri = "file://attached_assets/previews/jimmy_hylle_official_candidate_id11.png"
 type = "image"
 title = "Jimmy Hylle — New Official Candidate (image ID 11)"
+
+[[outputs]]
+id = "mFKjUsySfxDmwEtlQR0S-"
+uri = "file://attached_assets/previews/jimmy_candidates_side_by_side.png"
+type = "image"
+title = "Jimmy Hylle — 3 New Candidates Side-by-Side (A/B/C)"
+
+[[outputs]]
+id = "F6r7yMWadJePJAnItN-p3"
+uri = "file://attached_assets/previews/cand_A_id14.png"
+type = "image"
+title = "Candidate A — ID 14 (studio, 3/4 angle)"
+
+[[outputs]]
+id = "93AxQvIZzQKj_JBRLW-jt"
+uri = "file://attached_assets/previews/cand_B_id12.png"
+type = "image"
+title = "Candidate B — ID 12 (neutral backdrop, front)"
+
+[[outputs]]
+id = "_rN1xUDlGkVFdB8IVFsBB"
+uri = "file://attached_assets/previews/cand_C_id13.png"
+type = "image"
+title = "Candidate C — ID 13 (city dusk, side angle)"
