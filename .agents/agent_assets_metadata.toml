@@ -149,3 +149,33 @@ id = "0FvW8uBV3DGi5XjhifOrC"
 uri = "file://attached_assets/previews/voss_locktest.png"
 type = "image"
 title = "Identity-lock test — new outfit & setting, same face & clay style"
+
+[[outputs]]
+id = "-05dIqwcOwYGGyOmC9RX_"
+uri = "file://attached_assets/previews/voss_four_side_by_side.png"
+type = "image"
+title = "Dr. Pierce Voss — 4 scenes side-by-side (identity locked)"
+
+[[outputs]]
+id = "bWb_qQ-wW7X3QBjilXana"
+uri = "file://attached_assets/previews/voss_t1.png"
+type = "image"
+title = "Test 1 — Interviewing a guest"
+
+[[outputs]]
+id = "DY6Ru3BSNPFPe9yUZNqU-"
+uri = "file://attached_assets/previews/voss_t2.png"
+type = "image"
+title = "Test 2 — Intro in front of Antagonist Anonymous logo"
+
+[[outputs]]
+id = "AF_KmMhaaCy9k5YIK4Ws_"
+uri = "file://attached_assets/previews/voss_t3.png"
+type = "image"
+title = "Test 3 — Hosting a podcast"
+
+[[outputs]]
+id = "dVemw9P1Qnky6G9ellbjf"
+uri = "file://attached_assets/previews/voss_t4.png"
+type = "image"
+title = "Test 4 — Walking a university campus"
