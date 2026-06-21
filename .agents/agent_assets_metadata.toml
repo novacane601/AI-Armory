@@ -1,5 +1,10 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "AQd9RnV0LX9n58Q_QY4-e"
+uri = "file://attached_assets/previews/voss_official_master.png"
+type = "image"
+title = "Dr Pierce Voss claymation master"
 
 [[outputs]]
 id = "JzooysMdqs-pRlrjVBys0"
@@ -120,3 +125,9 @@ id = "vJFjVXDjMpFkfLgWi8gzE"
 uri = "file://attached_assets/previews/acoustic_id27.png"
 type = "image"
 title = "Jimmy Hylle — ID 27 (acoustic R&B, small venue)"
+
+[[outputs]]
+id = "4DiHZx0pefxKDo-uaKewo"
+uri = "file://attached_assets/previews/voss_official_master.png"
+type = "image"
+title = "Dr. Pierce Voss — Official Master Identity (claymation)"
