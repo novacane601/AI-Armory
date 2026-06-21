@@ -287,3 +287,9 @@ id = "odU98ldX-a03Z0MMUcSX3"
 uri = "file://attached_assets/previews/nathen_memphis.png"
 type = "image"
 title = "Nathen Terrie walking through downtown Memphis at sunset"
+
+[[outputs]]
+id = "HcFV2Puj_9odJ05ggmvhA"
+uri = "file://attached_assets/previews/voss_listening.png"
+type = "image"
+title = "Dr. Pierce Voss leaning in, adjusting his glasses, listening thoughtfully"
