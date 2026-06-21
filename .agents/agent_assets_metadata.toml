@@ -263,3 +263,9 @@ id = "OYYf_Gqc2QTrwRShIzTkZ"
 uri = "file://attached_assets/previews/nathen_concert.png"
 type = "image"
 title = "Nathen Terrie performing on a sold-out concert stage"
+
+[[outputs]]
+id = "DUM0-qn3QJwAeGqriN4re"
+uri = "file://attached_assets/previews/nathen_radio.png"
+type = "image"
+title = "Nathen Terrie in a radio interview"
