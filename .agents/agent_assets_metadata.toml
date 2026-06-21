@@ -114,3 +114,9 @@ id = "oHDkMi9a9JdbaBjZTUZC9"
 uri = "file://attached_assets/previews/radio_id26.png"
 type = "image"
 title = "Jimmy Hylle — ID 26 (radio interview)"
+
+[[outputs]]
+id = "vJFjVXDjMpFkfLgWi8gzE"
+uri = "file://attached_assets/previews/acoustic_id27.png"
+type = "image"
+title = "Jimmy Hylle — ID 27 (acoustic R&B, small venue)"
