@@ -108,3 +108,9 @@ id = "d_vL2U6da8l53bcs4WE2C"
 uri = "file://attached_assets/previews/suit_id25.png"
 type = "image"
 title = "Jimmy Hylle — ID 25 (wearing a suit)"
+
+[[outputs]]
+id = "oHDkMi9a9JdbaBjZTUZC9"
+uri = "file://attached_assets/previews/radio_id26.png"
+type = "image"
+title = "Jimmy Hylle — ID 26 (radio interview)"
