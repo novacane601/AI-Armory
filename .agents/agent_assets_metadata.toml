@@ -281,3 +281,9 @@ id = "YqtLvnC2MonLYOb5QfGck"
 uri = "file://attached_assets/previews/nathen_acoustic.png"
 type = "image"
 title = "Nathen Terrie performing acoustic R&B in a candlelit venue"
+
+[[outputs]]
+id = "odU98ldX-a03Z0MMUcSX3"
+uri = "file://attached_assets/previews/nathen_memphis.png"
+type = "image"
+title = "Nathen Terrie walking through downtown Memphis at sunset"
