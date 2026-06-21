@@ -269,3 +269,9 @@ id = "DUM0-qn3QJwAeGqriN4re"
 uri = "file://attached_assets/previews/nathen_radio.png"
 type = "image"
 title = "Nathen Terrie in a radio interview"
+
+[[outputs]]
+id = "6GGX7I3NUuCO1PpE_PWei"
+uri = "file://attached_assets/previews/nathen_radio2.png"
+type = "image"
+title = "Nathen Terrie in a radio interview (alternate take)"
