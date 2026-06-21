@@ -275,3 +275,9 @@ id = "6GGX7I3NUuCO1PpE_PWei"
 uri = "file://attached_assets/previews/nathen_radio2.png"
 type = "image"
 title = "Nathen Terrie in a radio interview (alternate take)"
+
+[[outputs]]
+id = "YqtLvnC2MonLYOb5QfGck"
+uri = "file://attached_assets/previews/nathen_acoustic.png"
+type = "image"
+title = "Nathen Terrie performing acoustic R&B in a candlelit venue"
