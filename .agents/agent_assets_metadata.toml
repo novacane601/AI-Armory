@@ -30,3 +30,27 @@ id = "_rN1xUDlGkVFdB8IVFsBB"
 uri = "file://attached_assets/previews/cand_C_id13.png"
 type = "image"
 title = "Candidate C — ID 13 (city dusk, side angle)"
+
+[[outputs]]
+id = "cpLi9TQnr14Wl3YjAfB2X"
+uri = "file://attached_assets/previews/c_derived_side_by_side.png"
+type = "image"
+title = "C-derived candidates side-by-side (C1 / C2 / C3)"
+
+[[outputs]]
+id = "UxmYMIgiHBbgk8Noojdm6"
+uri = "file://attached_assets/previews/c1_id17.png"
+type = "image"
+title = "C1 — ID 17 (lounge, seated, charcoal bomber)"
+
+[[outputs]]
+id = "51lc1jFh8pmSysdnX3CZ1"
+uri = "file://attached_assets/previews/c2_id16.png"
+type = "image"
+title = "C2 — ID 16 (rooftop, standing, cream sweater)"
+
+[[outputs]]
+id = "z0TfG_pfdUbr4ARXC_jN8"
+uri = "file://attached_assets/previews/c3_id15.png"
+type = "image"
+title = "C3 — ID 15 (studio, leaning, denim jacket)"
