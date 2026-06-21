@@ -84,3 +84,9 @@ id = "IQltk-RZwcfj0sgOZCc1W"
 uri = "file://attached_assets/previews/new_atlanta_id19.png"
 type = "image"
 title = "4. Atlanta — ID 19 (downtown at sunset)"
+
+[[outputs]]
+id = "Q0uREskBMYpsGJzpSv6vB"
+uri = "file://attached_assets/previews/new_shades_cap_id22.png"
+type = "image"
+title = "Jimmy Hylle — ID 22 (sunglasses, cap, shorter beard)"
