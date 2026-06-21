@@ -137,3 +137,15 @@ id = "CEa5elt-DugM2_v4buKAx"
 uri = "file://attached_assets/previews/voss_v2_id29.png"
 type = "image"
 title = "Dr. Pierce Voss — Official Master Identity (age 54, refined)"
+
+[[outputs]]
+id = "ZyYY6y9t1Pg-TK0RRexY-"
+uri = "file://attached_assets/previews/voss_canonical_crop.png"
+type = "image"
+title = "Dr. Pierce Voss — Canonical Official Master Identity (locked)"
+
+[[outputs]]
+id = "0FvW8uBV3DGi5XjhifOrC"
+uri = "file://attached_assets/previews/voss_locktest.png"
+type = "image"
+title = "Identity-lock test — new outfit & setting, same face & clay style"
