@@ -131,3 +131,9 @@ id = "4DiHZx0pefxKDo-uaKewo"
 uri = "file://attached_assets/previews/voss_official_master.png"
 type = "image"
 title = "Dr. Pierce Voss — Official Master Identity (claymation)"
+
+[[outputs]]
+id = "CEa5elt-DugM2_v4buKAx"
+uri = "file://attached_assets/previews/voss_v2_id29.png"
+type = "image"
+title = "Dr. Pierce Voss — Official Master Identity (age 54, refined)"

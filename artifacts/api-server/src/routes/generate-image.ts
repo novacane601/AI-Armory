@@ -19,10 +19,12 @@ function buildScenePrompt(
 ): string {
   const lines: string[] = [];
   lines.push(
-    "Generate a new photorealistic image of the SAME person shown in the attached reference image.",
+    "Generate a new image of the SAME character shown in the attached reference image. " +
+      "Render it in the EXACT SAME artistic style, medium, materials, and texture as the reference image " +
+      "(do not change the art style or convert it to a different medium).",
   );
   lines.push(
-    "CRITICAL: Preserve the exact same face, identity, facial features, bone structure, skin tone, " +
+    "CRITICAL: Preserve the exact same face, identity, facial features, bone structure, facial proportions, " +
       "and overall likeness as the reference image. This must look like the same individual — not a similar-looking person.",
   );
   if (char.consistentFeatures) {
@@ -33,7 +35,7 @@ function buildScenePrompt(
     lines.push(`These elements may adapt to the scene: ${char.variableElements}.`);
   }
   lines.push(
-    "High quality, photorealistic, natural lighting, sharp focus, consistent character identity.",
+    "High quality, consistent character identity, matching the reference image's artistic style, medium, texture, and lighting.",
   );
   return lines.join("\n");
 }
