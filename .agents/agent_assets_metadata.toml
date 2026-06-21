@@ -245,3 +245,9 @@ id = "JcdbF9kFHtU0xlyNAB9C3"
 uri = "file://attached_assets/previews/nathen_35.png"
 type = "image"
 title = "Nathen Terrie at age 35 — professional studio portrait"
+
+[[outputs]]
+id = "PmEbTiP3TUel5weHyyGFk"
+uri = "file://attached_assets/previews/nathen_50.png"
+type = "image"
+title = "Nathen Terrie at age 50 — professional studio portrait"
