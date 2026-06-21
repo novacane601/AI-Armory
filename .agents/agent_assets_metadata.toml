@@ -54,3 +54,33 @@ id = "z0TfG_pfdUbr4ARXC_jN8"
 uri = "file://attached_assets/previews/c3_id15.png"
 type = "image"
 title = "C3 — ID 15 (studio, leaning, denim jacket)"
+
+[[outputs]]
+id = "w21pGtdyDwP8AgzdZStF_"
+uri = "file://attached_assets/previews/new_four_side_by_side.png"
+type = "image"
+title = "Jimmy Hylle — 4 new scenes side-by-side"
+
+[[outputs]]
+id = "KJK5Cy39b-O10_eyAjq9L"
+uri = "file://attached_assets/previews/new_concert_id20.png"
+type = "image"
+title = "1. Concert — ID 20 (sold-out stage)"
+
+[[outputs]]
+id = "dgZvDeKrWPt_kQ1qOmlHG"
+uri = "file://attached_assets/previews/new_studio_id18.png"
+type = "image"
+title = "2. Studio — ID 18 (recording vocals)"
+
+[[outputs]]
+id = "mjnlsJlGjbXVzn4wpJ4tQ"
+uri = "file://attached_assets/previews/new_restaurant_id21.png"
+type = "image"
+title = "3. Restaurant — ID 21 (upscale dining)"
+
+[[outputs]]
+id = "IQltk-RZwcfj0sgOZCc1W"
+uri = "file://attached_assets/previews/new_atlanta_id19.png"
+type = "image"
+title = "4. Atlanta — ID 19 (downtown at sunset)"
