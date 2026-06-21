@@ -179,3 +179,57 @@ id = "dVemw9P1Qnky6G9ellbjf"
 uri = "file://attached_assets/previews/voss_t4.png"
 type = "image"
 title = "Test 4 — Walking a university campus"
+
+[[outputs]]
+id = "FyZyIRNLG_VGzr1Wel0Fx"
+uri = "file://attached_assets/previews/voss_stress_grid.png"
+type = "image"
+title = "Dr. Pierce Voss — 8-image identity stress test (grid)"
+
+[[outputs]]
+id = "NBXXT_y9TYew2FCoVbLog"
+uri = "file://attached_assets/previews/vs1.png"
+type = "image"
+title = "1 — Extreme close-up"
+
+[[outputs]]
+id = "3Hcceffb2_mctT6evouW0"
+uri = "file://attached_assets/previews/vs2.png"
+type = "image"
+title = "2 — Side profile"
+
+[[outputs]]
+id = "tTNpOk4lRRXHYmHDedn37"
+uri = "file://attached_assets/previews/vs3.png"
+type = "image"
+title = "3 — Looking down (reading notes)"
+
+[[outputs]]
+id = "IeETPkwerDYHF1n6UVCdj"
+uri = "file://attached_assets/previews/vs4.png"
+type = "image"
+title = "4 — Looking up (speaking)"
+
+[[outputs]]
+id = "RvMbJ7aVN1xt4DaVgy1J4"
+uri = "file://attached_assets/previews/vs5.png"
+type = "image"
+title = "5 — Baseball cap"
+
+[[outputs]]
+id = "9g35cq5QyKj0-yRkARjLX"
+uri = "file://attached_assets/previews/vs6.png"
+type = "image"
+title = "6 — Headphones"
+
+[[outputs]]
+id = "_b-ySU9n-S45-K9BznAYc"
+uri = "file://attached_assets/previews/vs7.png"
+type = "image"
+title = "7 — Age 35 flashback"
+
+[[outputs]]
+id = "6pCSZhtmpW0n8YU1aDCYL"
+uri = "file://attached_assets/previews/vs8.png"
+type = "image"
+title = "8 — Age 70 future"
