@@ -233,3 +233,9 @@ id = "6pCSZhtmpW0n8YU1aDCYL"
 uri = "file://attached_assets/previews/vs8.png"
 type = "image"
 title = "8 — Age 70 future"
+
+[[outputs]]
+id = "AF_oqbBYaGrAqAh9F1tlb"
+uri = "file://attached_assets/previews/voss_interview_guest.png"
+type = "image"
+title = "Dr. Pierce Voss interviewing a trickster guest (Antagonist Anonymous)"
