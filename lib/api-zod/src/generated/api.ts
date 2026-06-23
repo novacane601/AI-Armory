@@ -53,6 +53,7 @@ export const GetProjectResponse = zod.object({
   "characters": zod.array(zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "isFounder": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -344,6 +345,7 @@ export const ListCharactersQueryParams = zod.object({
 export const ListCharactersResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "isFounder": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -406,6 +408,7 @@ export const GetCharacterStatsResponse = zod.object({
   "recentCharacters": zod.array(zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "isFounder": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -445,6 +448,7 @@ export const GetCharacterParams = zod.object({
 export const GetCharacterResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "isFounder": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -537,6 +541,7 @@ export const UpdateCharacterBody = zod.object({
 export const UpdateCharacterResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "isFounder": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -591,6 +596,7 @@ export const ToggleArchiveCharacterParams = zod.object({
 export const ToggleArchiveCharacterResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "isFounder": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),

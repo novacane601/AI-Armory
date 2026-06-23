@@ -120,7 +120,10 @@ router.get("/characters", async (req, res) => {
     results = results.filter((r) => r.char.name.toLowerCase().includes(lower));
   }
 
-  results.sort((a, b) => b.char.updatedAt.getTime() - a.char.updatedAt.getTime());
+  results.sort((a, b) => {
+    if (a.char.isFounder !== b.char.isFounder) return a.char.isFounder ? -1 : 1;
+    return b.char.updatedAt.getTime() - a.char.updatedAt.getTime();
+  });
   res.json(results.map((r) => serializeCharacter(r.char, r.type)));
 });
 
@@ -204,6 +207,12 @@ router.patch("/characters/:id", async (req, res) => {
 
   const updateData: Record<string, unknown> = { ...body.data, updatedAt: new Date() };
   if (req.body.typeId !== undefined) updateData.typeId = req.body.typeId ?? null;
+  // The Founder Character's name and founder status are locked — preserve them
+  // even if a client attempts to change them through the normal edit flow.
+  if (existing.isFounder) {
+    updateData.name = existing.name;
+    updateData.isFounder = true;
+  }
 
   const [updated] = await db
     .update(charactersTable)
@@ -230,6 +239,10 @@ router.delete("/characters/:id", async (req, res) => {
   if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
   const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
   if (!existing) { res.status(404).json({ error: "Not found" }); return; }
+  if (existing.isFounder) {
+    res.status(403).json({ error: "The Founder Character is protected and cannot be deleted." });
+    return;
+  }
   await db.delete(charactersTable).where(eq(charactersTable.id, params.data.id));
   res.status(204).send();
 });
@@ -244,7 +257,7 @@ router.post("/characters/:id/duplicate", async (req, res) => {
   const { id, createdAt, updatedAt, ...rest } = existing;
   const [duplicate] = await db
     .insert(charactersTable)
-    .values({ ...rest, name: `${rest.name} (Copy)`, status: "active" })
+    .values({ ...rest, name: `${rest.name} (Copy)`, status: "active", isFounder: false })
     .returning();
 
   const originalTags = await getCharacterTags(existing.id);

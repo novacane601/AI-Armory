@@ -12,6 +12,7 @@ import type { Tag } from './tag';
 export interface Character {
   id: number;
   name: string;
+  isFounder: boolean;
   /** @nullable */
   age?: string | null;
   /** @nullable */

@@ -33,6 +33,7 @@ export interface Tag {
 export interface Character {
   id: number;
   name: string;
+  isFounder: boolean;
   /** @nullable */
   age?: string | null;
   /** @nullable */
@@ -150,6 +151,7 @@ export interface Relationship {
 export interface CharacterDetail {
   id: number;
   name: string;
+  isFounder: boolean;
   /** @nullable */
   age?: string | null;
   /** @nullable */

@@ -16,6 +16,7 @@ import type { TimelineEvent } from './timelineEvent';
 export interface CharacterDetail {
   id: number;
   name: string;
+  isFounder: boolean;
   /** @nullable */
   age?: string | null;
   /** @nullable */

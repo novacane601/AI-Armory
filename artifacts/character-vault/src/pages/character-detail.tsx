@@ -96,6 +96,7 @@ import {
   MoreVertical,
   Maximize2,
   Download,
+  Crown,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -619,6 +620,12 @@ export default function CharacterDetail() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight break-words min-w-0">
               {character.name}
             </h1>
+            {character.isFounder && (
+              <Badge className="text-xs shrink-0 gap-1 bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15">
+                <Crown className="h-3 w-3" />
+                Founder
+              </Badge>
+            )}
             <Badge variant={character.status === "active" ? "default" : "secondary"} className="text-xs shrink-0">
               {character.status}
             </Badge>
@@ -659,28 +666,35 @@ export default function CharacterDetail() {
               <Archive className="h-4 w-4" />
               {character.status === "active" ? "Archive" : "Unarchive"}
             </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" className="gap-2">
-                  <Trash2 className="h-4 w-4" />
-                  Delete
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete {character.name}?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will permanently delete this character and all associated data. This cannot be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                    Delete Character
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            {character.isFounder ? (
+              <Badge variant="outline" className="gap-1.5 h-9 px-3 text-xs text-muted-foreground border-amber-500/30">
+                <Shield className="h-3.5 w-3.5 text-amber-500" />
+                Protected
+              </Badge>
+            ) : (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" size="sm" className="gap-2">
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete {character.name}?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will permanently delete this character and all associated data. This cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                      Delete Character
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
           </div>
         </div>
       </div>

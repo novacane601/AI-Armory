@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Search, Plus, Music, Mic2, Video, BookOpen, FolderOpen, ArrowRight, User, ChevronRight } from "lucide-react";
+import { Search, Plus, Music, Mic2, Video, BookOpen, FolderOpen, ArrowRight, User, ChevronRight, Crown } from "lucide-react";
 import { CharacterImage } from "@/components/character-image";
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
@@ -196,7 +196,15 @@ export default function Dashboard() {
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="font-semibold text-sm leading-tight group-hover:text-primary transition-colors">{char.name}</p>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <p className="font-semibold text-sm leading-tight group-hover:text-primary transition-colors truncate">{char.name}</p>
+                          {char.isFounder && (
+                            <Badge className="text-[10px] px-1.5 py-0 h-4 shrink-0 gap-1 bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15">
+                              <Crown className="h-2.5 w-2.5" />
+                              Founder
+                            </Badge>
+                          )}
+                        </div>
                         <Badge
                           variant={char.status === "active" ? "default" : "secondary"}
                           className="text-[10px] px-1.5 py-0 h-4 shrink-0"
