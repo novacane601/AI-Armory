@@ -24,8 +24,13 @@ function buildScenePrompt(
       "(do not change the art style or convert it to a different medium).",
   );
   lines.push(
-    "CRITICAL: Preserve the exact same face, identity, facial features, bone structure, facial proportions, " +
-      "and overall likeness as the reference image. This must look like the same individual — not a similar-looking person.",
+    "CRITICAL: Match the official appearance exactly. Preserve the exact same face, identity, facial features, " +
+      "bone structure, facial proportions, face width, hairstyle, skin tone, and overall body build as the reference image. " +
+      "This must look like the same individual — not a similar-looking person.",
+  );
+  lines.push(
+    "Do NOT beautify, stylize, idealize, slim, or otherwise alter the facial structure, body build, or any physical " +
+      "proportions. Reproduce the person's real appearance faithfully, including any imperfections.",
   );
   if (char.consistentFeatures) {
     lines.push(`Always keep these locked features: ${char.consistentFeatures}.`);
