@@ -24,7 +24,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background text-foreground dark">
       <header className="border-b border-border bg-card sticky top-0 z-50">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-between gap-4">
+        <div className="container mx-auto px-4 py-2 sm:py-0 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4 gap-y-2">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
@@ -40,7 +40,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Actions */}
-          <Button asChild size="sm" className="shrink-0">
+          <Button asChild size="sm" className="order-last sm:order-none basis-full sm:basis-auto w-full sm:w-auto justify-center sm:shrink-0">
             <Link href="/characters/new">
               <Plus className="h-3.5 w-3.5 mr-1.5" />
               New Character
