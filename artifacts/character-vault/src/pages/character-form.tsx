@@ -628,6 +628,22 @@ export default function CharacterForm({ characterId }: Props) {
                 placeholder="https://..."
                 disabled={form.profileImageUrl.startsWith("/api/storage")}
               />
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full gap-2"
+                onClick={handleDescribeFromImage}
+                disabled={!form.profileImageUrl.trim() || describeImage.isPending}
+                title={form.profileImageUrl.trim() ? "Analyze the photo and fill in observable appearance traits" : "Add a photo first"}
+              >
+                {describeImage.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {describeImage.isPending ? "Analyzing…" : "Describe from Photo"}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                {form.profileImageUrl.trim()
+                  ? "Reads the photo above and fills in observable appearance traits only — edit freely before saving."
+                  : "Add a photo above to auto-generate an objective description from it."}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -639,21 +655,7 @@ export default function CharacterForm({ characterId }: Props) {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <Label htmlFor="physicalAppearance">Physical Appearance</Label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 text-xs h-8"
-                  onClick={handleDescribeFromImage}
-                  disabled={!form.profileImageUrl.trim() || describeImage.isPending}
-                  title={form.profileImageUrl.trim() ? "Analyze the profile image and fill in observable traits" : "Add a profile image first"}
-                >
-                  {describeImage.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                  {describeImage.isPending ? "Analyzing…" : "Generate from image"}
-                </Button>
-              </div>
+              <Label htmlFor="physicalAppearance">Physical Appearance</Label>
               <Textarea
                 id="physicalAppearance"
                 value={form.physicalAppearance}
@@ -661,11 +663,6 @@ export default function CharacterForm({ characterId }: Props) {
                 placeholder="Describe their look — height, build, hair, clothing style, distinctive features..."
                 rows={4}
               />
-              <p className="text-xs text-muted-foreground">
-                {form.profileImageUrl.trim()
-                  ? "Tip: “Generate from image” reads the profile image above and fills in observable traits only — edit freely before saving."
-                  : "Add a profile image above to auto-generate an objective description from it."}
-              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="consistentFeatures">
