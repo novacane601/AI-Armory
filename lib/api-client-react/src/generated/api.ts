@@ -31,6 +31,8 @@ import type {
   CharacterType,
   CharacterTypeInput,
   CharacterUpdate,
+  DescribeImageInput,
+  DescribeImageResult,
   ErrorEnvelope,
   GenerateImageInput,
   HealthStatus,
@@ -2431,6 +2433,79 @@ export const useAddCharacterImage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAddCharacterImageMutationOptions(options));
+    }
+
+export const getDescribeImageUrl = () => {
+
+
+
+
+  return `/api/images/describe`
+}
+
+/**
+ * Analyzes the provided image with Gemini's vision model and returns an objective, observable-only physical appearance description (apparent age range, skin tone, facial structure, hair, eyes, clothing, distinctive visible features). Intended to pre-fill a character's Physical Appearance field; the user can edit the result before saving.
+
+ * @summary Generate an objective physical appearance description from an image
+ */
+export const describeImage = async (describeImageInput: DescribeImageInput, options?: RequestInit): Promise<DescribeImageResult> => {
+
+  return customFetch<DescribeImageResult>(getDescribeImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      describeImageInput,)
+  }
+);}
+
+
+
+
+export const getDescribeImageMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof describeImage>>, TError,{data: BodyType<DescribeImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof describeImage>>, TError,{data: BodyType<DescribeImageInput>}, TContext> => {
+
+const mutationKey = ['describeImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof describeImage>>, {data: BodyType<DescribeImageInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  describeImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DescribeImageMutationResult = NonNullable<Awaited<ReturnType<typeof describeImage>>>
+    export type DescribeImageMutationBody = BodyType<DescribeImageInput>
+    export type DescribeImageMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Generate an objective physical appearance description from an image
+ */
+export const useDescribeImage = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof describeImage>>, TError,{data: BodyType<DescribeImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof describeImage>>,
+        TError,
+        {data: BodyType<DescribeImageInput>},
+        TContext
+      > => {
+      return useMutation(getDescribeImageMutationOptions(options));
     }
 
 export const getGenerateCharacterImageUrl = (id: number,) => {

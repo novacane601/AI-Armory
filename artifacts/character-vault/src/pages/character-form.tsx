@@ -9,6 +9,7 @@ import {
   useUpdateCharacterType,
   useDeleteCharacterType,
   useListTags,
+  useDescribeImage,
   getListCharactersQueryKey,
   getGetCharacterStatsQueryKey,
   getGetCharacterQueryKey,
@@ -23,9 +24,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Save, Loader2, Upload, X, Plus, Tag, Settings, Pencil, Trash2, Check } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Upload, X, Plus, Tag, Settings, Pencil, Trash2, Check, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { useUpload } from "@/hooks/use-upload";
+import { useToast } from "@/hooks/use-toast";
 
 interface Props {
   characterId?: number;
@@ -330,6 +332,8 @@ export default function CharacterForm({ characterId }: Props) {
   const isEdit = !!characterId;
   const profileImageFileRef = useRef<HTMLInputElement>(null);
   const { uploadFile, isUploading: imageUploading } = useUpload();
+  const { toast } = useToast();
+  const describeImage = useDescribeImage();
   const [manageTypesOpen, setManageTypesOpen] = useState(false);
 
   const { data: existing } = useGetCharacter(characterId ?? 0, {
@@ -381,6 +385,30 @@ export default function CharacterForm({ characterId }: Props) {
 
   function handleChange(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function handleDescribeFromImage() {
+    const imageUrl = form.profileImageUrl.trim();
+    if (!imageUrl) return;
+    describeImage.mutate(
+      { data: { imageUrl } },
+      {
+        onSuccess: (res) => {
+          handleChange("physicalAppearance", res.description);
+          toast({
+            title: "Description generated",
+            description: "Review and edit the appearance below before saving.",
+          });
+        },
+        onError: () => {
+          toast({
+            title: "Couldn't analyze image",
+            description: "Please try a different image.",
+            variant: "destructive",
+          });
+        },
+      },
+    );
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -611,7 +639,21 @@ export default function CharacterForm({ characterId }: Props) {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="physicalAppearance">Physical Appearance</Label>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <Label htmlFor="physicalAppearance">Physical Appearance</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 text-xs h-8"
+                  onClick={handleDescribeFromImage}
+                  disabled={!form.profileImageUrl.trim() || describeImage.isPending}
+                  title={form.profileImageUrl.trim() ? "Analyze the profile image and fill in observable traits" : "Add a profile image first"}
+                >
+                  {describeImage.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  {describeImage.isPending ? "Analyzing…" : "Generate from image"}
+                </Button>
+              </div>
               <Textarea
                 id="physicalAppearance"
                 value={form.physicalAppearance}
@@ -619,6 +661,11 @@ export default function CharacterForm({ characterId }: Props) {
                 placeholder="Describe their look — height, build, hair, clothing style, distinctive features..."
                 rows={4}
               />
+              <p className="text-xs text-muted-foreground">
+                {form.profileImageUrl.trim()
+                  ? "Tip: “Generate from image” reads the profile image above and fills in observable traits only — edit freely before saving."
+                  : "Add a profile image above to auto-generate an objective description from it."}
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="consistentFeatures">

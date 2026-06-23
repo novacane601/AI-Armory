@@ -690,6 +690,43 @@ paths:
               schema:
                 $ref: "#/components/schemas/CharacterImage"
 
+  /images/describe:
+    post:
+      operationId: describeImage
+      tags: [images]
+      summary: Generate an objective physical appearance description from an image
+      description: >
+        Analyzes the provided image with Gemini's vision model and returns an
+        objective, observable-only physical appearance description (apparent age
+        range, skin tone, facial structure, hair, eyes, clothing, distinctive
+        visible features). Intended to pre-fill a character's Physical Appearance
+        field; the user can edit the result before saving.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DescribeImageInput"
+      responses:
+        "200":
+          description: Description generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DescribeImageResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to analyze image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /characters/{id}/images/generate:
     post:
       operationId: generateCharacterImage
@@ -1304,6 +1341,22 @@ components:
         role:
           type: string
           enum: [official, variation, reference]
+
+    DescribeImageInput:
+      type: object
+      required: [imageUrl]
+      properties:
+        imageUrl:
+          type: string
+          description: URL or storage path of the image to analyze.
+
+    DescribeImageResult:
+      type: object
+      required: [description]
+      properties:
+        description:
+          type: string
+          description: Objective, observable-only physical appearance description.
 
     GenerateImageInput:
       type: object

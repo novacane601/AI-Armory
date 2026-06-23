@@ -22,6 +22,8 @@ export * from './characterStatus';
 export * from './characterType';
 export * from './characterTypeInput';
 export * from './characterUpdate';
+export * from './describeImageInput';
+export * from './describeImageResult';
 export * from './errorEnvelope';
 export * from './generateImageInput';
 export * from './healthStatus';

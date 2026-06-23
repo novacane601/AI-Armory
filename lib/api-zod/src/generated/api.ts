@@ -713,6 +713,20 @@ export const AddCharacterImageBody = zod.object({
 
 
 /**
+ * Analyzes the provided image with Gemini's vision model and returns an objective, observable-only physical appearance description (apparent age range, skin tone, facial structure, hair, eyes, clothing, distinctive visible features). Intended to pre-fill a character's Physical Appearance field; the user can edit the result before saving.
+
+ * @summary Generate an objective physical appearance description from an image
+ */
+export const DescribeImageBody = zod.object({
+  "imageUrl": zod.string().describe('URL or storage path of the image to analyze.')
+})
+
+export const DescribeImageResponse = zod.object({
+  "description": zod.string().describe('Objective, observable-only physical appearance description.')
+})
+
+
+/**
  * Generates a new image of the character using Gemini's image model. The character's official appearance image is automatically attached as a reference so the face/identity stays consistent while the scene (pose, outfit, location, scenario) changes. The generated image is stored and added to the character's images as a variation.
 
  * @summary Generate a face-consistent image from the character's official image

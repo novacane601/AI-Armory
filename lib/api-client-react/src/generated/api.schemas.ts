@@ -260,6 +260,16 @@ export interface CharacterImageUpdate {
   role?: CharacterImageUpdateRole;
 }
 
+export interface DescribeImageInput {
+  /** URL or storage path of the image to analyze. */
+  imageUrl: string;
+}
+
+export interface DescribeImageResult {
+  /** Objective, observable-only physical appearance description. */
+  description: string;
+}
+
 export interface GenerateImageInput {
   /** Description of the desired pose, outfit, location, or scenario. */
   scene: string;
