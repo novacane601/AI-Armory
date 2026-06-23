@@ -93,7 +93,17 @@ import {
   Shield,
   Sparkles,
   ImageOff,
+  MoreVertical,
+  Maximize2,
+  Download,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useUpload } from "@/hooks/use-upload";
 import { CharacterImage } from "@/components/character-image";
 
@@ -812,7 +822,7 @@ export default function CharacterDetail() {
                       ) : (
                         <div className="flex items-start gap-3 p-4 border border-dashed rounded-lg text-muted-foreground">
                           <Shield className="h-5 w-5 shrink-0 opacity-40 mt-0.5" />
-                          <p className="text-sm">Set an <strong>Official Appearance</strong> image first. The generator attaches it as the reference so every image keeps the same face. Add an image below, then hover it and click <strong>Set Official</strong>.</p>
+                          <p className="text-sm">Set an <strong>Official Appearance</strong> image first. The generator attaches it as the reference so every image keeps the same face. Add an image below, then open its actions menu (⋮) and tap <strong>Set as Official</strong>.</p>
                         </div>
                       )}
                     </div>
@@ -955,7 +965,7 @@ export default function CharacterDetail() {
                   ) : (
                     <div className="flex items-center gap-3 p-4 border border-dashed rounded-lg text-muted-foreground">
                       <Shield className="h-5 w-5 shrink-0 opacity-40" />
-                      <p className="text-sm">No official appearance set. Hover any image below and click <strong>Set Official</strong> to designate it.</p>
+                      <p className="text-sm">No official appearance set. Open any image's actions menu (⋮) below and tap <strong>Set as Official</strong> to designate it.</p>
                     </div>
                   )}
                 </div>
@@ -1529,6 +1539,28 @@ function ImageCard({
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) });
 
+  const [fullSizeOpen, setFullSizeOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const handleDownload = async () => {
+    const filename = `${(img.label ?? "character-image").replace(/[^a-z0-9-_]+/gi, "-").toLowerCase()}-${img.id}.png`;
+    try {
+      const res = await fetch(img.url);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(img.url, "_blank", "noopener");
+    }
+  };
+
   return (
     <div className="relative group rounded-lg overflow-hidden border border-border bg-card">
       <div className="aspect-square">
@@ -1543,60 +1575,93 @@ function ImageCard({
       {badge && (
         <div className="absolute top-1.5 left-1.5">{badge}</div>
       )}
-      {/* Hover controls */}
-      <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity p-2">
-        {!hasOfficial && img.role !== "official" && (
-          <Button
-            size="sm"
-            className="h-7 text-xs w-full gap-1.5"
-            onClick={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "official" } }, { onSuccess: invalidate })}
-          >
-            <Shield className="h-3 w-3" /> Set Official
-          </Button>
-        )}
-        {hasOfficial && img.role !== "official" && img.role !== "variation" && (
-          <Button
-            size="sm"
-            variant="secondary"
-            className="h-7 text-xs w-full gap-1.5"
-            onClick={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "variation" } }, { onSuccess: invalidate })}
-          >
-            <Sparkles className="h-3 w-3" /> Mark Variation
-          </Button>
-        )}
-        {img.role === "variation" && (
-          <Button
-            size="sm"
-            variant="secondary"
-            className="h-7 text-xs w-full"
-            onClick={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "reference" } }, { onSuccess: invalidate })}
-          >
-            Unmark Variation
-          </Button>
-        )}
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button size="sm" variant="destructive" className="h-7 text-xs w-full gap-1.5">
-              <Trash2 className="h-3 w-3" /> Delete
+      {/* Action menu — always visible, works on tap (mobile) and click (desktop) */}
+      <div className="absolute top-1.5 right-1.5">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              size="icon"
+              variant="secondary"
+              className="h-8 w-8 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/20 backdrop-blur-sm"
+              aria-label="Image actions"
+            >
+              <MoreVertical className="h-4 w-4" />
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete this image?</AlertDialogTitle>
-              <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() => deleteImage.mutate({ id: characterId, imageId: img.id }, { onSuccess: invalidate })}
-                className="bg-destructive text-destructive-foreground"
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onSelect={() => setFullSizeOpen(true)}>
+              <Maximize2 className="h-4 w-4" /> View Full Size
+            </DropdownMenuItem>
+            {img.role !== "official" && (
+              <DropdownMenuItem
+                onSelect={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "official" } }, { onSuccess: invalidate })}
               >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+                <Shield className="h-4 w-4" /> Set as Official
+              </DropdownMenuItem>
+            )}
+            {hasOfficial && img.role !== "official" && img.role !== "variation" && (
+              <DropdownMenuItem
+                onSelect={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "variation" } }, { onSuccess: invalidate })}
+              >
+                <Sparkles className="h-4 w-4" /> Mark Variation
+              </DropdownMenuItem>
+            )}
+            {img.role === "variation" && (
+              <DropdownMenuItem
+                onSelect={() => updateImage.mutate({ id: characterId, imageId: img.id, data: { role: "reference" } }, { onSuccess: invalidate })}
+              >
+                <Sparkles className="h-4 w-4" /> Unmark Variation
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={() => { void handleDownload(); }}>
+              <Download className="h-4 w-4" /> Download
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onSelect={() => setDeleteOpen(true)}
+            >
+              <Trash2 className="h-4 w-4" /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+
+      {/* View Full Size dialog */}
+      <Dialog open={fullSizeOpen} onOpenChange={setFullSizeOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{img.label ?? "Reference image"}</DialogTitle>
+          </DialogHeader>
+          <div className="flex items-center justify-center">
+            <img
+              src={img.url}
+              alt={img.label ?? "Reference"}
+              className="max-h-[75vh] w-auto rounded-lg object-contain"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this image?</AlertDialogTitle>
+            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteImage.mutate({ id: characterId, imageId: img.id }, { onSuccess: invalidate })}
+              className="bg-destructive text-destructive-foreground"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {img.label && (
         <div className="px-2 py-1 border-t border-border/60">
           <p className="text-xs text-muted-foreground truncate">{img.label}</p>
