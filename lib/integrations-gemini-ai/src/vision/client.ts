@@ -14,6 +14,7 @@ Look ONLY at the attached image and describe the most prominent person's observa
 - hair style and hair color
 - eye appearance (color only if clearly discernible)
 - facial hair, if any
+- body build / physique (e.g. slim, average, broad, muscular — only if visible)
 - clothing style and colors
 - distinctive visible features (glasses, jewelry, tattoos, scars, headwear, etc.)
 
