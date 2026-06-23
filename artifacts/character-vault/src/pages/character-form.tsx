@@ -10,6 +10,8 @@ import {
   useDeleteCharacterType,
   useListTags,
   useDescribeImage,
+  useListCharacterImages,
+  getListCharacterImagesQueryKey,
   getListCharactersQueryKey,
   getGetCharacterStatsQueryKey,
   getGetCharacterQueryKey,
@@ -340,6 +342,10 @@ export default function CharacterForm({ characterId }: Props) {
     query: { enabled: isEdit, queryKey: getGetCharacterQueryKey(characterId ?? 0) },
   });
 
+  const { data: characterImages = [] } = useListCharacterImages(characterId ?? 0, {
+    query: { enabled: isEdit, queryKey: getListCharacterImagesQueryKey(characterId ?? 0) },
+  });
+
   const { data: characterTypes = [] } = useListCharacterTypes();
   const { data: allTags = [] } = useListTags();
 
@@ -387,8 +393,24 @@ export default function CharacterForm({ characterId }: Props) {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
+  // Prefer the official image; otherwise the earliest-uploaded image; otherwise
+  // the profile image URL on the form (e.g. when creating a new character).
+  // A character has a single official image by design; if duplicates ever exist
+  // we pick the newest one so selection stays deterministic.
+  const officialImage = characterImages
+    .filter((img) => img.role === "official")
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  const firstUploadedImage = [...characterImages].sort((a, b) =>
+    a.createdAt.localeCompare(b.createdAt),
+  )[0];
+  const describeImageUrl = (
+    officialImage?.url ??
+    firstUploadedImage?.url ??
+    form.profileImageUrl
+  ).trim();
+
   function handleDescribeFromImage() {
-    const imageUrl = form.profileImageUrl.trim();
+    const imageUrl = describeImageUrl;
     if (!imageUrl) return;
     describeImage.mutate(
       { data: { imageUrl } },
@@ -633,15 +655,15 @@ export default function CharacterForm({ characterId }: Props) {
                 variant="outline"
                 className="w-full gap-2"
                 onClick={handleDescribeFromImage}
-                disabled={!form.profileImageUrl.trim() || describeImage.isPending}
-                title={form.profileImageUrl.trim() ? "Analyze the photo and fill in observable appearance traits" : "Add a photo first"}
+                disabled={!describeImageUrl || describeImage.isPending}
+                title={describeImageUrl ? "Analyze the photo and fill in observable appearance traits" : "Add a photo first"}
               >
                 {describeImage.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 {describeImage.isPending ? "Analyzing…" : "Describe from Photo"}
               </Button>
               <p className="text-xs text-muted-foreground">
-                {form.profileImageUrl.trim()
-                  ? "Reads the photo above and fills in observable appearance traits only — edit freely before saving."
+                {describeImageUrl
+                  ? `Analyzes the ${officialImage ? "official image" : "photo"} and fills in observable appearance traits only — edit freely before saving.`
                   : "Add a photo above to auto-generate an objective description from it."}
               </p>
             </div>
