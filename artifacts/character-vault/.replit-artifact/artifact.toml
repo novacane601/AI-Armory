@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/api/app/"
-title = "Grind Pays Character Vault"
+title = "AI Armory"
 version = "1.0.0"
 id = "artifacts/character-vault"
 router = "path"
