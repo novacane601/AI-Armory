@@ -166,7 +166,19 @@ type Character = {
   variableElements?: string | null;
 };
 
-function buildAutoPrompt(type: string, char: Character, officialImageUrl?: string, variationUrls?: string[]): string {
+type PromptLength = "full" | "medium" | "short";
+
+const firstSentence = (s: string) => s.split(/[.\n]/)[0].trim();
+const firstClause = (s: string) => s.split(/[,\n]/)[0].trim();
+
+function buildAutoPrompt(
+  type: string,
+  char: Character,
+  officialImageUrl?: string,
+  variationUrls?: string[],
+  length: PromptLength = "full",
+  scene?: string,
+): string {
   const name = char.name;
   const age = char.age ? `${char.age}-year-old` : "";
   const gender = char.gender ?? "";
@@ -176,6 +188,7 @@ function buildAutoPrompt(type: string, char: Character, officialImageUrl?: strin
   const voice = char.voiceInfo ?? "";
   const catchphrases = char.catchphrases ?? "";
   const descriptor = [age, gender].filter(Boolean).join(" ");
+  const sceneText = scene?.trim() ?? "";
 
   const consistentFeatures = char.consistentFeatures ?? "";
   const variableElements = char.variableElements ?? "";
@@ -183,88 +196,96 @@ function buildAutoPrompt(type: string, char: Character, officialImageUrl?: strin
   const consistencyBlock = (() => {
     const lines: string[] = [];
     if (officialImageUrl) lines.push("⚠️ Match the official appearance reference exactly.");
-    if (consistentFeatures) lines.push(`🔒 LOCKED (never changes): ${consistentFeatures}`);
-    if (variableElements) lines.push(`🎨 VARIABLE (adapt to context): ${variableElements}`);
+    if (length !== "short" && consistentFeatures) lines.push(`🔒 LOCKED (never changes): ${consistentFeatures}`);
+    if (length === "full" && variableElements) lines.push(`🎨 VARIABLE (adapt to context): ${variableElements}`);
     return lines.length ? `\n\n${lines.join("\n")}` : "";
   })();
 
   if (type === "image_generator") {
     const parts: string[] = [];
     parts.push(`portrait of ${name}${descriptor ? `, ${descriptor}` : ""}`);
-    if (appearance) parts.push(appearance);
-    if (personality) {
-      const mood = personality.split(/[,\n]/)[0].trim().toLowerCase();
-      if (mood) parts.push(`expression: ${mood}`);
+    if (length === "short") {
+      if (appearance) parts.push(firstClause(appearance));
+      if (sceneText) parts.push(sceneText);
+      parts.push("photorealistic, detailed, sharp focus");
+    } else if (length === "medium") {
+      if (appearance) parts.push(firstSentence(appearance));
+      if (personality) { const mood = firstClause(personality).toLowerCase(); if (mood) parts.push(`expression: ${mood}`); }
+      if (sceneText) parts.push(`scene: ${sceneText}`);
+      parts.push("photorealistic, detailed, professional lighting, sharp focus, high resolution");
+    } else {
+      if (appearance) parts.push(appearance);
+      if (personality) { const mood = firstClause(personality).toLowerCase(); if (mood) parts.push(`expression: ${mood}`); }
+      if (sceneText) parts.push(`scene: ${sceneText}`);
+      else if (backstory) { const world = firstSentence(backstory); if (world) parts.push(`setting inspired by: ${world}`); }
+      if (voice) parts.push(`aura: ${firstClause(voice)}`);
+      parts.push("photorealistic, ultra-detailed, professional studio lighting, sharp focus, 8K resolution, cinematic color grading");
     }
-    if (backstory) {
-      const world = backstory.split(/[.\n]/)[0].trim();
-      if (world) parts.push(`setting inspired by: ${world}`);
-    }
-    if (voice) parts.push(`aura: ${voice.split(/[,\n]/)[0].trim()}`);
-    parts.push("photorealistic, ultra-detailed, professional studio lighting, sharp focus, 8K resolution, cinematic color grading");
-    const base = parts.filter(Boolean).join(", ");
-    return base + consistencyBlock;
+    return parts.filter(Boolean).join(", ") + consistencyBlock;
   }
 
   if (type === "suno_music") {
     const lines: string[] = [];
     lines.push(`[Artist] ${name}`);
     if (personality) {
-      const vibes = personality.split(/[,\n]/).slice(0, 3).map((s) => s.trim()).filter(Boolean).join(", ");
+      const vibes = personality.split(/[,\n]/).slice(0, length === "short" ? 1 : 3).map((s) => s.trim()).filter(Boolean).join(", ");
       if (vibes) lines.push(`[Mood & Vibe] ${vibes}`);
     }
-    if (voice) lines.push(`[Vocal Style] ${voice}`);
-    if (backstory) {
-      const theme = backstory.split(/[.\n]/)[0].trim();
-      if (theme) lines.push(`[Lyrical Theme] ${theme}`);
+    if (length !== "short" && voice) lines.push(`[Vocal Style] ${voice}`);
+    if (sceneText) lines.push(`[Lyrical Theme] ${sceneText}`);
+    else if (length !== "short" && backstory) { const theme = firstSentence(backstory); if (theme) lines.push(`[Lyrical Theme] ${theme}`); }
+    if (length === "full") {
+      if (appearance) { const aesthetic = firstClause(appearance); if (aesthetic) lines.push(`[Aesthetic] ${aesthetic}`); }
+      if (catchphrases) { const hook = catchphrases.split("\n")[0].trim(); if (hook) lines.push(`[Hook / Signature Line] "${hook}"`); }
     }
-    if (appearance) {
-      const aesthetic = appearance.split(/[,\n]/)[0].trim();
-      if (aesthetic) lines.push(`[Aesthetic] ${aesthetic}`);
-    }
-    if (catchphrases) {
-      const hook = catchphrases.split("\n")[0].trim();
-      if (hook) lines.push(`[Hook / Signature Line] "${hook}"`);
-    }
-    lines.push(`[Production] high-quality production, authentic character voice, original composition`);
+    if (length !== "short") lines.push(`[Production] high-quality production, authentic character voice, original composition`);
     return lines.join("\n");
   }
 
   if (type === "chatgpt_conversation") {
     const lines: string[] = [];
     lines.push(`You are ${name}${descriptor ? `, a ${descriptor}` : ""}.`);
-    if (backstory) lines.push(`Background:\n${backstory}`);
-    if (personality) lines.push(`Personality:\n${personality}`);
-    if (voice) lines.push(`How you speak:\n${voice}`);
-    if (catchphrases) lines.push(`Your signature phrases:\n${catchphrases}`);
-    if (officialImageUrl || consistentFeatures || variableElements) {
+    if (length === "short") {
+      if (personality) lines.push(`${firstSentence(personality)}.`);
+      if (sceneText) lines.push(`Current situation: ${sceneText}`);
+      lines.push(`Stay fully in character as ${name}. Never break character or acknowledge being an AI.`);
+      return lines.join("\n\n");
+    }
+    if (length === "full" && backstory) lines.push(`Background:\n${backstory}`);
+    if (personality) lines.push(`Personality:\n${length === "medium" ? firstSentence(personality) : personality}`);
+    if (voice) lines.push(`How you speak:\n${length === "medium" ? firstSentence(voice) : voice}`);
+    if (length === "full" && catchphrases) lines.push(`Your signature phrases:\n${catchphrases}`);
+    if (length === "full" && (officialImageUrl || consistentFeatures || variableElements)) {
       const vlines: string[] = [];
       if (officialImageUrl) vlines.push("Your official appearance has been established — match it exactly when describing yourself.");
       if (consistentFeatures) vlines.push(`Always consistent: ${consistentFeatures}`);
       if (variableElements) vlines.push(`Adapts to context: ${variableElements}`);
       lines.push(`Visual identity:\n${vlines.join("\n")}`);
     }
+    if (sceneText) lines.push(`Current scene:\n${sceneText}`);
     lines.push(`Instructions:\nStay in character at all times. Speak, think, and respond exactly as ${name} would. Never break character or acknowledge that you are an AI.`);
     return lines.join("\n\n");
   }
 
   if (type === "video_generator") {
     const parts: string[] = [];
-    parts.push(`${name} enters the scene`);
+    parts.push(sceneText ? `${name} ${sceneText}` : `${name} enters the scene`);
     if (descriptor) parts.push(descriptor);
-    if (appearance) parts.push(appearance);
-    if (personality) {
-      const energy = personality.split(/[,\n]/)[0].trim().toLowerCase();
-      if (energy) parts.push(`energy is ${energy}`);
+    if (length === "short") {
+      if (appearance) parts.push(firstClause(appearance));
+      parts.push("cinematic, 4K, dramatic lighting");
+    } else if (length === "medium") {
+      if (appearance) parts.push(firstSentence(appearance));
+      if (personality) { const energy = firstClause(personality).toLowerCase(); if (energy) parts.push(`energy is ${energy}`); }
+      parts.push("cinematic shot, 4K, dramatic lighting, epic score");
+    } else {
+      if (appearance) parts.push(appearance);
+      if (personality) { const energy = firstClause(personality).toLowerCase(); if (energy) parts.push(`energy is ${energy}`); }
+      if (!sceneText && backstory) { const world = firstSentence(backstory); if (world) parts.push(`world: ${world}`); }
+      if (voice) parts.push(`presence: ${firstClause(voice)}`);
+      parts.push("cinematic wide shot, 4K, dramatic lighting, slow-motion reveal, epic score");
     }
-    if (backstory) {
-      const world = backstory.split(/[.\n]/)[0].trim();
-      if (world) parts.push(`world: ${world}`);
-    }
-    if (voice) parts.push(`presence: ${voice.split(/[,\n]/)[0].trim()}`);
-    parts.push("cinematic wide shot, 4K, dramatic lighting, slow-motion reveal, epic score");
-    const base = parts.filter(Boolean).join(", ");
-    return base + consistencyBlock;
+    return parts.filter(Boolean).join(", ") + consistencyBlock;
   }
 
   return "";
@@ -282,6 +303,38 @@ function CopyButton({ text, size = "sm" }: { text: string; size?: "sm" | "xs" })
       {copied ? <Check className="h-3.5 w-3.5 text-green-400" /> : <Copy className="h-3.5 w-3.5" />}
       {copied ? "Copied" : "Copy"}
     </Button>
+  );
+}
+
+function LengthedPrompt({ versions }: { versions: Record<PromptLength, string> }) {
+  const [len, setLen] = useState<PromptLength>("full");
+  const opts: { key: PromptLength; label: string }[] = [
+    { key: "full", label: "Full" },
+    { key: "medium", label: "Medium" },
+    { key: "short", label: "Short" },
+  ];
+  const text = versions[len];
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-border/40 bg-muted/20">
+        <div className="inline-flex rounded-md border border-border overflow-hidden">
+          {opts.map((o) => (
+            <button
+              key={o.key}
+              type="button"
+              onClick={() => setLen(o.key)}
+              aria-pressed={len === o.key}
+              className={`px-2.5 py-1 text-xs font-medium transition-colors ${len === o.key ? "bg-primary text-primary-foreground" : "bg-transparent text-muted-foreground hover:bg-muted"}`}
+            >
+              {o.label}
+              <span className="ml-1 opacity-60">{versions[o.key].length}</span>
+            </button>
+          ))}
+        </div>
+        <CopyButton text={text} />
+      </div>
+      <pre className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground/80 bg-background/40 p-4 m-0 rounded-none overflow-x-auto">{text}</pre>
+    </div>
   );
 }
 
@@ -340,6 +393,7 @@ export default function CharacterDetail() {
   const [newPromptType, setNewPromptType] = useState<string>("image_generator");
   const [newPromptTitle, setNewPromptTitle] = useState("");
   const [newPromptContent, setNewPromptContent] = useState("");
+  const [sceneContext, setSceneContext] = useState("");
 
   const [newEventOpen, setNewEventOpen] = useState(false);
   const [newEventType, setNewEventType] = useState<string>("song");
@@ -1032,13 +1086,28 @@ export default function CharacterDetail() {
             return (
           <>
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <p className="text-sm text-muted-foreground">Auto-generated from {character.name}'s profile — copy and paste directly into your AI tools</p>
+            <p className="text-sm text-muted-foreground">Auto-generated from {character.name}'s profile in <strong>Full</strong>, <strong>Medium</strong> &amp; <strong>Short</strong> versions — pick a length and tap copy.</p>
             <Link href={`/characters/${characterId}/edit`}>
               <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground hover:text-primary">
                 <Edit className="h-3.5 w-3.5" />
                 Edit profile to update prompts
               </Button>
             </Link>
+          </div>
+
+          {/* Scene / context — woven into every prompt below */}
+          <div className="space-y-1.5 p-3 rounded-lg border border-border bg-muted/20">
+            <Label htmlFor="scene-context" className="text-xs font-semibold flex items-center gap-1.5">
+              <Film className="h-3.5 w-3.5 text-primary" /> Scene / Context <span className="font-normal text-muted-foreground">(optional)</span>
+            </Label>
+            <Input
+              id="scene-context"
+              value={sceneContext}
+              onChange={(e) => setSceneContext(e.target.value)}
+              placeholder="e.g. on stage at a sold-out concert, golden hour lighting"
+              className="text-sm"
+            />
+            <p className="text-xs text-muted-foreground">Describe a setting or action — it's blended into all prompts. Leave blank for character-only prompts.</p>
           </div>
 
           {/* Official appearance banner */}
@@ -1076,7 +1145,12 @@ export default function CharacterDetail() {
 
           <div className="grid grid-cols-1 gap-4">
             {PROMPT_CARDS.map((card) => {
-              const prompt = buildAutoPrompt(card.value, character as Character, officialImage?.url, variationImages.map(v => v.url));
+              const variationUrls = variationImages.map(v => v.url);
+              const versions: Record<PromptLength, string> = {
+                full: buildAutoPrompt(card.value, character as Character, officialImage?.url, variationUrls, "full", sceneContext),
+                medium: buildAutoPrompt(card.value, character as Character, officialImage?.url, variationUrls, "medium", sceneContext),
+                short: buildAutoPrompt(card.value, character as Character, officialImage?.url, variationUrls, "short", sceneContext),
+              };
               const Icon = card.icon;
               const savedPrompts = (prompts ?? []).filter((p) => p.type === card.value);
               return (
@@ -1092,12 +1166,11 @@ export default function CharacterDetail() {
                         <p className="text-xs text-muted-foreground mt-0.5 truncate">{card.description}</p>
                       </div>
                     </div>
-                    <CopyButton text={prompt} />
                   </div>
 
-                  {/* Prompt text */}
+                  {/* Prompt text — Full / Medium / Short with one-tap copy */}
                   <CardContent className="p-0">
-                    <pre className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground/80 bg-background/40 p-4 m-0 rounded-none overflow-x-auto">{prompt}</pre>
+                    <LengthedPrompt versions={versions} />
                   </CardContent>
 
                   {/* Saved custom prompts */}
