@@ -510,7 +510,7 @@ export default function CharacterForm({ characterId }: Props) {
                 id="name"
                 value={form.name}
                 onChange={(e) => handleChange("name", e.target.value)}
-                placeholder="e.g. Marcus Steel"
+                placeholder="e.g. Maurice Collins"
                 required
               />
             </div>
