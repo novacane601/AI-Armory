@@ -202,38 +202,53 @@ router.patch("/characters/:id", async (req, res) => {
   const body = UpdateCharacterBody.safeParse(req.body);
   if (!body.success) { res.status(400).json({ error: "Invalid body" }); return; }
 
-  const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
-  if (!existing) { res.status(404).json({ error: "Not found" }); return; }
+  try {
+    const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
+    if (!existing) { res.status(404).json({ error: "Not found" }); return; }
 
-  // `tagNames` is part of the request body but is NOT a column on the
-  // characters table (tags live in a join table, written via setCharacterTags
-  // below). Exclude it so it never reaches the UPDATE ... SET clause.
-  const { tagNames: _tagNames, ...characterFields } = body.data;
-  const updateData: Record<string, unknown> = { ...characterFields, updatedAt: new Date() };
-  if (req.body.typeId !== undefined) updateData.typeId = req.body.typeId ?? null;
-  // The Founder Character's name and founder status are locked — preserve them
-  // even if a client attempts to change them through the normal edit flow.
-  if (existing.isFounder) {
-    updateData.name = existing.name;
-    updateData.isFounder = true;
+    // `tagNames` is part of the request body but is NOT a column on the
+    // characters table (tags live in a join table, written via setCharacterTags
+    // below). Exclude it so it never reaches the UPDATE ... SET clause.
+    const { tagNames, ...characterFields } = body.data;
+    const updateData: Record<string, unknown> = { ...characterFields, updatedAt: new Date() };
+    if (body.data.typeId !== undefined) updateData.typeId = body.data.typeId ?? null;
+    // The Founder Character's name and founder status are locked — preserve them
+    // even if a client attempts to change them through the normal edit flow.
+    if (existing.isFounder) {
+      updateData.name = existing.name;
+      updateData.isFounder = true;
+    }
+
+    // Guard the type_id foreign key. A stale or removed type id coming from the
+    // client (e.g. a cached dropdown option) would otherwise make the UPDATE
+    // throw a foreign-key violation that surfaces to the user as a 500.
+    if (typeof updateData.typeId === "number" && !(await resolveType(updateData.typeId))) {
+      res.status(400).json({
+        error: "The selected character type no longer exists. Please refresh and choose a valid type.",
+      });
+      return;
+    }
+
+    const [updated] = await db
+      .update(charactersTable)
+      .set(updateData)
+      .where(eq(charactersTable.id, params.data.id))
+      .returning();
+
+    if (Array.isArray(tagNames)) {
+      await setCharacterTags(updated.id, tagNames);
+    }
+
+    const [type, tags] = await Promise.all([
+      resolveType(updated.typeId),
+      getCharacterTags(updated.id),
+    ]);
+
+    res.json(serializeCharacter(updated, type, tags));
+  } catch (err) {
+    console.error(`Failed to update character ${params.data.id}:`, err);
+    res.status(500).json({ error: "Failed to update character. Please try again." });
   }
-
-  const [updated] = await db
-    .update(charactersTable)
-    .set(updateData)
-    .where(eq(charactersTable.id, params.data.id))
-    .returning();
-
-  if (Array.isArray(req.body.tagNames)) {
-    await setCharacterTags(updated.id, req.body.tagNames);
-  }
-
-  const [type, tags] = await Promise.all([
-    resolveType(updated.typeId),
-    getCharacterTags(updated.id),
-  ]);
-
-  res.json(serializeCharacter(updated, type, tags));
 });
 
 /* ── Delete ──────────────────────────────────────────────────────── */
