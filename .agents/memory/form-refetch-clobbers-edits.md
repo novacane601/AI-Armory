@@ -33,3 +33,17 @@ only the initial seed, not a continuous source of truth for an open edit form.
 
 **How to apply:** any edit form that seeds local state from a fetched object — guard the
 hydration so it runs once per record, or disable refetchOnWindowFocus for that query.
+
+## Second cause of the same symptom: Save races ahead of an in-flight upload
+
+Even with hydration fixed, "new photo won't persist" can recur if the Submit button is
+only gated on the save mutation's pending state and NOT on the upload's in-flight state.
+A user (especially on touch) can tap Save before the async `uploadFile` resolves, so the
+form still holds the OLD `profileImageUrl` and PATCH persists the stale value.
+
+**Fix:** gate submit on the upload state too — disable Save (and early-return in the
+submit handler) while `isUploading` is true. Two-step presigned uploads are async; the
+form must not submit until the new URL is actually in form state.
+
+**Why:** the two failure modes look identical from the outside ("image didn't save") but
+have different causes — always rule out BOTH the refetch clobber and the save/upload race.

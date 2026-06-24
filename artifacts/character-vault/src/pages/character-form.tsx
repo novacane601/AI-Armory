@@ -449,6 +449,15 @@ export default function CharacterForm({ characterId }: Props) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name.trim()) return;
+    // Don't save mid-upload — the form would still hold the previous image URL,
+    // so the new photo would be silently dropped.
+    if (imageUploading) {
+      toast({
+        title: "Image still uploading",
+        description: "Please wait for the photo to finish uploading before saving.",
+      });
+      return;
+    }
 
     const payload = {
       name: form.name,
@@ -475,6 +484,12 @@ export default function CharacterForm({ characterId }: Props) {
             queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(characterId) });
             navigate(`/characters/${characterId}`);
           },
+          onError: (err) =>
+            toast({
+              title: "Couldn't save changes",
+              description: err instanceof Error ? err.message : "Please try again.",
+              variant: "destructive",
+            }),
         }
       );
     } else {
@@ -486,6 +501,12 @@ export default function CharacterForm({ characterId }: Props) {
             queryClient.invalidateQueries({ queryKey: getGetCharacterStatsQueryKey() });
             navigate(`/characters/${char.id}`);
           },
+          onError: (err) =>
+            toast({
+              title: "Couldn't create character",
+              description: err instanceof Error ? err.message : "Please try again.",
+              variant: "destructive",
+            }),
         }
       );
     }
@@ -792,9 +813,9 @@ export default function CharacterForm({ characterId }: Props) {
           <Link href={isEdit && characterId ? `/characters/${characterId}` : "/"}>
             <Button variant="outline" type="button">Cancel</Button>
           </Link>
-          <Button type="submit" disabled={isSaving || !form.name.trim()} className="gap-2">
+          <Button type="submit" disabled={isSaving || imageUploading || !form.name.trim()} className="gap-2">
             {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {isEdit ? "Save Changes" : "Create Character"}
+            {imageUploading ? "Uploading photo…" : isEdit ? "Save Changes" : "Create Character"}
           </Button>
         </div>
       </form>

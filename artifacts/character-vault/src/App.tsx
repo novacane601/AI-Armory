@@ -16,6 +16,10 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       staleTime: 30_000,
+      // Don't refetch when the window regains focus. Opening the OS file picker
+      // blurs/refocuses the window, and a focus refetch arriving mid-edit can
+      // clobber in-progress form state (e.g. a freshly uploaded profile photo).
+      refetchOnWindowFocus: false,
     },
   },
 });
