@@ -9,6 +9,347 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary List reentry resources
+ */
+export const ListResourcesQueryParams = zod.object({
+  "category": zod.coerce.string().optional(),
+  "search": zod.coerce.string().optional()
+})
+
+export const ListResourcesResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "address": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "hours": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListResourcesResponse = zod.array(ListResourcesResponseItem)
+
+
+/**
+ * @summary Get a resource by id
+ */
+export const GetResourceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetResourceResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "address": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "hours": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary List job opportunities
+ */
+export const ListJobsQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "type": zod.coerce.string().optional(),
+  "saved": zod.coerce.boolean().optional()
+})
+
+export const ListJobsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "company": zod.string(),
+  "location": zod.string(),
+  "type": zod.string(),
+  "description": zod.string(),
+  "payRange": zod.string().nullish(),
+  "applyUrl": zod.string().nullish(),
+  "secondChanceFriendly": zod.boolean(),
+  "saved": zod.boolean(),
+  "postedAt": zod.string()
+})
+export const ListJobsResponse = zod.array(ListJobsResponseItem)
+
+
+/**
+ * @summary Get a job by id
+ */
+export const GetJobParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetJobResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "company": zod.string(),
+  "location": zod.string(),
+  "type": zod.string(),
+  "description": zod.string(),
+  "payRange": zod.string().nullish(),
+  "applyUrl": zod.string().nullish(),
+  "secondChanceFriendly": zod.boolean(),
+  "saved": zod.boolean(),
+  "postedAt": zod.string()
+})
+
+
+/**
+ * @summary Save or unsave a job
+ */
+export const ToggleSaveJobParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ToggleSaveJobBody = zod.object({
+  "saved": zod.boolean()
+})
+
+export const ToggleSaveJobResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "company": zod.string(),
+  "location": zod.string(),
+  "type": zod.string(),
+  "description": zod.string(),
+  "payRange": zod.string().nullish(),
+  "applyUrl": zod.string().nullish(),
+  "secondChanceFriendly": zod.boolean(),
+  "saved": zod.boolean(),
+  "postedAt": zod.string()
+})
+
+
+/**
+ * @summary List checklist items
+ */
+export const ListChecklistResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.string(),
+  "completed": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListChecklistResponse = zod.array(ListChecklistResponseItem)
+
+
+/**
+ * @summary Create a checklist item
+ */
+
+
+
+export const CreateChecklistItemBody = zod.object({
+  "title": zod.string().min(1),
+  "description": zod.string().optional(),
+  "category": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a checklist item
+ */
+export const UpdateChecklistItemParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const UpdateChecklistItemBody = zod.object({
+  "title": zod.string().min(1).optional(),
+  "description": zod.string().optional(),
+  "category": zod.string().optional(),
+  "completed": zod.boolean().optional()
+})
+
+export const UpdateChecklistItemResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.string(),
+  "completed": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a checklist item
+ */
+export const DeleteChecklistItemParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List goals
+ */
+export const ListGoalsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.string().nullish(),
+  "targetDate": zod.string().nullish(),
+  "progress": zod.number(),
+  "status": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListGoalsResponse = zod.array(ListGoalsResponseItem)
+
+
+/**
+ * @summary Create a goal
+ */
+
+
+
+export const CreateGoalBody = zod.object({
+  "title": zod.string().min(1),
+  "description": zod.string().optional(),
+  "category": zod.string().optional(),
+  "targetDate": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a goal
+ */
+export const UpdateGoalParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const UpdateGoalBody = zod.object({
+  "title": zod.string().min(1).optional(),
+  "description": zod.string().optional(),
+  "category": zod.string().optional(),
+  "targetDate": zod.string().optional(),
+  "progress": zod.number().optional(),
+  "status": zod.string().optional()
+})
+
+export const UpdateGoalResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.string().nullish(),
+  "targetDate": zod.string().nullish(),
+  "progress": zod.number(),
+  "status": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a goal
+ */
+export const DeleteGoalParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List vault documents
+ */
+export const ListVaultDocumentsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "category": zod.string().nullish(),
+  "objectPath": zod.string(),
+  "contentType": zod.string().nullish(),
+  "size": zod.number().nullish(),
+  "createdAt": zod.string()
+})
+export const ListVaultDocumentsResponse = zod.array(ListVaultDocumentsResponseItem)
+
+
+/**
+ * @summary Save vault document metadata
+ */
+
+
+
+
+export const CreateVaultDocumentBody = zod.object({
+  "name": zod.string().min(1),
+  "objectPath": zod.string().min(1),
+  "description": zod.string().optional(),
+  "category": zod.string().optional(),
+  "contentType": zod.string().optional(),
+  "size": zod.number().optional()
+})
+
+
+/**
+ * @summary Delete a vault document
+ */
+export const DeleteVaultDocumentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List coach conversation messages
+ */
+export const ListCoachMessagesResponseItem = zod.object({
+  "id": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListCoachMessagesResponse = zod.array(ListCoachMessagesResponseItem)
+
+
+/**
+ * @summary Send a message to Coach Ant
+ */
+
+
+
+export const SendCoachMessageBody = zod.object({
+  "message": zod.string().min(1)
+})
+
+export const SendCoachMessageResponse = zod.object({
+  "userMessage": zod.object({
+  "id": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.string()
+}),
+  "assistantMessage": zod.object({
+  "id": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+})
+
+
+/**
+ * @summary Dashboard summary stats
+ */
+export const GetDashboardSummaryResponse = zod.object({
+  "checklistTotal": zod.number(),
+  "checklistCompleted": zod.number(),
+  "checklistProgress": zod.number(),
+  "activeGoals": zod.number(),
+  "completedGoals": zod.number(),
+  "averageGoalProgress": zod.number(),
+  "savedJobs": zod.number(),
+  "totalResources": zod.number(),
+  "vaultDocuments": zod.number()
+})
+
+
+/**
  * @summary List all projects
  */
 export const ListProjectsResponseItem = zod.object({

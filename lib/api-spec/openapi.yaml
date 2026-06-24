@@ -27,8 +27,331 @@ tags:
     description: Project management
   - name: Storage
     description: Object storage upload and serving endpoints.
+  - name: resources
+    description: X-Can reentry resource directory
+  - name: jobs
+    description: X-Can job opportunities
+  - name: checklist
+    description: X-Can reentry checklist
+  - name: goals
+    description: X-Can goals and progress
+  - name: vault
+    description: X-Can secure document vault
+  - name: coach
+    description: X-Can Coach Ant AI chat
+  - name: dashboard
+    description: X-Can dashboard summary
 
 paths:
+  /resources:
+    get:
+      tags: [resources]
+      operationId: listResources
+      summary: List reentry resources
+      parameters:
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/XcanResource' }
+  /resources/{id}:
+    get:
+      tags: [resources]
+      operationId: getResource
+      summary: Get a resource by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: A resource
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanResource' }
+        '404':
+          description: Not found
+  /jobs:
+    get:
+      tags: [jobs]
+      operationId: listJobs
+      summary: List job opportunities
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: type
+          schema: { type: string }
+        - in: query
+          name: saved
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/XcanJob' }
+  /jobs/{id}:
+    get:
+      tags: [jobs]
+      operationId: getJob
+      summary: Get a job by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: A job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanJob' }
+        '404':
+          description: Not found
+  /jobs/{id}/save:
+    patch:
+      tags: [jobs]
+      operationId: toggleSaveJob
+      summary: Save or unsave a job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/XcanJobSaveUpdate' }
+      responses:
+        '200':
+          description: Updated job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanJob' }
+  /checklist:
+    get:
+      tags: [checklist]
+      operationId: listChecklist
+      summary: List checklist items
+      responses:
+        '200':
+          description: List of checklist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/XcanChecklistItem' }
+    post:
+      tags: [checklist]
+      operationId: createChecklistItem
+      summary: Create a checklist item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/XcanChecklistInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanChecklistItem' }
+  /checklist/{id}:
+    patch:
+      tags: [checklist]
+      operationId: updateChecklistItem
+      summary: Update a checklist item
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/XcanChecklistUpdate' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanChecklistItem' }
+    delete:
+      tags: [checklist]
+      operationId: deleteChecklistItem
+      summary: Delete a checklist item
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '204':
+          description: Deleted
+  /goals:
+    get:
+      tags: [goals]
+      operationId: listGoals
+      summary: List goals
+      responses:
+        '200':
+          description: List of goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/XcanGoal' }
+    post:
+      tags: [goals]
+      operationId: createGoal
+      summary: Create a goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/XcanGoalInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanGoal' }
+  /goals/{id}:
+    patch:
+      tags: [goals]
+      operationId: updateGoal
+      summary: Update a goal
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/XcanGoalUpdate' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanGoal' }
+    delete:
+      tags: [goals]
+      operationId: deleteGoal
+      summary: Delete a goal
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '204':
+          description: Deleted
+  /vault:
+    get:
+      tags: [vault]
+      operationId: listVaultDocuments
+      summary: List vault documents
+      responses:
+        '200':
+          description: List of documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/XcanVaultDocument' }
+    post:
+      tags: [vault]
+      operationId: createVaultDocument
+      summary: Save vault document metadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/XcanVaultInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanVaultDocument' }
+  /vault/{id}:
+    delete:
+      tags: [vault]
+      operationId: deleteVaultDocument
+      summary: Delete a vault document
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '204':
+          description: Deleted
+  /coach/messages:
+    get:
+      tags: [coach]
+      operationId: listCoachMessages
+      summary: List coach conversation messages
+      responses:
+        '200':
+          description: Conversation history
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/XcanCoachMessage' }
+    post:
+      tags: [coach]
+      operationId: sendCoachMessage
+      summary: Send a message to Coach Ant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/XcanCoachInput' }
+      responses:
+        '200':
+          description: Coach reply
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanCoachReply' }
+    delete:
+      tags: [coach]
+      operationId: clearCoachMessages
+      summary: Clear the conversation
+      responses:
+        '204':
+          description: Cleared
+  /dashboard/summary:
+    get:
+      tags: [dashboard]
+      operationId: getDashboardSummary
+      summary: Dashboard summary stats
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/XcanDashboardSummary' }
   /projects:
     get:
       tags: [projects]
@@ -1096,6 +1419,146 @@ paths:
 
 components:
   schemas:
+    XcanResource:
+      type: object
+      required: [id, title, category, description, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        category: { type: string }
+        description: { type: string }
+        address: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        hours: { type: ["string", "null"] }
+        createdAt: { type: string }
+    XcanJob:
+      type: object
+      required: [id, title, company, location, type, description, secondChanceFriendly, saved, postedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        company: { type: string }
+        location: { type: string }
+        type: { type: string }
+        description: { type: string }
+        payRange: { type: ["string", "null"] }
+        applyUrl: { type: ["string", "null"] }
+        secondChanceFriendly: { type: boolean }
+        saved: { type: boolean }
+        postedAt: { type: string }
+    XcanJobSaveUpdate:
+      type: object
+      required: [saved]
+      properties:
+        saved: { type: boolean }
+    XcanChecklistItem:
+      type: object
+      required: [id, title, category, completed, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        category: { type: string }
+        completed: { type: boolean }
+        createdAt: { type: string }
+    XcanChecklistInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        category: { type: string }
+    XcanChecklistUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        category: { type: string }
+        completed: { type: boolean }
+    XcanGoal:
+      type: object
+      required: [id, title, progress, status, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        category: { type: ["string", "null"] }
+        targetDate: { type: ["string", "null"] }
+        progress: { type: integer }
+        status: { type: string }
+        createdAt: { type: string }
+    XcanGoalInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        category: { type: string }
+        targetDate: { type: string }
+    XcanGoalUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        category: { type: string }
+        targetDate: { type: string }
+        progress: { type: integer }
+        status: { type: string }
+    XcanVaultDocument:
+      type: object
+      required: [id, name, objectPath, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        category: { type: ["string", "null"] }
+        objectPath: { type: string }
+        contentType: { type: ["string", "null"] }
+        size: { type: ["integer", "null"] }
+        createdAt: { type: string }
+    XcanVaultInput:
+      type: object
+      required: [name, objectPath]
+      properties:
+        name: { type: string, minLength: 1 }
+        objectPath: { type: string, minLength: 1 }
+        description: { type: string }
+        category: { type: string }
+        contentType: { type: string }
+        size: { type: integer }
+    XcanCoachMessage:
+      type: object
+      required: [id, role, content, createdAt]
+      properties:
+        id: { type: integer }
+        role: { type: string }
+        content: { type: string }
+        createdAt: { type: string }
+    XcanCoachInput:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1 }
+    XcanCoachReply:
+      type: object
+      required: [userMessage, assistantMessage]
+      properties:
+        userMessage: { $ref: '#/components/schemas/XcanCoachMessage' }
+        assistantMessage: { $ref: '#/components/schemas/XcanCoachMessage' }
+    XcanDashboardSummary:
+      type: object
+      required: [checklistTotal, checklistCompleted, checklistProgress, activeGoals, completedGoals, averageGoalProgress, savedJobs, totalResources, vaultDocuments]
+      properties:
+        checklistTotal: { type: integer }
+        checklistCompleted: { type: integer }
+        checklistProgress: { type: integer }
+        activeGoals: { type: integer }
+        completedGoals: { type: integer }
+        averageGoalProgress: { type: integer }
+        savedJobs: { type: integer }
+        totalResources: { type: integer }
+        vaultDocuments: { type: integer }
     HealthStatus:
       type: object
       properties:

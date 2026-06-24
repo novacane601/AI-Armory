@@ -11,6 +11,13 @@ import voiceProfileRouter from "./voice-profile";
 import storageRouter from "./storage";
 import projectsRouter from "./projects";
 import typesTagsRouter from "./types-tags";
+import xcanResourcesRouter from "./xcan-resources";
+import xcanJobsRouter from "./xcan-jobs";
+import xcanChecklistRouter from "./xcan-checklist";
+import xcanGoalsRouter from "./xcan-goals";
+import xcanVaultRouter from "./xcan-vault";
+import xcanCoachRouter from "./xcan-coach";
+import xcanDashboardRouter from "./xcan-dashboard";
 
 const router: IRouter = Router();
 
@@ -18,6 +25,13 @@ router.use(healthRouter);
 router.use(storageRouter);
 router.use(projectsRouter);
 router.use(typesTagsRouter);
+router.use(xcanResourcesRouter);
+router.use(xcanJobsRouter);
+router.use(xcanChecklistRouter);
+router.use(xcanGoalsRouter);
+router.use(xcanVaultRouter);
+router.use(xcanCoachRouter);
+router.use(xcanDashboardRouter);
 router.use(charactersRouter);
 router.use(generateImageRouter);
 router.use(describeImageRouter);

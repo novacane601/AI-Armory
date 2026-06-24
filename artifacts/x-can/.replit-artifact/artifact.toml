@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "X-Can"
+version = "1.0.0"
+id = "artifacts/x-can"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24232
+
+[services.development]
+run = "pnpm --filter @workspace/x-can run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/x-can", "run", "build" ]
+publicDir = "artifacts/x-can/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24232"
+BASE_PATH = "/"

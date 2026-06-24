@@ -5,6 +5,154 @@
  * AI Armory API
  * OpenAPI spec version: 0.1.0
  */
+export interface XcanResource {
+  id: number;
+  title: string;
+  category: string;
+  description: string;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  website?: string | null;
+  /** @nullable */
+  hours?: string | null;
+  createdAt: string;
+}
+
+export interface XcanJob {
+  id: number;
+  title: string;
+  company: string;
+  location: string;
+  type: string;
+  description: string;
+  /** @nullable */
+  payRange?: string | null;
+  /** @nullable */
+  applyUrl?: string | null;
+  secondChanceFriendly: boolean;
+  saved: boolean;
+  postedAt: string;
+}
+
+export interface XcanJobSaveUpdate {
+  saved: boolean;
+}
+
+export interface XcanChecklistItem {
+  id: number;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  category: string;
+  completed: boolean;
+  createdAt: string;
+}
+
+export interface XcanChecklistInput {
+  /** @minLength 1 */
+  title: string;
+  description?: string;
+  category?: string;
+}
+
+export interface XcanChecklistUpdate {
+  /** @minLength 1 */
+  title?: string;
+  description?: string;
+  category?: string;
+  completed?: boolean;
+}
+
+export interface XcanGoal {
+  id: number;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  category?: string | null;
+  /** @nullable */
+  targetDate?: string | null;
+  progress: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface XcanGoalInput {
+  /** @minLength 1 */
+  title: string;
+  description?: string;
+  category?: string;
+  targetDate?: string;
+}
+
+export interface XcanGoalUpdate {
+  /** @minLength 1 */
+  title?: string;
+  description?: string;
+  category?: string;
+  targetDate?: string;
+  progress?: number;
+  status?: string;
+}
+
+export interface XcanVaultDocument {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  category?: string | null;
+  objectPath: string;
+  /** @nullable */
+  contentType?: string | null;
+  /** @nullable */
+  size?: number | null;
+  createdAt: string;
+}
+
+export interface XcanVaultInput {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  objectPath: string;
+  description?: string;
+  category?: string;
+  contentType?: string;
+  size?: number;
+}
+
+export interface XcanCoachMessage {
+  id: number;
+  role: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface XcanCoachInput {
+  /** @minLength 1 */
+  message: string;
+}
+
+export interface XcanCoachReply {
+  userMessage: XcanCoachMessage;
+  assistantMessage: XcanCoachMessage;
+}
+
+export interface XcanDashboardSummary {
+  checklistTotal: number;
+  checklistCompleted: number;
+  checklistProgress: number;
+  activeGoals: number;
+  completedGoals: number;
+  averageGoalProgress: number;
+  savedJobs: number;
+  totalResources: number;
+  vaultDocuments: number;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -540,6 +688,17 @@ export interface TagInput {
 export interface ErrorEnvelope {
   error: string;
 }
+
+export type ListResourcesParams = {
+category?: string;
+search?: string;
+};
+
+export type ListJobsParams = {
+search?: string;
+type?: string;
+saved?: boolean;
+};
 
 export type ListCharactersParams = {
 search?: string;
