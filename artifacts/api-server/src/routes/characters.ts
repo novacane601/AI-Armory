@@ -205,7 +205,11 @@ router.patch("/characters/:id", async (req, res) => {
   const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
   if (!existing) { res.status(404).json({ error: "Not found" }); return; }
 
-  const updateData: Record<string, unknown> = { ...body.data, updatedAt: new Date() };
+  // `tagNames` is part of the request body but is NOT a column on the
+  // characters table (tags live in a join table, written via setCharacterTags
+  // below). Exclude it so it never reaches the UPDATE ... SET clause.
+  const { tagNames: _tagNames, ...characterFields } = body.data;
+  const updateData: Record<string, unknown> = { ...characterFields, updatedAt: new Date() };
   if (req.body.typeId !== undefined) updateData.typeId = req.body.typeId ?? null;
   // The Founder Character's name and founder status are locked — preserve them
   // even if a client attempts to change them through the normal edit flow.
