@@ -333,8 +333,15 @@ export default function CharacterForm({ characterId }: Props) {
   const queryClient = useQueryClient();
   const isEdit = !!characterId;
   const profileImageFileRef = useRef<HTMLInputElement>(null);
-  const { uploadFile, isUploading: imageUploading } = useUpload();
   const { toast } = useToast();
+  const { uploadFile, isUploading: imageUploading } = useUpload({
+    onError: (err) =>
+      toast({
+        title: "Image upload failed",
+        description: err.message || "Could not upload the image. Please try again.",
+        variant: "destructive",
+      }),
+  });
   const describeImage = useDescribeImage();
   const [manageTypesOpen, setManageTypesOpen] = useState(false);
 
@@ -365,8 +372,14 @@ export default function CharacterForm({ characterId }: Props) {
     variableElements: "",
   });
 
+  // Populate the form once when a character's data first loads. Keying on the
+  // character id (rather than the query object) prevents background refetches —
+  // e.g. React Query's refetch-on-window-focus that fires when the file picker
+  // closes — from resetting in-progress edits like a freshly uploaded image.
+  const initializedIdRef = useRef<number | null>(null);
   useEffect(() => {
-    if (existing) {
+    if (existing && initializedIdRef.current !== existing.id) {
+      initializedIdRef.current = existing.id;
       setForm({
         name: existing.name ?? "",
         age: existing.age ?? "",
@@ -604,6 +617,8 @@ export default function CharacterForm({ characterId }: Props) {
                 className="hidden"
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
+                  // Reset so selecting the same file again still fires onChange.
+                  e.target.value = "";
                   if (!file) return;
                   const url = await uploadFile(file);
                   if (url) handleChange("profileImageUrl", url);

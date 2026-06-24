@@ -2,4 +2,5 @@
 - [Character Vault build process](character-vault-build.md) — build command and key constraints for the character-vault artifact
 - [api-server externalized deps](api-server-externalized-deps.md) — esbuild externalizes @google/* etc; such packages must be DIRECT deps of api-server or runtime ERR_MODULE_NOT_FOUND
 - [ObjectStorage SSRF guard](objectstorage-ssrf-guard.md) — server-side fetch of user-supplied image URLs must validate against internal/private targets
+- [Refetch clobbers form edits](form-refetch-clobbers-edits.md) — edit-form useEffect hydrating from a React Query object reverts user edits on refetch-on-focus; hydrate once per id
 - [Founder Character](founder-character.md) — single isFounder-flagged protected row; self-healing startup seed; trim+lowercase name matching to avoid duplicates
