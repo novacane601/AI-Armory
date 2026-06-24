@@ -11,6 +11,14 @@ if (!process.env.DATABASE_URL) {
 }
 
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+// Prevent an idle-client connection error (e.g. the database terminating a
+// connection) from being emitted as an unhandled 'error' event, which would
+// crash the Node process. The pool recovers by creating new connections.
+pool.on("error", (err) => {
+  console.error("Unexpected error on idle database client", err);
+});
+
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";

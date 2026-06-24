@@ -1,6 +1,7 @@
 - [Radix UI SelectItem empty value](radix-select-empty-value.md) — empty string value on SelectItem silently crashes React tree
 - [Character Vault build process](character-vault-build.md) — build command and key constraints for the character-vault artifact
 - [api-server externalized deps](api-server-externalized-deps.md) — esbuild externalizes @google/* etc; such packages must be DIRECT deps of api-server or runtime ERR_MODULE_NOT_FOUND
+- [api-server deployment health](api-server-deployment-health.md) — deploy probe hits /api root (must return 2xx, not just /healthz); pg Pool needs on('error') or process crashes
 - [ObjectStorage SSRF guard](objectstorage-ssrf-guard.md) — server-side fetch of user-supplied image URLs must validate against internal/private targets
 - [Edit form loses edits](form-refetch-clobbers-edits.md) — "image won't persist" has TWO causes: refetch-on-focus clobber (hydrate once per id) AND Save racing ahead of in-flight upload
 - [Founder Character](founder-character.md) — single isFounder-flagged protected row; self-healing startup seed; trim+lowercase name matching to avoid duplicates
