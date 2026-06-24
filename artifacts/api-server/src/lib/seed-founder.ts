@@ -58,7 +58,9 @@ export async function ensureFounderCharacter(): Promise<void> {
       return;
     }
 
-    // Demote any extra founders so exactly one remains.
+    // Demote any extra founders so exactly one remains. The founder's name is
+    // intentionally NOT restored here — users are allowed to rename the founder,
+    // and that rename must persist across restarts.
     const extras = founders.filter((c) => c.id !== canonical.id);
     for (const extra of extras) {
       await db
@@ -66,15 +68,6 @@ export async function ensureFounderCharacter(): Promise<void> {
         .set({ isFounder: false })
         .where(eq(charactersTable.id, extra.id));
       logger.warn({ id: extra.id }, "Demoted extra Founder Character");
-    }
-
-    // Restore the canonical name if it has drifted.
-    if (canonical.name !== FOUNDER_NAME) {
-      await db
-        .update(charactersTable)
-        .set({ name: FOUNDER_NAME })
-        .where(eq(charactersTable.id, canonical.id));
-      logger.info({ id: canonical.id }, "Restored Founder Character name");
     }
   } catch (err) {
     logger.error({ err }, "Failed to ensure Founder Character");

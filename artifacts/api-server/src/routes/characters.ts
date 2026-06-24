@@ -212,10 +212,9 @@ router.patch("/characters/:id", async (req, res) => {
     const { tagNames, ...characterFields } = body.data;
     const updateData: Record<string, unknown> = { ...characterFields, updatedAt: new Date() };
     if (body.data.typeId !== undefined) updateData.typeId = body.data.typeId ?? null;
-    // The Founder Character's name and founder status are locked — preserve them
-    // even if a client attempts to change them through the normal edit flow.
+    // The Founder Character can be renamed like any other, but its founder
+    // status stays locked so it remains the single protected example character.
     if (existing.isFounder) {
-      updateData.name = existing.name;
       updateData.isFounder = true;
     }
 
