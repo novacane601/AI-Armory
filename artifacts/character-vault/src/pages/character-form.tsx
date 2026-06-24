@@ -448,7 +448,14 @@ export default function CharacterForm({ characterId }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name.trim()) return;
+    if (!form.name.trim()) {
+      toast({
+        title: "Name required",
+        description: "Please enter a character name before saving.",
+        variant: "destructive",
+      });
+      return;
+    }
     // Don't save mid-upload — the form would still hold the previous image URL,
     // so the new photo would be silently dropped.
     if (imageUploading) {
@@ -460,7 +467,7 @@ export default function CharacterForm({ characterId }: Props) {
     }
 
     const payload = {
-      name: form.name,
+      name: form.name.trim(),
       age: form.age || undefined,
       gender: form.gender || undefined,
       typeId: form.typeId ?? null,
@@ -480,6 +487,7 @@ export default function CharacterForm({ characterId }: Props) {
         { id: characterId, data: payload },
         {
           onSuccess: () => {
+            toast({ title: "Changes saved", description: "Your character has been updated." });
             queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(characterId) });
             navigate(`/characters/${characterId}`);
@@ -813,7 +821,7 @@ export default function CharacterForm({ characterId }: Props) {
           <Link href={isEdit && characterId ? `/characters/${characterId}` : "/"}>
             <Button variant="outline" type="button">Cancel</Button>
           </Link>
-          <Button type="submit" disabled={isSaving || imageUploading || !form.name.trim()} className="gap-2">
+          <Button type="submit" disabled={isSaving || imageUploading} className="gap-2">
             {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {imageUploading ? "Uploading photo…" : isEdit ? "Save Changes" : "Create Character"}
           </Button>
