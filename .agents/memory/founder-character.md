@@ -10,3 +10,9 @@ Invariant: exactly ONE founder, canonically named "Maurice A. Collins". Enforced
 **Why:** The first seed version matched existing characters with `ilike(name, "Maurice A. Collins")` and exited on the first `isFounder` row found. A pre-existing user record was named `"Maurice A. Collins "` (trailing space), so the exact match missed it and a DUPLICATE founder was created. The shared no-auth model also means any user can edit/rename via the API, so a "set once" seed cannot keep the invariant.
 
 **How to apply:** When matching user-entered character names, always `.trim().toLowerCase()` — user rows can carry trailing/leading whitespace and inconsistent casing. For any "must exist / single instance" seed in this app, make startup self-healing (repair drift) rather than short-circuiting on first match, because there is no auth to prevent later edits.
+
+## Detecting `is_founder` prod schema drift
+The `is_founder` column was added to dev after a publish, so production lagged: editing a regular character worked but editing the Founder (the only PATCH path that writes `is_founder`) returned 500 in prod. Fix = **republish** (Replit's publish flow diffs dev→prod and adds the column); never run DDL/migration scripts against prod.
+
+**Diagnostic trick:** `serializeCharacter` spreads every row column (`...c`), so if a field like `isFounder` is ABSENT from the live prod `/api/characters` JSON response, that column does not exist in the deployed prod schema/build. The live response shape is a more reliable drift signal than second-guessing the read replica.
+
