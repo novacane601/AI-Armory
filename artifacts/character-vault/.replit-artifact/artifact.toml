@@ -1,5 +1,5 @@
 kind = "web"
-previewPath = "/api/app/"
+previewPath = "/vault/"
 title = "AI Armory"
 version = "1.0.0"
 id = "artifacts/character-vault"
@@ -28,4 +28,4 @@ to = "/index.html"
 
 [services.env]
 PORT = "5173"
-BASE_PATH = "/api/app/"
+BASE_PATH = "/vault/"
