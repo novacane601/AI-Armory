@@ -4,6 +4,7 @@
 - [api-server deployment health](api-server-deployment-health.md) — deploy probe hits /api root (must return 2xx, not just /healthz); pg Pool needs on('error') or process crashes
 - [ObjectStorage SSRF guard](objectstorage-ssrf-guard.md) — server-side fetch of user-supplied image URLs must validate against internal/private targets
 - [Silent disabled submit](silent-disabled-submit.md) — disabling submit on validation state = "click does nothing"; surface validation + success toast instead
+- [Invalidate derived queries](derived-query-invalidation.md) — on edit, invalidate server-derived caches (master-prompt, stats) too, not just the base record, or detail page shows stale data
 - [Character UPDATE type_id FK 500](character-fk-typeid-500.md) — stale type_id → FK violation → uncaught 500 not in logs; validate FK + try/catch; reproduce in dev to see Drizzle SQL
 - [Edit form loses edits](form-refetch-clobbers-edits.md) — "image won't persist" has TWO causes: refetch-on-focus clobber (hydrate once per id) AND Save racing ahead of in-flight upload
 - [Founder Character](founder-character.md) — single isFounder-flagged protected row; self-healing startup seed; trim+lowercase name matching to avoid duplicates

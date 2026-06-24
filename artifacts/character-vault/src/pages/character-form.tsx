@@ -15,6 +15,7 @@ import {
   getListCharactersQueryKey,
   getGetCharacterStatsQueryKey,
   getGetCharacterQueryKey,
+  getGetMasterPromptQueryKey,
   getListCharacterTypesQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -490,6 +491,10 @@ export default function CharacterForm({ characterId }: Props) {
             toast({ title: "Changes saved", description: "Your character has been updated." });
             queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(characterId) });
+            // The master prompt is generated server-side from the character's
+            // fields, so it goes stale on every edit — invalidate it too.
+            queryClient.invalidateQueries({ queryKey: getGetMasterPromptQueryKey(characterId) });
+            queryClient.invalidateQueries({ queryKey: getGetCharacterStatsQueryKey() });
             navigate(`/characters/${characterId}`);
           },
           onError: (err) =>
