@@ -78,7 +78,7 @@ function buildMasterPrompt(
   if (c.backstory) parts.push(`Backstory: ${c.backstory}`);
   if (c.voiceInfo) parts.push(`Voice: ${c.voiceInfo}`);
   if (c.catchphrases) parts.push(`Catchphrases: ${c.catchphrases}`);
-  if (c.consistentFeatures) parts.push(`Consistent Features: ${c.consistentFeatures}`);
+  if (c.consistentFeatures) parts.push(`Visual DNA (physical features & artistic style — must stay identical in every image): ${c.consistentFeatures}`);
   if (c.variableElements) parts.push(`Variable Styling: ${c.variableElements}`);
   return parts.join(". ");
 }

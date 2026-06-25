@@ -737,15 +737,18 @@ export default function CharacterForm({ characterId }: Props) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="consistentFeatures">
-                Consistent Features{" "}
-                <span className="text-xs text-muted-foreground font-normal">(never changes)</span>
+                Visual DNA{" "}
+                <span className="text-xs text-muted-foreground font-normal">(locked — never changes between images)</span>
               </Label>
+              <p className="text-xs text-muted-foreground">
+                The physical features <em>and</em> artistic style that must stay identical in every generated image. This is automatically included in all image-generation prompts.
+              </p>
               <Textarea
                 id="consistentFeatures"
                 value={form.consistentFeatures}
                 onChange={(e) => handleChange("consistentFeatures", e.target.value)}
-                placeholder="e.g. Facial features, hair, beard, glasses, and overall demeanor remain the same across all content"
-                rows={2}
+                placeholder="e.g. Facial features, hair, beard, eye color, skin tone — plus art style (photorealistic, cinematic lighting, color grade). Kept identical across every image."
+                rows={3}
               />
             </div>
             <div className="space-y-2">

@@ -251,7 +251,7 @@ function buildAutoPrompt(
   const consistencyBlock = (() => {
     const lines: string[] = [];
     if (officialImageUrl) lines.push("⚠️ Match the official appearance reference exactly.");
-    if (length !== "short" && consistentFeatures) lines.push(`🔒 LOCKED (never changes): ${consistentFeatures}`);
+    if (consistentFeatures) lines.push(`🔒 VISUAL DNA — physical features & artistic style that must stay identical in every image: ${consistentFeatures}`);
     if (length === "full" && variableElements) lines.push(`🎨 VARIABLE (adapt to context): ${variableElements}`);
     return lines.length ? `\n\n${lines.join("\n")}` : "";
   })();
@@ -313,7 +313,7 @@ function buildAutoPrompt(
     if (length === "full" && (officialImageUrl || consistentFeatures || variableElements)) {
       const vlines: string[] = [];
       if (officialImageUrl) vlines.push("Your official appearance has been established — match it exactly when describing yourself.");
-      if (consistentFeatures) vlines.push(`Always consistent: ${consistentFeatures}`);
+      if (consistentFeatures) vlines.push(`Visual DNA (keep identical): ${consistentFeatures}`);
       if (variableElements) vlines.push(`Adapts to context: ${variableElements}`);
       lines.push(`Visual identity:\n${vlines.join("\n")}`);
     }
@@ -938,7 +938,7 @@ export default function CharacterDetail() {
                   <CardContent className="space-y-3">
                     {character.consistentFeatures && (
                       <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1">🔒 Always consistent</p>
+                        <p className="text-xs font-medium text-muted-foreground mb-1">🔒 Visual DNA</p>
                         <p className="text-sm leading-relaxed">{character.consistentFeatures}</p>
                       </div>
                     )}

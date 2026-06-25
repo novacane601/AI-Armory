@@ -33,7 +33,7 @@ function buildScenePrompt(
       "proportions. Reproduce the person's real appearance faithfully, including any imperfections.",
   );
   if (char.consistentFeatures) {
-    lines.push(`Always keep these locked features: ${char.consistentFeatures}.`);
+    lines.push(`Visual DNA — keep these physical features and artistic style identical in every image: ${char.consistentFeatures}.`);
   }
   lines.push(`New scene: ${scene}`);
   if (char.variableElements) {
