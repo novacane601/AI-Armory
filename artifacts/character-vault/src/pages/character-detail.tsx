@@ -116,12 +116,14 @@ const AI_MASTER_PROMPTS: {
   label: string;
   icon: typeof Music;
   placeholder: string;
+  helper?: string;
 }[] = [
   {
     key: "suno",
-    label: "Master Suno Prompt",
+    label: "Music Generation Prompt",
     icon: Music,
     placeholder: "Describe the genre, mood, instrumentation, tempo, and vocal style for Suno...",
+    helper: "Use this prompt with Suno, Udio, and other music AI tools.",
   },
   {
     key: "chatgpt",
@@ -131,9 +133,10 @@ const AI_MASTER_PROMPTS: {
   },
   {
     key: "kling",
-    label: "Master Kling Prompt",
+    label: "Video Generation Prompt",
     icon: Video,
     placeholder: "Describe the scene, subject, camera motion, lighting, and style for Kling video...",
+    helper: "Use this prompt with Kling, Runway, Veo, and other AI video tools.",
   },
   {
     key: "elevenlabs",
@@ -1536,6 +1539,11 @@ export default function CharacterDetail() {
                       </CardTitle>
                       <CopyButton text={aiPrompts[field.key]} size="xs" />
                     </div>
+                    {field.helper && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {field.helper}
+                      </p>
+                    )}
                   </CardHeader>
                   <CardContent>
                     <Textarea
