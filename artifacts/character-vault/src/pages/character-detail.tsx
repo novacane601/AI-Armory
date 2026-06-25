@@ -127,7 +127,7 @@ const AI_MASTER_PROMPTS: {
   },
   {
     key: "chatgpt",
-    label: "Conversation Prompt",
+    label: "Character Prompt",
     icon: MessageSquare,
     placeholder: "System prompt that makes the AI think, speak, and respond as this character...",
     helper: "Use this prompt with ChatGPT, Claude, Gemini, and other AI chat tools.",
