@@ -1,5 +1,6 @@
 - [Radix UI SelectItem empty value](radix-select-empty-value.md) — empty string value on SelectItem silently crashes React tree
 - [Character Vault build process](character-vault-build.md) — build command and key constraints for the character-vault artifact
+- [Adding a characters column](character-new-column-checklist.md) — POST /characters uses an explicit allowlist (drops new fields); PATCH spreads. Touch 4 openapi schemas + insert.
 - [api-server externalized deps](api-server-externalized-deps.md) — esbuild externalizes @google/* etc; such packages must be DIRECT deps of api-server or runtime ERR_MODULE_NOT_FOUND
 - [api-server deployment health](api-server-deployment-health.md) — deploy probe hits /api root (must return 2xx, not just /healthz); pg Pool needs on('error') or process crashes
 - [ObjectStorage SSRF guard](objectstorage-ssrf-guard.md) — server-side fetch of user-supplied image URLs must validate against internal/private targets

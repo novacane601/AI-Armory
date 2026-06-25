@@ -37,6 +37,14 @@ export interface Character {
   consistentFeatures?: string | null;
   /** @nullable */
   variableElements?: string | null;
+  /** @nullable */
+  sunoPrompt?: string | null;
+  /** @nullable */
+  chatgptPrompt?: string | null;
+  /** @nullable */
+  klingPrompt?: string | null;
+  /** @nullable */
+  elevenlabsPrompt?: string | null;
   status: CharacterStatus;
   createdAt: string;
   updatedAt: string;

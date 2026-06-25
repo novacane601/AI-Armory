@@ -25,6 +25,13 @@ router.post("/vault", async (req: Request, res: Response) => {
   // Normalize the raw GCS path into a stable /objects/... entity path.
   const normalizedPath = objectStorageService.normalizeObjectEntityPath(body.data.objectPath);
 
+  // Enforce the storage trust boundary: only accept normalized object-entity
+  // paths, never arbitrary client-supplied strings.
+  if (!normalizedPath.startsWith("/objects/")) {
+    res.status(400).json({ error: "Invalid objectPath" });
+    return;
+  }
+
   const [row] = await db
     .insert(xcanVaultTable)
     .values({

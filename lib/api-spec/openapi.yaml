@@ -1607,6 +1607,14 @@ components:
           type: ["string", "null"]
         variableElements:
           type: ["string", "null"]
+        sunoPrompt:
+          type: ["string", "null"]
+        chatgptPrompt:
+          type: ["string", "null"]
+        klingPrompt:
+          type: ["string", "null"]
+        elevenlabsPrompt:
+          type: ["string", "null"]
         status:
           type: string
           enum: [active, archived]
@@ -1654,6 +1662,14 @@ components:
         consistentFeatures:
           type: ["string", "null"]
         variableElements:
+          type: ["string", "null"]
+        sunoPrompt:
+          type: ["string", "null"]
+        chatgptPrompt:
+          type: ["string", "null"]
+        klingPrompt:
+          type: ["string", "null"]
+        elevenlabsPrompt:
           type: ["string", "null"]
         status:
           type: string
@@ -1712,6 +1728,14 @@ components:
           type: string
         variableElements:
           type: string
+        sunoPrompt:
+          type: string
+        chatgptPrompt:
+          type: string
+        klingPrompt:
+          type: string
+        elevenlabsPrompt:
+          type: string
 
     CharacterUpdate:
       type: object
@@ -1744,6 +1768,14 @@ components:
         consistentFeatures:
           type: string
         variableElements:
+          type: string
+        sunoPrompt:
+          type: string
+        chatgptPrompt:
+          type: string
+        klingPrompt:
+          type: string
+        elevenlabsPrompt:
           type: string
 
     CharacterStats:

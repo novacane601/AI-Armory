@@ -206,6 +206,14 @@ export interface Character {
   consistentFeatures?: string | null;
   /** @nullable */
   variableElements?: string | null;
+  /** @nullable */
+  sunoPrompt?: string | null;
+  /** @nullable */
+  chatgptPrompt?: string | null;
+  /** @nullable */
+  klingPrompt?: string | null;
+  /** @nullable */
+  elevenlabsPrompt?: string | null;
   status: CharacterStatus;
   createdAt: string;
   updatedAt: string;
@@ -324,6 +332,14 @@ export interface CharacterDetail {
   consistentFeatures?: string | null;
   /** @nullable */
   variableElements?: string | null;
+  /** @nullable */
+  sunoPrompt?: string | null;
+  /** @nullable */
+  chatgptPrompt?: string | null;
+  /** @nullable */
+  klingPrompt?: string | null;
+  /** @nullable */
+  elevenlabsPrompt?: string | null;
   status: CharacterDetailStatus;
   createdAt: string;
   updatedAt: string;
@@ -349,6 +365,10 @@ export interface CharacterInput {
   catchphrases?: string;
   consistentFeatures?: string;
   variableElements?: string;
+  sunoPrompt?: string;
+  chatgptPrompt?: string;
+  klingPrompt?: string;
+  elevenlabsPrompt?: string;
 }
 
 export interface CharacterUpdate {
@@ -367,6 +387,10 @@ export interface CharacterUpdate {
   catchphrases?: string;
   consistentFeatures?: string;
   variableElements?: string;
+  sunoPrompt?: string;
+  chatgptPrompt?: string;
+  klingPrompt?: string;
+  elevenlabsPrompt?: string;
 }
 
 export interface CharacterStats {

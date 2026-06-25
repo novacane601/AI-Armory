@@ -149,6 +149,10 @@ router.post("/characters", async (req, res) => {
       catchphrases: body.catchphrases ?? null,
       consistentFeatures: body.consistentFeatures ?? null,
       variableElements: body.variableElements ?? null,
+      sunoPrompt: body.sunoPrompt ?? null,
+      chatgptPrompt: body.chatgptPrompt ?? null,
+      klingPrompt: body.klingPrompt ?? null,
+      elevenlabsPrompt: body.elevenlabsPrompt ?? null,
       typeId: body.typeId ?? null,
     })
     .returning();

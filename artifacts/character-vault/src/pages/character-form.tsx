@@ -159,7 +159,7 @@ function ManageTypesDialog({
 }) {
   const queryClient = useQueryClient();
   const { data: types = [] } = useListCharacterTypes({
-    query: { enabled: open },
+    query: { enabled: open, queryKey: getListCharacterTypesQueryKey() },
   });
   const createMutation = useCreateCharacterType();
   const updateMutation = useUpdateCharacterType();

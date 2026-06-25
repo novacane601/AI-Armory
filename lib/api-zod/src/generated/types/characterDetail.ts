@@ -41,6 +41,14 @@ export interface CharacterDetail {
   consistentFeatures?: string | null;
   /** @nullable */
   variableElements?: string | null;
+  /** @nullable */
+  sunoPrompt?: string | null;
+  /** @nullable */
+  chatgptPrompt?: string | null;
+  /** @nullable */
+  klingPrompt?: string | null;
+  /** @nullable */
+  elevenlabsPrompt?: string | null;
   status: CharacterDetailStatus;
   createdAt: string;
   updatedAt: string;

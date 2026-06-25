@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import {
   useGetCharacter,
@@ -6,6 +6,7 @@ import {
   useDeleteCharacter,
   useDuplicateCharacter,
   useToggleArchiveCharacter,
+  useUpdateCharacter,
   useListPrompts,
   useCreatePrompt,
   useDeletePrompt,
@@ -107,6 +108,40 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useUpload } from "@/hooks/use-upload";
 import { CharacterImage } from "@/components/character-image";
+
+type AiPromptKey = "suno" | "chatgpt" | "kling" | "elevenlabs";
+
+const AI_MASTER_PROMPTS: {
+  key: AiPromptKey;
+  label: string;
+  icon: typeof Music;
+  placeholder: string;
+}[] = [
+  {
+    key: "suno",
+    label: "Master Suno Prompt",
+    icon: Music,
+    placeholder: "Describe the genre, mood, instrumentation, tempo, and vocal style for Suno...",
+  },
+  {
+    key: "chatgpt",
+    label: "Master ChatGPT Prompt",
+    icon: MessageSquare,
+    placeholder: "System prompt that makes ChatGPT think, speak, and respond as this character...",
+  },
+  {
+    key: "kling",
+    label: "Master Kling Prompt",
+    icon: Video,
+    placeholder: "Describe the scene, subject, camera motion, lighting, and style for Kling video...",
+  },
+  {
+    key: "elevenlabs",
+    label: "Master ElevenLabs Prompt",
+    icon: Mic2,
+    placeholder: "Voice direction: tone, pacing, emotion, accent, and sample dialogue for ElevenLabs...",
+  },
+];
 
 const PROMPT_CARDS = [
   {
@@ -389,6 +424,60 @@ export default function CharacterDetail() {
   const updateImage = useUpdateCharacterImage();
   const deleteImage = useDeleteCharacterImage();
   const upsertVoice = useUpsertVoiceProfile();
+  const updateCharacter = useUpdateCharacter();
+
+  const [aiPrompts, setAiPrompts] = useState<Record<AiPromptKey, string>>({
+    suno: "",
+    chatgpt: "",
+    kling: "",
+    elevenlabs: "",
+  });
+  const [aiPromptsDirty, setAiPromptsDirty] = useState(false);
+  const [aiPromptsSaved, setAiPromptsSaved] = useState(false);
+  const [aiPromptsError, setAiPromptsError] = useState(false);
+
+  useEffect(() => {
+    if (!character) return;
+    setAiPrompts({
+      suno: character.sunoPrompt ?? "",
+      chatgpt: character.chatgptPrompt ?? "",
+      kling: character.klingPrompt ?? "",
+      elevenlabs: character.elevenlabsPrompt ?? "",
+    });
+    setAiPromptsDirty(false);
+  }, [
+    character?.id,
+    character?.sunoPrompt,
+    character?.chatgptPrompt,
+    character?.klingPrompt,
+    character?.elevenlabsPrompt,
+  ]);
+
+  function handleSaveAiPrompts() {
+    setAiPromptsError(false);
+    updateCharacter.mutate(
+      {
+        id: characterId,
+        data: {
+          sunoPrompt: aiPrompts.suno,
+          chatgptPrompt: aiPrompts.chatgpt,
+          klingPrompt: aiPrompts.kling,
+          elevenlabsPrompt: aiPrompts.elevenlabs,
+        },
+      },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(characterId) });
+          setAiPromptsDirty(false);
+          setAiPromptsSaved(true);
+          setTimeout(() => setAiPromptsSaved(false), 1800);
+        },
+        onError: () => {
+          setAiPromptsError(true);
+        },
+      }
+    );
+  }
 
   const [newPromptOpen, setNewPromptOpen] = useState(false);
   const [newPromptType, setNewPromptType] = useState<string>("image_generator");
@@ -725,6 +814,10 @@ export default function CharacterDetail() {
           </TabsTrigger>
           <TabsTrigger value="prompts">
             Prompt Studio
+          </TabsTrigger>
+          <TabsTrigger value="ai-prompts">
+            <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+            AI Prompts
           </TabsTrigger>
           <TabsTrigger value="voice">
             <Mic2 className="h-3.5 w-3.5 mr-1.5" />
@@ -1400,6 +1493,67 @@ export default function CharacterDetail() {
               <Button size="sm" className="mt-4" onClick={startVoiceEdit}>Set Up Voice Profile</Button>
             </div>
           )}
+        </TabsContent>
+
+        {/* AI Prompts Tab */}
+        <TabsContent value="ai-prompts" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              Master prompts for this character across AI platforms. Edit any prompt, then copy it with one tap.
+            </p>
+            <Button
+              size="sm"
+              onClick={handleSaveAiPrompts}
+              disabled={!aiPromptsDirty || updateCharacter.isPending}
+              className="gap-2"
+            >
+              {updateCharacter.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : aiPromptsSaved ? (
+                <Check className="h-4 w-4 text-green-400" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              {aiPromptsSaved ? "Saved" : "Save Prompts"}
+            </Button>
+          </div>
+          {aiPromptsError && (
+            <p className="text-sm text-destructive">
+              Could not save prompts. Please try again.
+            </p>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {AI_MASTER_PROMPTS.map((field) => {
+              const Icon = field.icon;
+              return (
+                <Card key={field.key}>
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                        <Icon className="h-4 w-4 text-primary" />
+                        {field.label}
+                      </CardTitle>
+                      <CopyButton text={aiPrompts[field.key]} size="xs" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <Textarea
+                      value={aiPrompts[field.key]}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setAiPrompts((p) => ({ ...p, [field.key]: v }));
+                        setAiPromptsDirty(true);
+                      }}
+                      placeholder={field.placeholder}
+                      rows={8}
+                      className="resize-y font-mono text-sm leading-relaxed"
+                    />
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
         </TabsContent>
 
         {/* Timeline Tab */}

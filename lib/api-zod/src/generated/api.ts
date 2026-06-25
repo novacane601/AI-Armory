@@ -417,6 +417,10 @@ export const GetProjectResponse = zod.object({
   "catchphrases": zod.string().nullish(),
   "consistentFeatures": zod.string().nullish(),
   "variableElements": zod.string().nullish(),
+  "sunoPrompt": zod.string().nullish(),
+  "chatgptPrompt": zod.string().nullish(),
+  "klingPrompt": zod.string().nullish(),
+  "elevenlabsPrompt": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
@@ -709,6 +713,10 @@ export const ListCharactersResponseItem = zod.object({
   "catchphrases": zod.string().nullish(),
   "consistentFeatures": zod.string().nullish(),
   "variableElements": zod.string().nullish(),
+  "sunoPrompt": zod.string().nullish(),
+  "chatgptPrompt": zod.string().nullish(),
+  "klingPrompt": zod.string().nullish(),
+  "elevenlabsPrompt": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -735,7 +743,11 @@ export const CreateCharacterBody = zod.object({
   "voiceInfo": zod.string().optional(),
   "catchphrases": zod.string().optional(),
   "consistentFeatures": zod.string().optional(),
-  "variableElements": zod.string().optional()
+  "variableElements": zod.string().optional(),
+  "sunoPrompt": zod.string().optional(),
+  "chatgptPrompt": zod.string().optional(),
+  "klingPrompt": zod.string().optional(),
+  "elevenlabsPrompt": zod.string().optional()
 })
 
 
@@ -772,6 +784,10 @@ export const GetCharacterStatsResponse = zod.object({
   "catchphrases": zod.string().nullish(),
   "consistentFeatures": zod.string().nullish(),
   "variableElements": zod.string().nullish(),
+  "sunoPrompt": zod.string().nullish(),
+  "chatgptPrompt": zod.string().nullish(),
+  "klingPrompt": zod.string().nullish(),
+  "elevenlabsPrompt": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -812,6 +828,10 @@ export const GetCharacterResponse = zod.object({
   "catchphrases": zod.string().nullish(),
   "consistentFeatures": zod.string().nullish(),
   "variableElements": zod.string().nullish(),
+  "sunoPrompt": zod.string().nullish(),
+  "chatgptPrompt": zod.string().nullish(),
+  "klingPrompt": zod.string().nullish(),
+  "elevenlabsPrompt": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
@@ -876,7 +896,11 @@ export const UpdateCharacterBody = zod.object({
   "voiceInfo": zod.string().optional(),
   "catchphrases": zod.string().optional(),
   "consistentFeatures": zod.string().optional(),
-  "variableElements": zod.string().optional()
+  "variableElements": zod.string().optional(),
+  "sunoPrompt": zod.string().optional(),
+  "chatgptPrompt": zod.string().optional(),
+  "klingPrompt": zod.string().optional(),
+  "elevenlabsPrompt": zod.string().optional()
 })
 
 export const UpdateCharacterResponse = zod.object({
@@ -905,6 +929,10 @@ export const UpdateCharacterResponse = zod.object({
   "catchphrases": zod.string().nullish(),
   "consistentFeatures": zod.string().nullish(),
   "variableElements": zod.string().nullish(),
+  "sunoPrompt": zod.string().nullish(),
+  "chatgptPrompt": zod.string().nullish(),
+  "klingPrompt": zod.string().nullish(),
+  "elevenlabsPrompt": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -960,6 +988,10 @@ export const ToggleArchiveCharacterResponse = zod.object({
   "catchphrases": zod.string().nullish(),
   "consistentFeatures": zod.string().nullish(),
   "variableElements": zod.string().nullish(),
+  "sunoPrompt": zod.string().nullish(),
+  "chatgptPrompt": zod.string().nullish(),
+  "klingPrompt": zod.string().nullish(),
+  "elevenlabsPrompt": zod.string().nullish(),
   "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()

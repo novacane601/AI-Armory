@@ -22,4 +22,8 @@ export interface CharacterInput {
   catchphrases?: string;
   consistentFeatures?: string;
   variableElements?: string;
+  sunoPrompt?: string;
+  chatgptPrompt?: string;
+  klingPrompt?: string;
+  elevenlabsPrompt?: string;
 }
