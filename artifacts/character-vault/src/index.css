@@ -50,38 +50,39 @@
 }
 
 :root, .dark {
-  /* Professional SaaS — Charcoal + Deep Blue */
-  --background: 222 16% 9%;
-  --foreground: 210 20% 96%;
+  /* AI Armory — Dark Orange */
+  --background: 0 0% 6%;        /* #0F0F0F */
+  --foreground: 0 0% 96%;       /* #F5F5F5 */
 
-  --card: 222 14% 12%;
-  --card-foreground: 210 20% 96%;
-  --card-border: 220 11% 19%;
+  --card: 0 0% 13%;            /* #222222 */
+  --card-foreground: 0 0% 96%;
+  --card-border: 0 0% 20%;
 
-  --popover: 222 14% 11%;
-  --popover-foreground: 210 20% 96%;
-  --popover-border: 220 11% 19%;
+  --popover: 0 0% 10%;         /* #1A1A1A */
+  --popover-foreground: 0 0% 96%;
+  --popover-border: 0 0% 20%;
 
-  /* Deep Blue Primary */
-  --primary: 217 91% 60%;
-  --primary-foreground: 0 0% 100%;
+  /* Primary Orange #FF8C00 */
+  --primary: 33 100% 50%;
+  --primary-foreground: 24 35% 8%;
 
-  /* Steel Gray Secondary */
-  --secondary: 220 13% 17%;
-  --secondary-foreground: 210 14% 88%;
+  /* Steel Secondary */
+  --secondary: 0 0% 16%;
+  --secondary-foreground: 0 0% 88%;
 
-  --muted: 220 13% 16%;
-  --muted-foreground: 215 10% 54%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 0 0% 74%;   /* #BDBDBD secondary text */
 
-  --accent: 217 91% 60%;
-  --accent-foreground: 0 0% 100%;
+  /* Accent — Accent Orange #FFB347 */
+  --accent: 35 100% 64%;
+  --accent-foreground: 24 35% 8%;
 
   --destructive: 0 72% 52%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 220 11% 19%;
-  --input: 220 11% 16%;
-  --ring: 217 91% 60%;
+  --border: 0 0% 20%;
+  --input: 0 0% 18%;
+  --ring: 33 100% 50%;
 
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;

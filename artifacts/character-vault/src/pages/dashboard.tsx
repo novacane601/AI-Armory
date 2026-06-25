@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { Search, Plus, Music, Mic2, Video, BookOpen, FolderOpen, ArrowRight, User, ChevronRight, Crown } from "lucide-react";
 import { CharacterImage } from "@/components/character-image";
+import { ShieldLogo } from "@/components/logo";
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
   music: Music,
@@ -37,9 +38,12 @@ export default function Dashboard() {
 
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage your AI characters and content projects.</p>
+        <div className="flex items-center gap-3">
+          <ShieldLogo className="w-9 h-9 shrink-0" />
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+            <p className="text-sm text-muted-foreground mt-1">Manage your AI characters and content projects.</p>
+          </div>
         </div>
         <Button asChild size="sm">
           <Link href="/characters/new">

@@ -191,8 +191,8 @@ const PROMPT_CARDS = [
     value: "video_generator",
     label: "Video Generation Prompt",
     icon: Video,
-    color: "text-blue-400",
-    bg: "bg-blue-400/10",
+    color: "text-orange-400",
+    bg: "bg-orange-400/10",
     description: "Use in Kling, Runway, Pika, or similar video generation tools",
   },
 ] as const;

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { Shield, Plus, LayoutDashboard, FolderOpen } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ShieldLogo } from "@/components/logo";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -27,9 +28,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-4 h-14 flex items-center justify-between gap-4">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
-              <Shield className="h-4 w-4 text-white" />
-            </div>
+            <ShieldLogo className="w-7 h-7" />
             <span className="font-semibold text-foreground text-[15px] tracking-tight">AI Armory</span>
           </Link>
 
