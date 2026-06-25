@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import {
   useGetCharacter,
@@ -98,6 +98,7 @@ import {
   Maximize2,
   Download,
   Crown,
+  RefreshCw,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -109,42 +110,55 @@ import {
 import { useUpload } from "@/hooks/use-upload";
 import { CharacterImage } from "@/components/character-image";
 
-type AiPromptKey = "suno" | "chatgpt" | "kling" | "elevenlabs";
+type AiPromptKey = "image" | "chatgpt" | "suno" | "kling" | "elevenlabs";
 
 const AI_MASTER_PROMPTS: {
   key: AiPromptKey;
   label: string;
   icon: typeof Music;
+  genType: string;
   placeholder: string;
-  helper?: string;
+  helper: string;
 }[] = [
   {
-    key: "suno",
-    label: "Music Generation Prompt",
-    icon: Music,
-    placeholder: "Describe the genre, mood, instrumentation, tempo, and vocal style for Suno...",
-    helper: "Use this prompt with Suno, Udio, and other music AI tools.",
+    key: "image",
+    label: "Image Generation Prompt",
+    icon: Image,
+    genType: "image_generator",
+    placeholder: "Describe the subject, appearance, scene, lighting, and style...",
+    helper: "Use with ChatGPT Images, Midjourney, Flux, Leonardo, and other image generation tools.",
   },
   {
     key: "chatgpt",
     label: "Character Prompt",
     icon: MessageSquare,
+    genType: "chatgpt_conversation",
     placeholder: "System prompt that makes the AI think, speak, and respond as this character...",
-    helper: "Use this prompt with ChatGPT, Claude, Gemini, and other AI chat tools.",
+    helper: "Use with ChatGPT, Claude, Gemini, Character AI, and other conversational AI tools.",
+  },
+  {
+    key: "suno",
+    label: "Music Generation Prompt",
+    icon: Music,
+    genType: "suno_music",
+    placeholder: "Describe the genre, mood, instrumentation, tempo, and vocal style...",
+    helper: "Use with Suno, Udio, and other AI music generation tools.",
   },
   {
     key: "kling",
     label: "Video Generation Prompt",
     icon: Video,
-    placeholder: "Describe the scene, subject, camera motion, lighting, and style for Kling video...",
-    helper: "Use this prompt with Kling, Runway, Veo, and other AI video tools.",
+    genType: "video_generator",
+    placeholder: "Describe the scene, subject, camera motion, lighting, and style...",
+    helper: "Use with Kling, Runway, Veo, and other AI video tools.",
   },
   {
     key: "elevenlabs",
     label: "Voice Generation Prompt",
     icon: Mic2,
+    genType: "voice_generator",
     placeholder: "Voice direction: tone, pacing, emotion, accent, and sample dialogue...",
-    helper: "Use this prompt with ElevenLabs, PlayHT, and other AI voice tools.",
+    helper: "Use with ElevenLabs, PlayHT, Cartesia, and other voice synthesis tools.",
   },
 ];
 
@@ -329,6 +343,22 @@ function buildAutoPrompt(
     return parts.filter(Boolean).join(", ") + consistencyBlock;
   }
 
+  if (type === "voice_generator") {
+    const lines: string[] = [];
+    lines.push(`Voice of ${name}${descriptor ? `, a ${descriptor}` : ""}.`);
+    if (voice) lines.push(`Voice & delivery:\n${length === "short" ? firstSentence(voice) : voice}`);
+    if (length !== "short" && personality) {
+      const tone = firstClause(personality).toLowerCase();
+      if (tone) lines.push(`Tone: ${tone}`);
+    }
+    if (length === "full" && catchphrases) {
+      const sample = catchphrases.split("\n")[0].trim();
+      if (sample) lines.push(`Sample line: "${sample}"`);
+    }
+    if (length !== "short") lines.push("Natural pacing, clear articulation, and a consistent character voice across takes.");
+    return lines.join("\n\n");
+  }
+
   return "";
 }
 
@@ -432,8 +462,9 @@ export default function CharacterDetail() {
   const updateCharacter = useUpdateCharacter();
 
   const [aiPrompts, setAiPrompts] = useState<Record<AiPromptKey, string>>({
-    suno: "",
+    image: "",
     chatgpt: "",
+    suno: "",
     kling: "",
     elevenlabs: "",
   });
@@ -441,22 +472,49 @@ export default function CharacterDetail() {
   const [aiPromptsSaved, setAiPromptsSaved] = useState(false);
   const [aiPromptsError, setAiPromptsError] = useState(false);
 
+  const generateAiPrompt = useCallback(
+    (genType: string): string => {
+      if (!character) return "";
+      const imgs = images ?? [];
+      const officialUrl = imgs.find((img) => img.role === "official")?.url;
+      const variationUrls = imgs.filter((img) => img.role === "variation").map((img) => img.url);
+      return buildAutoPrompt(genType, character as Character, officialUrl, variationUrls, "full");
+    },
+    [character, images]
+  );
+
+  // Hydrate prompts once per character (after images load so generated prompts
+  // can reference the official appearance). Guarding by id prevents later image
+  // refetches or query refreshes from clobbering the user's unsaved edits.
+  const hydratedPromptsForId = useRef<number | null>(null);
   useEffect(() => {
     if (!character) return;
-    setAiPrompts({
-      suno: character.sunoPrompt ?? "",
-      chatgpt: character.chatgptPrompt ?? "",
-      kling: character.klingPrompt ?? "",
-      elevenlabs: character.elevenlabsPrompt ?? "",
-    });
+    if (images === undefined) return;
+    if (hydratedPromptsForId.current === character.id) return;
+    const saved: Record<AiPromptKey, string | null | undefined> = {
+      image: character.imagePrompt,
+      chatgpt: character.chatgptPrompt,
+      suno: character.sunoPrompt,
+      kling: character.klingPrompt,
+      elevenlabs: character.elevenlabsPrompt,
+    };
+    const next = {} as Record<AiPromptKey, string>;
+    for (const field of AI_MASTER_PROMPTS) {
+      const savedValue = saved[field.key];
+      next[field.key] = savedValue && savedValue.trim()
+        ? savedValue
+        : generateAiPrompt(field.genType);
+    }
+    setAiPrompts(next);
     setAiPromptsDirty(false);
-  }, [
-    character?.id,
-    character?.sunoPrompt,
-    character?.chatgptPrompt,
-    character?.klingPrompt,
-    character?.elevenlabsPrompt,
-  ]);
+    hydratedPromptsForId.current = character.id;
+  }, [character, images, generateAiPrompt]);
+
+  function handleRegenerateAiPrompt(key: AiPromptKey, genType: string) {
+    setAiPrompts((p) => ({ ...p, [key]: generateAiPrompt(genType) }));
+    setAiPromptsDirty(true);
+    setAiPromptsSaved(false);
+  }
 
   function handleSaveAiPrompts() {
     setAiPromptsError(false);
@@ -464,6 +522,7 @@ export default function CharacterDetail() {
       {
         id: characterId,
         data: {
+          imagePrompt: aiPrompts.image,
           sunoPrompt: aiPrompts.suno,
           chatgptPrompt: aiPrompts.chatgpt,
           klingPrompt: aiPrompts.kling,
@@ -1547,7 +1606,7 @@ export default function CharacterDetail() {
                       </p>
                     )}
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-2">
                     <Textarea
                       value={aiPrompts[field.key]}
                       onChange={(e) => {
@@ -1559,6 +1618,15 @@ export default function CharacterDetail() {
                       rows={8}
                       className="resize-y font-mono text-sm leading-relaxed"
                     />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleRegenerateAiPrompt(field.key, field.genType)}
+                      className="gap-1.5 text-xs text-muted-foreground"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Regenerate Prompt
+                    </Button>
                   </CardContent>
                 </Card>
               );

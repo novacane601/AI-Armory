@@ -49,6 +49,8 @@ export interface CharacterDetail {
   klingPrompt?: string | null;
   /** @nullable */
   elevenlabsPrompt?: string | null;
+  /** @nullable */
+  imagePrompt?: string | null;
   status: CharacterDetailStatus;
   createdAt: string;
   updatedAt: string;

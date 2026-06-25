@@ -153,6 +153,7 @@ router.post("/characters", async (req, res) => {
       chatgptPrompt: body.chatgptPrompt ?? null,
       klingPrompt: body.klingPrompt ?? null,
       elevenlabsPrompt: body.elevenlabsPrompt ?? null,
+      imagePrompt: body.imagePrompt ?? null,
       typeId: body.typeId ?? null,
     })
     .returning();

@@ -26,4 +26,5 @@ export interface CharacterInput {
   chatgptPrompt?: string;
   klingPrompt?: string;
   elevenlabsPrompt?: string;
+  imagePrompt?: string;
 }

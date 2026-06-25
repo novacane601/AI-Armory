@@ -1615,6 +1615,8 @@ components:
           type: ["string", "null"]
         elevenlabsPrompt:
           type: ["string", "null"]
+        imagePrompt:
+          type: ["string", "null"]
         status:
           type: string
           enum: [active, archived]
@@ -1670,6 +1672,8 @@ components:
         klingPrompt:
           type: ["string", "null"]
         elevenlabsPrompt:
+          type: ["string", "null"]
+        imagePrompt:
           type: ["string", "null"]
         status:
           type: string
@@ -1736,6 +1740,8 @@ components:
           type: string
         elevenlabsPrompt:
           type: string
+        imagePrompt:
+          type: string
 
     CharacterUpdate:
       type: object
@@ -1776,6 +1782,8 @@ components:
         klingPrompt:
           type: string
         elevenlabsPrompt:
+          type: string
+        imagePrompt:
           type: string
 
     CharacterStats:

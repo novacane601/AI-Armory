@@ -214,6 +214,8 @@ export interface Character {
   klingPrompt?: string | null;
   /** @nullable */
   elevenlabsPrompt?: string | null;
+  /** @nullable */
+  imagePrompt?: string | null;
   status: CharacterStatus;
   createdAt: string;
   updatedAt: string;
@@ -340,6 +342,8 @@ export interface CharacterDetail {
   klingPrompt?: string | null;
   /** @nullable */
   elevenlabsPrompt?: string | null;
+  /** @nullable */
+  imagePrompt?: string | null;
   status: CharacterDetailStatus;
   createdAt: string;
   updatedAt: string;
@@ -369,6 +373,7 @@ export interface CharacterInput {
   chatgptPrompt?: string;
   klingPrompt?: string;
   elevenlabsPrompt?: string;
+  imagePrompt?: string;
 }
 
 export interface CharacterUpdate {
@@ -391,6 +396,7 @@ export interface CharacterUpdate {
   chatgptPrompt?: string;
   klingPrompt?: string;
   elevenlabsPrompt?: string;
+  imagePrompt?: string;
 }
 
 export interface CharacterStats {

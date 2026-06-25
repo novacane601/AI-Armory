@@ -26,4 +26,5 @@ export interface CharacterUpdate {
   chatgptPrompt?: string;
   klingPrompt?: string;
   elevenlabsPrompt?: string;
+  imagePrompt?: string;
 }

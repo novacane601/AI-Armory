@@ -49,6 +49,7 @@ export const charactersTable = pgTable("characters", {
   chatgptPrompt: text("chatgpt_prompt"),
   klingPrompt: text("kling_prompt"),
   elevenlabsPrompt: text("elevenlabs_prompt"),
+  imagePrompt: text("image_prompt"),
   typeId: integer("type_id").references(() => characterTypesTable.id, { onDelete: "set null" }),
   status: characterStatusEnum("status").notNull().default("active"),
   isFounder: boolean("is_founder").notNull().default(false),
