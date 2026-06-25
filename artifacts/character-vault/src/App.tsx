@@ -9,7 +9,9 @@ import CharacterForm from "@/pages/character-form";
 import CharacterDetail from "@/pages/character-detail";
 import Projects from "@/pages/projects";
 import ProjectDetail from "@/pages/project-detail";
+import Settings from "@/pages/settings";
 import { Layout } from "@/components/layout";
+import { OnboardingProvider } from "@/components/onboarding";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,6 +40,7 @@ function Router() {
         <Route path="/characters/:id" component={CharacterDetail} />
         <Route path="/projects" component={Projects} />
         <Route path="/projects/:id" component={ProjectDetail} />
+        <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
@@ -53,7 +56,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <OnboardingProvider>
+            <Router />
+          </OnboardingProvider>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

@@ -36,6 +36,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <nav className="flex items-center gap-0.5">
             {navLink("/", "Dashboard", true)}
             {navLink("/projects", "Projects")}
+            {navLink("/settings", "Settings")}
           </nav>
 
           {/* Actions — hidden on mobile to avoid duplicating the in-page button */}
