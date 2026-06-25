@@ -127,9 +127,10 @@ const AI_MASTER_PROMPTS: {
   },
   {
     key: "chatgpt",
-    label: "Master ChatGPT Prompt",
+    label: "Conversation Prompt",
     icon: MessageSquare,
-    placeholder: "System prompt that makes ChatGPT think, speak, and respond as this character...",
+    placeholder: "System prompt that makes the AI think, speak, and respond as this character...",
+    helper: "Use this prompt with ChatGPT, Claude, Gemini, and other AI chat tools.",
   },
   {
     key: "kling",
@@ -140,9 +141,10 @@ const AI_MASTER_PROMPTS: {
   },
   {
     key: "elevenlabs",
-    label: "Master ElevenLabs Prompt",
+    label: "Voice Generation Prompt",
     icon: Mic2,
-    placeholder: "Voice direction: tone, pacing, emotion, accent, and sample dialogue for ElevenLabs...",
+    placeholder: "Voice direction: tone, pacing, emotion, accent, and sample dialogue...",
+    helper: "Use this prompt with ElevenLabs, PlayHT, and other AI voice tools.",
   },
 ];
 
