@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Search, Plus, Music, Mic2, Video, BookOpen, FolderOpen, ArrowRight, User, ChevronRight, Crown } from "lucide-react";
+import { Search, Plus, Hammer, Music, Mic2, Video, BookOpen, FolderOpen, ArrowRight, User, ChevronRight, Crown } from "lucide-react";
 import { CharacterImage } from "@/components/character-image";
 import { ShieldLogo } from "@/components/logo";
 
@@ -45,10 +45,10 @@ export default function Dashboard() {
             <p className="text-sm text-muted-foreground mt-1">Manage your AI characters and content projects.</p>
           </div>
         </div>
-        <Button asChild size="sm" className="sm:hidden">
+        <Button asChild size="sm" className="forge-btn relative sm:hidden">
           <Link href="/characters/new">
-            <Plus className="h-3.5 w-3.5 mr-1.5" />
-            New Character
+            <Hammer className="forge-icon h-3.5 w-3.5 mr-1.5" />
+            Forge Character
           </Link>
         </Button>
       </div>

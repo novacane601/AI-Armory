@@ -118,3 +118,71 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Medieval navigation icon flourishes ─────────────────────────────
+   Subtle, transform/opacity/filter-only animations (cheap on mobile).
+   The reduced-motion rule above neutralizes the durations via !important,
+   while the static selected-state glow/color below always remains. */
+
+.nav-icon-active {
+  color: hsl(var(--primary));
+  filter: drop-shadow(0 0 4px hsl(var(--primary) / 0.4));
+}
+
+@keyframes nav-glow {
+  0% { filter: drop-shadow(0 0 0 hsl(var(--primary) / 0)); }
+  60% { filter: drop-shadow(0 0 8px hsl(var(--primary) / 0.85)); }
+  100% { filter: drop-shadow(0 0 4px hsl(var(--primary) / 0.45)); }
+}
+@keyframes nav-unfurl {
+  0% { transform: rotateY(-85deg); opacity: 0; }
+  100% { transform: rotateY(0deg); opacity: 1; }
+}
+@keyframes nav-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes nav-float {
+  0% { transform: translateY(0); filter: drop-shadow(0 0 0 hsl(var(--primary) / 0)); }
+  50% { transform: translateY(-2px); filter: drop-shadow(0 0 8px hsl(var(--primary) / 0.85)); }
+  100% { transform: translateY(0); filter: drop-shadow(0 0 4px hsl(var(--primary) / 0.45)); }
+}
+@keyframes nav-shimmer {
+  0% { filter: brightness(1) saturate(1); }
+  50% { filter: brightness(1.45) saturate(1.25); }
+  100% { filter: brightness(1) saturate(1); }
+}
+@keyframes forge-tap {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(-20deg); }
+  70% { transform: rotate(7deg); }
+}
+@keyframes forge-spark {
+  0% { transform: scale(0) translate(0, 0); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: scale(1) translate(7px, -8px); opacity: 0; }
+}
+
+.nav-anim--glow { animation: nav-glow 0.6s ease-out forwards; }
+.nav-anim--unfurl { animation: nav-unfurl 0.5s ease-out; transform-origin: left center; }
+.nav-anim--spin { animation: nav-spin 0.6s ease-in-out; }
+.nav-anim--float { animation: nav-float 0.7s ease-out forwards; }
+
+/* Armory crest — metallic shimmer on hover */
+.armory-mark:hover .armory-logo { animation: nav-shimmer 0.9s ease-in-out; }
+
+/* Forge CTA — hammer tap + spark on hover */
+.forge-btn:hover .forge-icon { animation: forge-tap 0.5s ease-in-out; transform-origin: 70% 70%; }
+.forge-btn::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 16px;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: hsl(var(--primary-foreground));
+  opacity: 0;
+  pointer-events: none;
+}
+.forge-btn:hover::after { animation: forge-spark 0.5s ease-out; }
