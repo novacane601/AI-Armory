@@ -9,3 +9,4 @@
 - [Character UPDATE type_id FK 500](character-fk-typeid-500.md) — stale type_id → FK violation → uncaught 500 not in logs; validate FK + try/catch; reproduce in dev to see Drizzle SQL
 - [Edit form loses edits](form-refetch-clobbers-edits.md) — "image won't persist" has TWO causes: refetch-on-focus clobber (hydrate once per id) AND Save racing ahead of in-flight upload
 - [Founder Character](founder-character.md) — single isFounder-flagged protected row; self-healing startup seed; trim+lowercase name matching to avoid duplicates
+- [Official Reference Images](official-reference-images.md) — "official" role = multi-valued canonical set; ALL officials (cap 8) passed to image generator, not a single primary

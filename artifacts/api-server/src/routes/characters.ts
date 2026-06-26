@@ -326,12 +326,6 @@ router.patch("/characters/:id/images/:imageId", async (req, res) => {
     .from(characterImagesTable)
     .where(and(eq(characterImagesTable.id, imageId), eq(characterImagesTable.characterId, characterId)));
   if (!existing) { res.status(404).json({ error: "Not found" }); return; }
-  if (body.role === "official") {
-    await db
-      .update(characterImagesTable)
-      .set({ role: "reference" })
-      .where(and(eq(characterImagesTable.characterId, characterId), eq(characterImagesTable.role, "official")));
-  }
   const updateFields: Record<string, string> = {};
   if (body.role) updateFields.role = body.role;
   if (typeof body.label === "string") updateFields.label = body.label;

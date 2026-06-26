@@ -564,6 +564,7 @@ export default function CharacterDetail() {
   const [newImageOpen, setNewImageOpen] = useState(false);
   const [newImageUrl, setNewImageUrl] = useState("");
   const [newImageLabel, setNewImageLabel] = useState("");
+  const [newImageRole, setNewImageRole] = useState<"official" | "reference">("reference");
   const imageFileRef = useRef<HTMLInputElement>(null);
   const { uploadFile: uploadImageFile, isUploading: imageUploading } = useUpload();
 
@@ -692,13 +693,14 @@ export default function CharacterDetail() {
   function handleAddImageUrl() {
     if (!newImageUrl.trim()) return;
     addImage.mutate(
-      { data: { url: newImageUrl, label: newImageLabel || undefined }, id: characterId },
+      { data: { url: newImageUrl, label: newImageLabel || undefined, role: newImageRole }, id: characterId },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) });
           setNewImageOpen(false);
           setNewImageUrl("");
           setNewImageLabel("");
+          setNewImageRole("reference");
         },
       }
     );
@@ -987,12 +989,13 @@ export default function CharacterDetail() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <p className="text-sm text-muted-foreground">
-                Mark one image as <span className="text-primary font-medium">Official Appearance</span> — it will be referenced in Prompt Studio when generating AI content.
+                Add <span className="text-primary font-medium">Official Reference Images</span> — every one is automatically attached to the AI when generating images, keeping the face, clothing, art style, and overall look consistent.
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
             {(() => {
-              const officialImg = (images ?? []).find((img) => img.role === "official");
+              const officialImgs = (images ?? []).filter((img) => img.role === "official");
+              const officialImg = officialImgs[0];
               return (
                 <Dialog open={genOpen} onOpenChange={(o) => { setGenOpen(o); if (!o) { setGenScene(""); setGenError(null); } }}>
                   <DialogTrigger asChild>
@@ -1001,7 +1004,7 @@ export default function CharacterDetail() {
                       variant="secondary"
                       className="gap-2 shrink-0"
                       disabled={!officialImg}
-                      title={officialImg ? undefined : "Set an Official Appearance image first to generate face-consistent images"}
+                      title={officialImg ? undefined : "Add at least one official reference image first to generate consistent images"}
                     >
                       <Sparkles className="h-4 w-4" /> Generate with AI
                     </Button>
@@ -1021,8 +1024,8 @@ export default function CharacterDetail() {
                               iconSize="sm"
                             />
                             <div className="min-w-0 text-xs">
-                              <p className="font-semibold text-primary flex items-center gap-1.5"><Shield className="h-3.5 w-3.5" /> Identity locked to official image</p>
-                              <p className="text-muted-foreground mt-1">{character.name}'s face is automatically attached as a reference. The generated image keeps the same identity while applying your scene.</p>
+                              <p className="font-semibold text-primary flex items-center gap-1.5"><Shield className="h-3.5 w-3.5" /> Identity locked to {officialImgs.length} official reference{officialImgs.length !== 1 ? "s" : ""}</p>
+                              <p className="text-muted-foreground mt-1">All of {character.name}'s official reference images are automatically attached. The generated image keeps the same face, clothing, art style, and overall look while applying your scene.</p>
                             </div>
                           </div>
                           <div className="space-y-2">
@@ -1047,7 +1050,7 @@ export default function CharacterDetail() {
                       ) : (
                         <div className="flex items-start gap-3 p-4 border border-dashed rounded-lg text-muted-foreground">
                           <Shield className="h-5 w-5 shrink-0 opacity-40 mt-0.5" />
-                          <p className="text-sm">Set an <strong>Official Appearance</strong> image first. The generator attaches it as the reference so every image keeps the same face. Add an image below, then open its actions menu (⋮) and tap <strong>Set as Official</strong>.</p>
+                          <p className="text-sm">Add at least one <strong>Official Reference Image</strong> first. The generator attaches all of them so every image keeps the same identity, clothing, and art style. Use <strong>Add Official Reference</strong> in the section below.</p>
                         </div>
                       )}
                     </div>
@@ -1055,14 +1058,14 @@ export default function CharacterDetail() {
                 </Dialog>
               );
             })()}
-            <Dialog open={newImageOpen} onOpenChange={(o) => { setNewImageOpen(o); if (!o) { setNewImageUrl(""); setNewImageLabel(""); } }}>
+            <Dialog open={newImageOpen} onOpenChange={(o) => { setNewImageOpen(o); if (!o) { setNewImageUrl(""); setNewImageLabel(""); setNewImageRole("reference"); } }}>
               <DialogTrigger asChild>
                 <Button size="sm" className="gap-2 shrink-0">
                   <Plus className="h-4 w-4" /> Add Image
                 </Button>
               </DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Add Reference Image</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>{newImageRole === "official" ? "Add Official Reference Image" : "Add Reference Image"}</DialogTitle></DialogHeader>
                 <div className="space-y-4 pt-2">
                   <div className="space-y-2">
                     <Label>Upload from Device</Label>
@@ -1108,6 +1111,18 @@ export default function CharacterDetail() {
                     <Label>Label (optional)</Label>
                     <Input value={newImageLabel} onChange={(e) => setNewImageLabel(e.target.value)} placeholder="e.g. Outfit reference, Stage look" />
                   </div>
+                  <label className="flex items-start gap-2 cursor-pointer rounded-lg border border-border p-3 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 accent-primary"
+                      checked={newImageRole === "official"}
+                      onChange={(e) => setNewImageRole(e.target.checked ? "official" : "reference")}
+                    />
+                    <span>
+                      <span className="font-medium">Use as official reference</span>
+                      <span className="block text-xs text-muted-foreground">Automatically attached to the AI during image generation to keep this character consistent.</span>
+                    </span>
+                  </label>
                   <div className="flex justify-end gap-2">
                     <Button variant="outline" onClick={() => setNewImageOpen(false)}>Cancel</Button>
                     <Button onClick={handleAddImageUrl} disabled={!newImageUrl.trim()}>Add Image</Button>
@@ -1120,7 +1135,8 @@ export default function CharacterDetail() {
 
           {/* Official Appearance */}
           {(() => {
-            const official = (images ?? []).find((img) => img.role === "official");
+            const officials = (images ?? []).filter((img) => img.role === "official");
+            const hasOfficial = officials.length > 0;
             const variations = (images ?? []).filter((img) => img.role === "variation");
             const references = (images ?? []).filter((img) => img.role === "reference");
             const allImages = images ?? [];
@@ -1137,60 +1153,66 @@ export default function CharacterDetail() {
 
             return (
               <div className="space-y-6">
-                {/* Official Appearance section */}
+                {/* Official Reference Images section */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-primary" />
-                    <h3 className="text-sm font-semibold">Official Appearance</h3>
-                    <span className="text-xs text-muted-foreground">— used in Prompt Studio</span>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <Shield className="h-4 w-4 text-primary" />
+                      <h3 className="text-sm font-semibold">Official Reference Images</h3>
+                      {officials.length > 0 && <span className="text-xs text-muted-foreground">— {officials.length} attached to AI generation</span>}
+                    </div>
+                    <Button size="sm" variant="outline" className="gap-1.5 h-8" onClick={() => { setNewImageRole("official"); setNewImageOpen(true); }}>
+                      <Plus className="h-3.5 w-3.5" /> Add Official Reference
+                    </Button>
                   </div>
-                  {official ? (
-                    <div className="relative group rounded-xl overflow-hidden border border-primary/40 bg-primary/5">
-                      <div className="aspect-video sm:aspect-square max-w-sm mx-auto sm:max-w-none sm:w-48">
-                        <CharacterImage
-                          src={official.url}
-                          alt={official.label ?? "Official"}
-                          className="w-full h-full"
-                          iconSize="lg"
-                        />
-                      </div>
-                      <div className="absolute top-2 left-2">
-                        <Badge className="bg-primary text-primary-foreground text-xs gap-1">
-                          <Shield className="h-3 w-3" /> Official
-                        </Badge>
-                      </div>
-                      <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          className="h-7 text-xs px-2"
-                          onClick={() => updateImage.mutate({ id: characterId, imageId: official.id, data: { role: "variation" } }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) }) })}
-                        >
-                          Demote
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button size="sm" variant="destructive" className="h-7 w-7 p-0"><Trash2 className="h-3.5 w-3.5" /></Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete this image?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => deleteImage.mutate({ id: characterId, imageId: official.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) }) })} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </div>
-                      {official.label && (
-                        <div className="px-3 py-2 border-t border-primary/20">
-                          <p className="text-xs text-muted-foreground">{official.label}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Upload one or more canonical images. <span className="text-primary font-medium">All of them are automatically attached to the AI model</span> during image generation to keep the face, clothing style, artistic style, and overall appearance consistent.
+                  </p>
+                  {officials.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      {officials.map((off) => (
+                        <div key={off.id} className="relative group rounded-xl overflow-hidden border border-primary/40 bg-primary/5">
+                          <div className="aspect-square">
+                            <CharacterImage src={off.url} alt={off.label ?? "Official reference"} className="w-full h-full" iconSize="lg" />
+                          </div>
+                          <div className="absolute top-2 left-2">
+                            <Badge className="bg-primary text-primary-foreground text-xs gap-1"><Shield className="h-3 w-3" /> Official</Badge>
+                          </div>
+                          <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              className="h-7 text-xs px-2"
+                              title="Keep this image but stop using it as a generation reference"
+                              onClick={() => updateImage.mutate({ id: characterId, imageId: off.id, data: { role: "reference" } }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) }) })}
+                            >
+                              Remove
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button size="sm" variant="destructive" className="h-7 w-7 p-0"><Trash2 className="h-3.5 w-3.5" /></Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader><AlertDialogTitle>Delete this image?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => deleteImage.mutate({ id: characterId, imageId: off.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) }) })} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                          {off.label && (
+                            <div className="px-2 py-1.5 border-t border-primary/20">
+                              <p className="text-xs text-muted-foreground truncate">{off.label}</p>
+                            </div>
+                          )}
                         </div>
-                      )}
+                      ))}
                     </div>
                   ) : (
                     <div className="flex items-center gap-3 p-4 border border-dashed rounded-lg text-muted-foreground">
                       <Shield className="h-5 w-5 shrink-0 opacity-40" />
-                      <p className="text-sm">No official appearance set. Open any image's actions menu (⋮) below and tap <strong>Set as Official</strong> to designate it.</p>
+                      <p className="text-sm">No official reference images yet. Tap <strong>Add Official Reference</strong> to upload one or more canonical images — they'll all be used to keep every generated image consistent. You can also use any gallery image's actions menu (⋮) and tap <strong>Set as Official</strong>.</p>
                     </div>
                   )}
                 </div>
@@ -1214,7 +1236,7 @@ export default function CharacterDetail() {
                           deleteImage={deleteImage}
                           getListCharacterImagesQueryKey={getListCharacterImagesQueryKey}
                           badge={<Badge variant="outline" className="text-xs text-primary border-primary/40 gap-1"><Sparkles className="h-3 w-3" />Variation</Badge>}
-                          hasOfficial={!!official}
+                          hasOfficial={hasOfficial}
                         />
                       ))}
                     </div>
@@ -1238,7 +1260,7 @@ export default function CharacterDetail() {
                           updateImage={updateImage}
                           deleteImage={deleteImage}
                           getListCharacterImagesQueryKey={getListCharacterImagesQueryKey}
-                          hasOfficial={!!official}
+                          hasOfficial={hasOfficial}
                         />
                       ))}
                     </div>

@@ -19,13 +19,15 @@ function buildScenePrompt(
 ): string {
   const lines: string[] = [];
   lines.push(
-    "Generate a new image of the SAME character shown in the attached reference image. " +
-      "Render it in the EXACT SAME artistic style, medium, materials, and texture as the reference image " +
+    "Generate a new image of the SAME character shown in the attached official reference images. " +
+      "Use ALL of the attached reference images together — they show the same character — to lock in a single, consistent identity and look. " +
+      "Render it in the EXACT SAME artistic style, medium, materials, and texture as the reference images " +
       "(do not change the art style or convert it to a different medium).",
   );
   lines.push(
-    "CRITICAL: Match the official appearance exactly. Preserve the exact same face, identity, facial features, " +
-      "bone structure, facial proportions, face width, hairstyle, skin tone, and overall body build as the reference image. " +
+    "CRITICAL: Match the official appearance exactly across all reference images. Preserve the exact same face, facial identity, " +
+      "facial features, bone structure, facial proportions, face width, hairstyle, skin tone, and overall body build, " +
+      "as well as the same clothing/wardrobe style and overall appearance shown in the references. " +
       "This must look like the same individual — not a similar-looking person.",
   );
   lines.push(
@@ -66,7 +68,7 @@ router.post("/characters/:id/images/generate", async (req, res) => {
     return;
   }
 
-  const [official] = await db
+  const officials = await db
     .select()
     .from(characterImagesTable)
     .where(
@@ -74,22 +76,28 @@ router.post("/characters/:id/images/generate", async (req, res) => {
         eq(characterImagesTable.characterId, params.data.id),
         eq(characterImagesTable.role, "official"),
       ),
-    );
-  if (!official) {
+    )
+    .orderBy(characterImagesTable.createdAt);
+  if (officials.length === 0) {
     res.status(400).json({
       error:
-        "No official image set. Set an official appearance image first so generated images keep the same face.",
+        "No official reference image set. Add at least one official reference image first so generated images keep the same identity and look.",
     });
     return;
   }
 
   try {
-    const reference = await objectStorageService.readImageBytes(official.url);
+    // Pass ALL official reference images to the model (cap to keep the request reasonable).
+    const referenceImages = officials.slice(0, 8);
+    const references = await Promise.all(
+      referenceImages.map(async (ref) => {
+        const bytes = await objectStorageService.readImageBytes(ref.url);
+        return { b64_json: bytes.buffer.toString("base64"), mimeType: bytes.contentType };
+      }),
+    );
     const prompt = buildScenePrompt(char, body.data.scene.trim());
 
-    const { b64_json, mimeType } = await generateImageWithReferences(prompt, [
-      { b64_json: reference.buffer.toString("base64"), mimeType: reference.contentType },
-    ]);
+    const { b64_json, mimeType } = await generateImageWithReferences(prompt, references);
 
     const generatedBuffer = Buffer.from(b64_json, "base64");
     const objectPath = await objectStorageService.uploadBytes(generatedBuffer, mimeType);

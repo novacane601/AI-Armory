@@ -29,7 +29,7 @@ router.post("/characters/:id/images", async (req, res) => {
   if (!body.success) { res.status(400).json({ error: "Invalid body" }); return; }
   const [char] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
   if (!char) { res.status(404).json({ error: "Not found" }); return; }
-  const [image] = await db.insert(characterImagesTable).values({ characterId: params.data.id, url: body.data.url, label: body.data.label ?? null }).returning();
+  const [image] = await db.insert(characterImagesTable).values({ characterId: params.data.id, url: body.data.url, label: body.data.label ?? null, role: body.data.role ?? "reference" }).returning();
   res.status(201).json(serialize(image));
 });
 
