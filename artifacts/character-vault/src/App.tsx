@@ -10,6 +10,7 @@ import CharacterDetail from "@/pages/character-detail";
 import Projects from "@/pages/projects";
 import ProjectDetail from "@/pages/project-detail";
 import Settings from "@/pages/settings";
+import Healer from "@/pages/healer";
 import { Layout } from "@/components/layout";
 import { OnboardingProvider } from "@/components/onboarding";
 
@@ -41,6 +42,7 @@ function Router() {
         <Route path="/projects" component={Projects} />
         <Route path="/projects/:id" component={ProjectDetail} />
         <Route path="/settings" component={Settings} />
+        <Route path="/healer" component={Healer} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

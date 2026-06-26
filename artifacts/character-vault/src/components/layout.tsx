@@ -11,7 +11,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return (
       <Link
         href={href}
-        className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+        className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
           active
             ? "text-foreground bg-secondary"
             : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -33,9 +33,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           {/* Nav */}
-          <nav className="flex items-center gap-0.5">
+          <nav className="flex items-center gap-0.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {navLink("/", "Dashboard", true)}
             {navLink("/projects", "Projects")}
+            {navLink("/healer", "The Healer")}
             {navLink("/settings", "Settings")}
           </nav>
 
