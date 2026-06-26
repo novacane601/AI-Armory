@@ -33,6 +33,7 @@ import {
   getGetCharacterStatsQueryKey,
   getGetVoiceProfileQueryKey,
 } from "@workspace/api-client-react";
+import type { GenerateImageDebug } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,6 +100,8 @@ import {
   Download,
   Crown,
   RefreshCw,
+  Bug,
+  X,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -571,6 +574,8 @@ export default function CharacterDetail() {
   const [genOpen, setGenOpen] = useState(false);
   const [genScene, setGenScene] = useState("");
   const [genError, setGenError] = useState<string | null>(null);
+  const [genDebug, setGenDebug] = useState<GenerateImageDebug | null>(null);
+  const [genPromptCopied, setGenPromptCopied] = useState(false);
 
   const [voiceForm, setVoiceForm] = useState({
     voiceName: "",
@@ -716,12 +721,13 @@ export default function CharacterDetail() {
   function handleGenerateImage() {
     if (!genScene.trim()) return;
     setGenError(null);
+    setGenDebug(null);
     generateImage.mutate(
       { data: { scene: genScene.trim() }, id: characterId },
       {
-        onSuccess: () => {
+        onSuccess: (result) => {
           queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(characterId) });
-          setGenOpen(false);
+          setGenDebug(result.debug ?? null);
           setGenScene("");
         },
         onError: () => {
@@ -997,7 +1003,7 @@ export default function CharacterDetail() {
               const officialImgs = (images ?? []).filter((img) => img.role === "official");
               const officialImg = officialImgs[0];
               return (
-                <Dialog open={genOpen} onOpenChange={(o) => { setGenOpen(o); if (!o) { setGenScene(""); setGenError(null); } }}>
+                <Dialog open={genOpen} onOpenChange={(o) => { setGenOpen(o); if (!o) { setGenScene(""); setGenError(null); setGenDebug(null); setGenPromptCopied(false); } }}>
                   <DialogTrigger asChild>
                     <Button
                       size="sm"
@@ -1009,7 +1015,7 @@ export default function CharacterDetail() {
                       <Sparkles className="h-4 w-4" /> Generate with AI
                     </Button>
                   </DialogTrigger>
-                  <DialogContent>
+                  <DialogContent className="max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Generate Face-Consistent Image</DialogTitle>
                     </DialogHeader>
@@ -1025,7 +1031,7 @@ export default function CharacterDetail() {
                             />
                             <div className="min-w-0 text-xs">
                               <p className="font-semibold text-primary flex items-center gap-1.5"><Shield className="h-3.5 w-3.5" /> Identity locked to {officialImgs.length} official reference{officialImgs.length !== 1 ? "s" : ""}</p>
-                              <p className="text-muted-foreground mt-1">All of {character.name}'s official reference images are automatically attached. The generated image keeps the same face, clothing, art style, and overall look while applying your scene.</p>
+                              <p className="text-muted-foreground mt-1">All of {character.name}'s official reference images are automatically attached and take priority over the text — facial structure, hairstyle, body proportions, clothing, and art style are derived from them. The text only sets the new scene.</p>
                             </div>
                           </div>
                           <div className="space-y-2">
@@ -1039,11 +1045,65 @@ export default function CharacterDetail() {
                             <p className="text-xs text-muted-foreground">Specify pose, outfit, location, and scenario. Don't re-describe the face — that's carried by the official image.</p>
                           </div>
                           {genError && <p className="text-xs text-destructive">{genError}</p>}
+                          {genDebug && (
+                            <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-3 text-xs">
+                              <p className="font-semibold flex items-center gap-1.5 text-foreground">
+                                <Bug className="h-3.5 w-3.5 text-primary" /> Generation debug
+                              </p>
+                              <div className="flex items-center gap-2">
+                                {genDebug.officialReferenceAttached ? (
+                                  <span className="inline-flex items-center gap-1 text-green-400"><Check className="h-3.5 w-3.5" /> Official Reference Image attached</span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-destructive"><X className="h-3.5 w-3.5" /> No official reference attached</span>
+                                )}
+                                <span className="text-muted-foreground">· {genDebug.officialReferenceCount} sent to model</span>
+                              </div>
+                              <div>
+                                <p className="text-muted-foreground mb-1">Reference images included:</p>
+                                <ul className="space-y-1">
+                                  {genDebug.referenceImages.map((ref) => (
+                                    <li key={ref.id} className="flex items-center gap-2">
+                                      {ref.attached
+                                        ? <Check className="h-3 w-3 text-green-400 shrink-0" />
+                                        : <X className="h-3 w-3 text-muted-foreground shrink-0" />}
+                                      <span className="truncate">
+                                        #{ref.id} · {ref.label || "Untitled"} <span className="text-muted-foreground">({ref.role})</span>
+                                        {!ref.attached && <span className="text-muted-foreground"> — not attached (over 8-image cap)</span>}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                              <div>
+                                <p className="text-muted-foreground mb-1">Model: <span className="text-foreground font-mono">{genDebug.model}</span></p>
+                                <p className="text-muted-foreground">Reference weight/strength: <span className="text-foreground">{genDebug.referenceWeight}</span></p>
+                              </div>
+                              <div>
+                                <div className="flex items-center justify-between mb-1">
+                                  <p className="text-muted-foreground">Exact final prompt sent to the model:</p>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 gap-1 px-2 text-xs"
+                                    onClick={() => {
+                                      navigator.clipboard?.writeText(genDebug.finalPrompt);
+                                      setGenPromptCopied(true);
+                                      setTimeout(() => setGenPromptCopied(false), 1500);
+                                    }}
+                                  >
+                                    {genPromptCopied ? <Check className="h-3 w-3 text-green-400" /> : <Copy className="h-3 w-3" />}
+                                    {genPromptCopied ? "Copied" : "Copy"}
+                                  </Button>
+                                </div>
+                                <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md bg-background border border-border p-2 font-mono text-[11px] leading-relaxed text-foreground">{genDebug.finalPrompt}</pre>
+                              </div>
+                            </div>
+                          )}
                           <div className="flex justify-end gap-2">
-                            <Button variant="outline" onClick={() => setGenOpen(false)} disabled={generateImage.isPending}>Cancel</Button>
+                            <Button variant="outline" onClick={() => setGenOpen(false)} disabled={generateImage.isPending}>{genDebug ? "Close" : "Cancel"}</Button>
                             <Button onClick={handleGenerateImage} disabled={!genScene.trim() || generateImage.isPending} className="gap-2">
                               {generateImage.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                              {generateImage.isPending ? "Generating…" : "Generate"}
+                              {generateImage.isPending ? "Generating…" : genDebug ? "Generate another" : "Generate"}
                             </Button>
                           </div>
                         </>

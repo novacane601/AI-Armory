@@ -457,6 +457,61 @@ export interface GenerateImageInput {
   label?: string;
 }
 
+export type GenerateImageDebugReferenceRole = typeof GenerateImageDebugReferenceRole[keyof typeof GenerateImageDebugReferenceRole];
+
+
+export const GenerateImageDebugReferenceRole = {
+  official: 'official',
+  variation: 'variation',
+  reference: 'reference',
+} as const;
+
+export interface GenerateImageDebugReference {
+  id: number;
+  /** @nullable */
+  label?: string | null;
+  url?: string;
+  role: GenerateImageDebugReferenceRole;
+  /** Whether this reference image was attached to the model request. */
+  attached: boolean;
+}
+
+export interface GenerateImageDebug {
+  /** The image model the request was sent to. */
+  model: string;
+  /** Whether at least one Official Reference Image was attached to the request. */
+  officialReferenceAttached: boolean;
+  /** Number of official reference images attached to the request. */
+  officialReferenceCount: number;
+  /** The reference images that were included in the request. */
+  referenceImages: GenerateImageDebugReference[];
+  /** The exact final text prompt sent to the image model. */
+  finalPrompt: string;
+  /** Reference image weight/strength used, if the provider supports it. Gemini's image model has no numeric weight parameter, so this describes how reference influence is applied.
+   */
+  referenceWeight: string;
+}
+
+export type GeneratedImageResultRole = typeof GeneratedImageResultRole[keyof typeof GeneratedImageResultRole];
+
+
+export const GeneratedImageResultRole = {
+  official: 'official',
+  variation: 'variation',
+  reference: 'reference',
+} as const;
+
+export interface GeneratedImageResult {
+  id: number;
+  characterId: number;
+  url: string;
+  /** @nullable */
+  label?: string | null;
+  role: GeneratedImageResultRole;
+  createdAt: string;
+  debug: GenerateImageDebug;
+}
+
 export type PromptInputType = typeof PromptInputType[keyof typeof PromptInputType];
 
 

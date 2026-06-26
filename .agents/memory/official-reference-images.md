@@ -15,3 +15,9 @@ The `characterImages` table has `role` = `official | variation | reference`.
 **Why:** the product requirement is that every official reference image is auto-attached to the model to preserve facial identity, clothing style, art style, and overall appearance. Treating "official" as a multi-valued canonical set (not a single primary) is the chosen model — keep new code consistent with that.
 
 **How to apply:** if adding features that read "the official image", remember there can be many. The Prompt Studio (text-prompt) tab still uses only the first official for its copy-prompt text — that is a separate text-export flow, not the in-app generator.
+
+## Provider has no reference-weight knob
+Gemini 2.5 Flash Image (Nano Banana) has NO numeric reference weight/strength parameter — references are passed inline as image parts and their influence is enforced purely via the prompt. The generation prompt includes a "TOP PRIORITY" directive making reference images win over conflicting text (face/hair/body/clothing/art style). Don't look for an API weight field; there isn't one.
+
+## Generate response carries a debug payload
+`POST /characters/:id/images/generate` returns `{...image, debug}` (schema `GeneratedImageResult` → `GenerateImageDebug`): model, officialReferenceAttached, officialReferenceCount, referenceImages[{id,label,url,role,attached}], finalPrompt, referenceWeight. Also logged server-side via req.log.info. The frontend generate dialog stays open after success to show this.

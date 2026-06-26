@@ -25,6 +25,12 @@ function buildScenePrompt(
       "(do not change the art style or convert it to a different medium).",
   );
   lines.push(
+    "TOP PRIORITY: The official reference images take precedence over ALL text descriptions below. " +
+      "Derive the facial structure, hairstyle, body proportions, clothing/wardrobe style, and artistic style PRIMARILY from the reference images. " +
+      "If any text ever conflicts with what the reference images show, the reference images win. " +
+      "Use the text only to set the new scene (pose, action, location, scenario), never to override the character's appearance.",
+  );
+  lines.push(
     "CRITICAL: Match the official appearance exactly across all reference images. Preserve the exact same face, facial identity, " +
       "facial features, bone structure, facial proportions, face width, hairstyle, skin tone, and overall body build, " +
       "as well as the same clothing/wardrobe style and overall appearance shown in the references. " +
@@ -97,6 +103,38 @@ router.post("/characters/:id/images/generate", async (req, res) => {
     );
     const prompt = buildScenePrompt(char, body.data.scene.trim());
 
+    const debug = {
+      model: "gemini-2.5-flash-image",
+      officialReferenceAttached: referenceImages.length > 0,
+      officialReferenceCount: referenceImages.length,
+      referenceImages: officials.map((ref) => ({
+        id: ref.id,
+        label: ref.label,
+        url: ref.url,
+        role: ref.role,
+        // Only the first 8 officials are attached to the request (provider cap).
+        attached: referenceImages.some((r) => r.id === ref.id),
+      })),
+      finalPrompt: prompt,
+      referenceWeight:
+        "Not supported by provider (Gemini 2.5 Flash Image / Nano Banana) — " +
+        "there is no numeric reference weight/strength parameter. Reference images are " +
+        "attached inline and their influence is enforced via the prompt (references take " +
+        "priority over text).",
+    };
+
+    req.log.info(
+      {
+        characterId: params.data.id,
+        officialReferenceAttached: debug.officialReferenceAttached,
+        officialReferenceCount: debug.officialReferenceCount,
+        attachedImageIds: referenceImages.map((r) => r.id),
+        referenceWeight: debug.referenceWeight,
+        finalPrompt: debug.finalPrompt,
+      },
+      "Generating character image — debug",
+    );
+
     const { b64_json, mimeType } = await generateImageWithReferences(prompt, references);
 
     const generatedBuffer = Buffer.from(b64_json, "base64");
@@ -113,7 +151,7 @@ router.post("/characters/:id/images/generate", async (req, res) => {
       })
       .returning();
 
-    res.status(201).json(serialize(image));
+    res.status(201).json({ ...serialize(image), debug });
   } catch (error) {
     req.log.error({ err: error }, "Error generating character image");
     res.status(500).json({ error: "Failed to generate image. Please try again." });

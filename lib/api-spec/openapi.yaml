@@ -1079,7 +1079,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CharacterImage"
+                $ref: "#/components/schemas/GeneratedImageResult"
         "400":
           description: No official image set or invalid input
           content:
@@ -1875,6 +1875,77 @@ components:
         label:
           type: string
           description: Optional label for the generated image.
+
+    GenerateImageDebugReference:
+      type: object
+      required: [id, role, attached]
+      properties:
+        id:
+          type: integer
+        label:
+          type: ["string", "null"]
+        url:
+          type: string
+        role:
+          type: string
+          enum: [official, variation, reference]
+        attached:
+          type: boolean
+          description: Whether this reference image was attached to the model request.
+
+    GenerateImageDebug:
+      type: object
+      required:
+        - model
+        - officialReferenceAttached
+        - officialReferenceCount
+        - referenceImages
+        - finalPrompt
+        - referenceWeight
+      properties:
+        model:
+          type: string
+          description: The image model the request was sent to.
+        officialReferenceAttached:
+          type: boolean
+          description: Whether at least one Official Reference Image was attached to the request.
+        officialReferenceCount:
+          type: integer
+          description: Number of official reference images attached to the request.
+        referenceImages:
+          type: array
+          description: The reference images that were included in the request.
+          items:
+            $ref: "#/components/schemas/GenerateImageDebugReference"
+        finalPrompt:
+          type: string
+          description: The exact final text prompt sent to the image model.
+        referenceWeight:
+          type: string
+          description: >
+            Reference image weight/strength used, if the provider supports it.
+            Gemini's image model has no numeric weight parameter, so this
+            describes how reference influence is applied.
+
+    GeneratedImageResult:
+      type: object
+      required: [id, characterId, url, role, createdAt, debug]
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        url:
+          type: string
+        label:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [official, variation, reference]
+        createdAt:
+          type: string
+        debug:
+          $ref: "#/components/schemas/GenerateImageDebug"
 
     Prompt:
       type: object

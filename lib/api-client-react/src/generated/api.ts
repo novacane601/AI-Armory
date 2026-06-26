@@ -35,6 +35,7 @@ import type {
   DescribeImageResult,
   ErrorEnvelope,
   GenerateImageInput,
+  GeneratedImageResult,
   HealthStatus,
   ListCharactersParams,
   ListJobsParams,
@@ -4026,9 +4027,9 @@ export const getGenerateCharacterImageUrl = (id: number,) => {
  * @summary Generate a face-consistent image from the character's official image
  */
 export const generateCharacterImage = async (id: number,
-    generateImageInput: GenerateImageInput, options?: RequestInit): Promise<CharacterImage> => {
+    generateImageInput: GenerateImageInput, options?: RequestInit): Promise<GeneratedImageResult> => {
 
-  return customFetch<CharacterImage>(getGenerateCharacterImageUrl(id),
+  return customFetch<GeneratedImageResult>(getGenerateCharacterImageUrl(id),
   {
     ...options,
     method: 'POST',
