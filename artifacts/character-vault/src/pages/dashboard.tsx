@@ -45,7 +45,7 @@ export default function Dashboard() {
             <p className="text-sm text-muted-foreground mt-1">Manage your AI characters and content projects.</p>
           </div>
         </div>
-        <Button asChild size="sm">
+        <Button asChild size="sm" className="sm:hidden">
           <Link href="/characters/new">
             <Plus className="h-3.5 w-3.5 mr-1.5" />
             New Character

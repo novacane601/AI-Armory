@@ -42,6 +42,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -72,6 +73,7 @@ import {
   Edit,
   Copy,
   Archive,
+  ChevronDown,
   Trash2,
   Plus,
   Check,
@@ -382,33 +384,90 @@ function CopyButton({ text, size = "sm" }: { text: string; size?: "sm" | "xs" })
 
 function LengthedPrompt({ versions }: { versions: Record<PromptLength, string> }) {
   const [len, setLen] = useState<PromptLength>("full");
+  const [showLengths, setShowLengths] = useState(false);
   const opts: { key: PromptLength; label: string }[] = [
     { key: "full", label: "Full" },
     { key: "medium", label: "Medium" },
     { key: "short", label: "Short" },
   ];
   const text = versions[len];
+  const activeLabel = opts.find((o) => o.key === len)?.label ?? "Full";
   return (
     <div>
       <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-border/40 bg-muted/20">
-        <div className="inline-flex rounded-md border border-border overflow-hidden">
-          {opts.map((o) => (
-            <button
-              key={o.key}
-              type="button"
-              onClick={() => setLen(o.key)}
-              aria-pressed={len === o.key}
-              className={`px-2.5 py-1 text-xs font-medium transition-colors ${len === o.key ? "bg-primary text-primary-foreground" : "bg-transparent text-muted-foreground hover:bg-muted"}`}
-            >
-              {o.label}
-              <span className="ml-1 opacity-60">{versions[o.key].length}</span>
-            </button>
-          ))}
-        </div>
+        {showLengths ? (
+          <div className="inline-flex rounded-md border border-border overflow-hidden">
+            {opts.map((o) => (
+              <button
+                key={o.key}
+                type="button"
+                onClick={() => setLen(o.key)}
+                aria-pressed={len === o.key}
+                className={`px-2.5 py-1 text-xs font-medium transition-colors ${len === o.key ? "bg-primary text-primary-foreground" : "bg-transparent text-muted-foreground hover:bg-muted"}`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowLengths(true)}
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            title="Choose a shorter version"
+          >
+            {activeLabel} length
+            <ChevronDown className="h-3 w-3" />
+          </button>
+        )}
         <CopyButton text={text} />
       </div>
       <pre className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground/80 bg-background/40 p-4 m-0 rounded-none overflow-x-auto">{text}</pre>
     </div>
+  );
+}
+
+function CollapsibleSection({
+  title,
+  icon: Icon,
+  defaultOpen = true,
+  count,
+  action,
+  className,
+  children,
+}: {
+  title: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  defaultOpen?: boolean;
+  count?: number;
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={setOpen}
+      className={`rounded-lg border border-border bg-card ${className ?? ""}`}
+    >
+      <div className="flex items-center justify-between gap-2 px-4 py-3">
+        <CollapsibleTrigger className="flex flex-1 items-center gap-2 min-w-0 text-left">
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
+          />
+          {Icon && <Icon className="h-4 w-4 shrink-0 text-primary" />}
+          <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground truncate">
+            {title}
+          </span>
+          {typeof count === "number" && count > 0 && (
+            <span className="text-xs bg-primary/20 text-primary rounded-full px-1.5">{count}</span>
+          )}
+        </CollapsibleTrigger>
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
+      <CollapsibleContent className="px-4 pb-4 pt-0">{children}</CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -564,6 +623,7 @@ export default function CharacterDetail() {
   const [newRelType, setNewRelType] = useState("");
   const [newRelDesc, setNewRelDesc] = useState("");
 
+  const [headerDeleteOpen, setHeaderDeleteOpen] = useState(false);
   const [newImageOpen, setNewImageOpen] = useState(false);
   const [newImageUrl, setNewImageUrl] = useState("");
   const [newImageLabel, setNewImageLabel] = useState("");
@@ -811,51 +871,64 @@ export default function CharacterDetail() {
             </div>
           )}
 
-          {/* Action buttons — full-width row on mobile, auto-width inline on sm+ */}
+          {/* Action buttons — Edit is the single primary action; everything else lives in More */}
           <div className="flex flex-wrap items-center gap-2 mt-3 sm:mt-2">
             <Link href={`/characters/${characterId}/edit`}>
-              <Button variant="outline" size="sm" className="gap-2">
+              <Button size="sm" className="gap-2">
                 <Edit className="h-4 w-4" />
                 Edit
               </Button>
             </Link>
-            <Button variant="outline" size="sm" onClick={handleDuplicate} className="gap-2">
-              <Copy className="h-4 w-4" />
-              Duplicate
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleArchive} className="gap-2">
-              <Archive className="h-4 w-4" />
-              {character.status === "active" ? "Archive" : "Unarchive"}
-            </Button>
-            {character.isFounder ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <MoreHorizontal className="h-4 w-4" />
+                  More
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem onSelect={handleDuplicate}>
+                  <Copy className="h-4 w-4" /> Duplicate
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={handleArchive}>
+                  <Archive className="h-4 w-4" />
+                  {character.status === "active" ? "Archive" : "Unarchive"}
+                </DropdownMenuItem>
+                {!character.isFounder && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      className="text-destructive focus:text-destructive"
+                      onSelect={() => setHeaderDeleteOpen(true)}
+                    >
+                      <Trash2 className="h-4 w-4" /> Delete
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {character.isFounder && (
               <Badge variant="outline" className="gap-1.5 h-9 px-3 text-xs text-muted-foreground border-amber-500/30">
                 <Shield className="h-3.5 w-3.5 text-amber-500" />
                 Protected
               </Badge>
-            ) : (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="sm" className="gap-2">
-                    <Trash2 className="h-4 w-4" />
-                    Delete
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete {character.name}?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This will permanently delete this character and all associated data. This cannot be undone.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                      Delete Character
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
             )}
+            <AlertDialog open={headerDeleteOpen} onOpenChange={setHeaderDeleteOpen}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete {character.name}?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete this character and all associated data. This cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                    Delete Character
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </div>
@@ -909,41 +982,33 @@ export default function CharacterDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">
               {character.physicalAppearance && (
-                <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Physical Appearance</CardTitle></CardHeader>
-                  <CardContent><p className="text-sm leading-relaxed">{character.physicalAppearance}</p></CardContent>
-                </Card>
+                <CollapsibleSection title="Physical Appearance">
+                  <p className="text-sm leading-relaxed">{character.physicalAppearance}</p>
+                </CollapsibleSection>
               )}
               {character.personalityTraits && (
-                <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Personality Traits</CardTitle></CardHeader>
-                  <CardContent><p className="text-sm leading-relaxed">{character.personalityTraits}</p></CardContent>
-                </Card>
+                <CollapsibleSection title="Personality Traits">
+                  <p className="text-sm leading-relaxed">{character.personalityTraits}</p>
+                </CollapsibleSection>
               )}
               {character.backstory && (
-                <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Backstory</CardTitle></CardHeader>
-                  <CardContent><p className="text-sm leading-relaxed whitespace-pre-wrap">{character.backstory}</p></CardContent>
-                </Card>
+                <CollapsibleSection title="Backstory">
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{character.backstory}</p>
+                </CollapsibleSection>
               )}
               {character.voiceInfo && (
-                <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Voice Notes</CardTitle></CardHeader>
-                  <CardContent><p className="text-sm leading-relaxed">{character.voiceInfo}</p></CardContent>
-                </Card>
+                <CollapsibleSection title="Voice Notes" defaultOpen={false}>
+                  <p className="text-sm leading-relaxed">{character.voiceInfo}</p>
+                </CollapsibleSection>
               )}
               {character.catchphrases && (
-                <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Catchphrases</CardTitle></CardHeader>
-                  <CardContent><p className="text-sm leading-relaxed whitespace-pre-wrap">{character.catchphrases}</p></CardContent>
-                </Card>
+                <CollapsibleSection title="Catchphrases" defaultOpen={false}>
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{character.catchphrases}</p>
+                </CollapsibleSection>
               )}
               {(character.consistentFeatures || character.variableElements) && (
-                <Card className="border-primary/20 bg-primary/5">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm text-primary uppercase tracking-wider">Appearance Consistency</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
+                <CollapsibleSection title="Appearance Consistency" defaultOpen={false} className="border-primary/20 bg-primary/5">
+                  <div className="space-y-3">
                     {character.consistentFeatures && (
                       <div>
                         <p className="text-xs font-medium text-muted-foreground mb-1">🔒 Visual DNA</p>
@@ -956,8 +1021,8 @@ export default function CharacterDetail() {
                         <p className="text-sm leading-relaxed">{character.variableElements}</p>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
+                  </div>
+                </CollapsibleSection>
               )}
               {!character.physicalAppearance && !character.personalityTraits && !character.backstory && (
                 <div className="py-12 text-center border border-dashed rounded-lg text-muted-foreground">
@@ -1212,20 +1277,19 @@ export default function CharacterDetail() {
             }
 
             return (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {/* Official Reference Images section */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2">
-                      <Shield className="h-4 w-4 text-primary" />
-                      <h3 className="text-sm font-semibold">Official Reference Images</h3>
-                      {officials.length > 0 && <span className="text-xs text-muted-foreground">— {officials.length} attached to AI generation</span>}
-                    </div>
+                <CollapsibleSection
+                  title="Official Reference Images"
+                  icon={Shield}
+                  count={officials.length}
+                  action={
                     <Button size="sm" variant="outline" className="gap-1.5 h-8" onClick={() => { setNewImageRole("official"); setNewImageOpen(true); }}>
                       <Plus className="h-3.5 w-3.5" /> Add Official Reference
                     </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
+                  }
+                >
+                  <p className="text-xs text-muted-foreground mb-3">
                     Upload one or more canonical images. <span className="text-primary font-medium">All of them are automatically attached to the AI model</span> during image generation to keep the face, clothing style, artistic style, and overall appearance consistent.
                   </p>
                   {officials.length > 0 ? (
@@ -1275,16 +1339,11 @@ export default function CharacterDetail() {
                       <p className="text-sm">No official reference images yet. Tap <strong>Add Official Reference</strong> to upload one or more canonical images — they'll all be used to keep every generated image consistent. You can also use any gallery image's actions menu (⋮) and tap <strong>Set as Official</strong>.</p>
                     </div>
                   )}
-                </div>
+                </CollapsibleSection>
 
                 {/* Approved Variations */}
                 {variations.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-primary" />
-                      <h3 className="text-sm font-semibold">Approved Variations</h3>
-                      <span className="text-xs text-muted-foreground">— alternate looks</span>
-                    </div>
+                  <CollapsibleSection title="Approved Variations" icon={Sparkles} count={variations.length} defaultOpen={false}>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                       {variations.map((img) => (
                         <ImageCard
@@ -1300,16 +1359,12 @@ export default function CharacterDetail() {
                         />
                       ))}
                     </div>
-                  </div>
+                  </CollapsibleSection>
                 )}
 
                 {/* Reference Images */}
                 {references.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <Images className="h-4 w-4 text-muted-foreground" />
-                      <h3 className="text-sm font-semibold">Reference Gallery</h3>
-                    </div>
+                  <CollapsibleSection title="Reference Gallery" icon={Images} count={references.length} defaultOpen={false}>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                       {references.map((img) => (
                         <ImageCard
@@ -1324,7 +1379,7 @@ export default function CharacterDetail() {
                         />
                       ))}
                     </div>
-                  </div>
+                  </CollapsibleSection>
                 )}
               </div>
             );
@@ -1339,13 +1394,7 @@ export default function CharacterDetail() {
             return (
           <>
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <p className="text-sm text-muted-foreground">Auto-generated from {character.name}'s profile in <strong>Full</strong>, <strong>Medium</strong> &amp; <strong>Short</strong> versions — pick a length and tap copy.</p>
-            <Link href={`/characters/${characterId}/edit`}>
-              <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground hover:text-primary">
-                <Edit className="h-3.5 w-3.5" />
-                Edit profile to update prompts
-              </Button>
-            </Link>
+            <p className="text-sm text-muted-foreground">Auto-generated from {character.name}'s profile. Each prompt copies the <strong>Full</strong> version by default — switch to a shorter one with the length toggle.</p>
           </div>
 
           {/* Scene / context — woven into every prompt below */}
