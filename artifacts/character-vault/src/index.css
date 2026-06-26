@@ -104,4 +104,17 @@
   input[type="number"]::-webkit-outer-spin-button {
     opacity: 1;
   }
+
+  /* Reduced motion — minimize CSS animations & transitions when the user
+     enables the preference in Settings (or has the OS-level setting on). */
+  html.reduce-motion,
+  html.reduce-motion *,
+  html.reduce-motion *::before,
+  html.reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

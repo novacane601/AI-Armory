@@ -13,6 +13,7 @@ import Settings from "@/pages/settings";
 import Healer from "@/pages/healer";
 import { Layout } from "@/components/layout";
 import { OnboardingProvider } from "@/components/onboarding";
+import { PreferencesProvider } from "@/components/preferences";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,9 +59,11 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <OnboardingProvider>
-            <Router />
-          </OnboardingProvider>
+          <PreferencesProvider>
+            <OnboardingProvider>
+              <Router />
+            </OnboardingProvider>
+          </PreferencesProvider>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
