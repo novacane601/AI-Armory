@@ -20,6 +20,10 @@ PORT=5173 BASE_PATH=/vault/ pnpm --filter @workspace/character-vault build
 ```
 Verify: `dist/public/index.html` should reference `/vault/assets/...`.
 
+## Editing character data programmatically
+- The api-server is NOT routed at `$REPLIT_DEV_DOMAIN/api/...` from the shell (curl returns 000) — only the browser reaches `/api` via the in-app proxy. To mutate character data from the shell/sandbox, use the DB directly (`executeSql`), not curl against the dev domain.
+- Image/master prompts are built FROM the character fields at read/generate time (client `buildAutoPrompt` + server `buildMasterPrompt`), so updating source fields like `consistent_features` is enough for them to flow into all generated prompts — no separate prompt regeneration needed.
+
 ## Key constraints
 - `@workspace/api-client-react` exports `"." : "./src/index.ts"` — Vite resolves TS source directly, no separate compile.
 - Vite minifies prod bundles; function names won't appear in grep of dist JS — check property names instead. Blank page = React crash or routing mismatch, NOT missing bundle content.
