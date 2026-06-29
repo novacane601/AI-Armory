@@ -21,7 +21,9 @@ import {
   Lightbulb,
   Quote,
   ArrowRight,
+  MessageSquareHeart,
 } from "lucide-react";
+import { FeedbackDialog } from "@/components/feedback-dialog";
 
 /* ── Help content ──────────────────────────────────────────────────── */
 
@@ -387,12 +389,22 @@ export default function Healer() {
         <p className="text-sm text-muted-foreground text-center sm:text-left">
           Ready to forge? The Healer has armed you with what you need.
         </p>
-        <Button asChild size="sm" className="shrink-0">
-          <Link href="/characters/new">
-            Create a character
-            <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-          </Link>
-        </Button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          <FeedbackDialog
+            trigger={
+              <Button variant="outline" size="sm">
+                <MessageSquareHeart className="h-3.5 w-3.5 mr-1.5" />
+                Share feedback
+              </Button>
+            }
+          />
+          <Button asChild size="sm">
+            <Link href="/characters/new">
+              Create a character
+              <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </div>
   );

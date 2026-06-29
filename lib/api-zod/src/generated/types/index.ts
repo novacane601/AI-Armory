@@ -25,6 +25,8 @@ export * from './characterUpdate';
 export * from './describeImageInput';
 export * from './describeImageResult';
 export * from './errorEnvelope';
+export * from './feedback';
+export * from './feedbackInput';
 export * from './generatedImageResult';
 export * from './generatedImageResultRole';
 export * from './generateImageDebug';

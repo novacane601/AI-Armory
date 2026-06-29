@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
-import { RotateCcw, Sparkles } from "lucide-react";
+import { RotateCcw, Sparkles, MessageSquareHeart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FeedbackDialog } from "@/components/feedback-dialog";
 import {
   Card,
   CardContent,
@@ -51,6 +52,28 @@ export default function Settings() {
               aria-label="Toggle reduced motion"
             />
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <MessageSquareHeart className="h-5 w-5 text-primary" />
+            Feedback
+          </CardTitle>
+          <CardDescription>
+            Tell us what you liked, what confused you, bugs you found, or features you'd like.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FeedbackDialog
+            trigger={
+              <Button>
+                <MessageSquareHeart className="h-4 w-4 mr-2" />
+                Share feedback
+              </Button>
+            }
+          />
         </CardContent>
       </Card>
 

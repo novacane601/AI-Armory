@@ -25,6 +25,8 @@ tags:
     description: Character relationships
   - name: projects
     description: Project management
+  - name: feedback
+    description: User-submitted feedback
   - name: Storage
     description: Object storage upload and serving endpoints.
   - name: resources
@@ -352,6 +354,40 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/XcanDashboardSummary' }
+  /feedback:
+    get:
+      tags: [feedback]
+      operationId: listFeedback
+      summary: List all feedback submissions
+      responses:
+        '200':
+          description: List of feedback submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Feedback'
+    post:
+      tags: [feedback]
+      operationId: createFeedback
+      summary: Submit feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackInput'
+      responses:
+        '201':
+          description: Feedback submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+        '400':
+          description: Validation error
+
   /projects:
     get:
       tags: [projects]
@@ -2201,6 +2237,44 @@ components:
         status:
           type: string
           enum: [active, archived]
+
+    Feedback:
+      type: object
+      required: [id, createdAt]
+      properties:
+        id:
+          type: integer
+        liked:
+          type: ["string", "null"]
+        confused:
+          type: ["string", "null"]
+        bugs:
+          type: ["string", "null"]
+        features:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    FeedbackInput:
+      type: object
+      minProperties: 1
+      description: >-
+        At least one field must be provided. The server trims values and
+        ignores whitespace-only input, so a submission with only blank fields
+        is rejected.
+      properties:
+        liked:
+          type: string
+          minLength: 1
+        confused:
+          type: string
+          minLength: 1
+        bugs:
+          type: string
+          minLength: 1
+        features:
+          type: string
+          minLength: 1
 
     AssignCharacterBody:
       type: object

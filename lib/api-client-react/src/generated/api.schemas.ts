@@ -741,6 +741,33 @@ export interface ProjectInput {
   status?: ProjectInputStatus;
 }
 
+export interface Feedback {
+  id: number;
+  /** @nullable */
+  liked?: string | null;
+  /** @nullable */
+  confused?: string | null;
+  /** @nullable */
+  bugs?: string | null;
+  /** @nullable */
+  features?: string | null;
+  createdAt: string;
+}
+
+/**
+ * At least one field must be provided. The server trims values and ignores whitespace-only input, so a submission with only blank fields is rejected.
+ */
+export interface FeedbackInput {
+  /** @minLength 1 */
+  liked?: string;
+  /** @minLength 1 */
+  confused?: string;
+  /** @minLength 1 */
+  bugs?: string;
+  /** @minLength 1 */
+  features?: string;
+}
+
 export interface AssignCharacterBody {
   characterId: number;
 }

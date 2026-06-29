@@ -350,6 +350,37 @@ export const GetDashboardSummaryResponse = zod.object({
 
 
 /**
+ * @summary List all feedback submissions
+ */
+export const ListFeedbackResponseItem = zod.object({
+  "id": zod.number(),
+  "liked": zod.string().nullish(),
+  "confused": zod.string().nullish(),
+  "bugs": zod.string().nullish(),
+  "features": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListFeedbackResponse = zod.array(ListFeedbackResponseItem)
+
+
+/**
+ * @summary Submit feedback
+ */
+
+
+
+
+
+
+export const CreateFeedbackBody = zod.object({
+  "liked": zod.string().min(1).optional(),
+  "confused": zod.string().min(1).optional(),
+  "bugs": zod.string().min(1).optional(),
+  "features": zod.string().min(1).optional()
+}).describe('At least one field must be provided. The server trims values and ignores whitespace-only input, so a submission with only blank fields is rejected.')
+
+
+/**
  * @summary List all projects
  */
 export const ListProjectsResponseItem = zod.object({
