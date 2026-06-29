@@ -45,9 +45,9 @@ export default function Dashboard() {
             <p className="text-sm text-muted-foreground mt-1">Manage your AI characters and content projects.</p>
           </div>
         </div>
-        <Button asChild size="sm" className="forge-btn relative sm:hidden">
+        <Button asChild size="sm" className="sm:hidden">
           <Link href="/characters/new">
-            <Hammer className="forge-icon h-3.5 w-3.5 mr-1.5" />
+            <Hammer className="h-3.5 w-3.5 mr-1.5" />
             Forge Character
           </Link>
         </Button>
