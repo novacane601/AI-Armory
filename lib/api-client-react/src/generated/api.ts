@@ -60,6 +60,8 @@ import type {
   TimelineEventUpdate,
   UploadUrlRequest,
   UploadUrlResponse,
+  VisualForgeRequest,
+  VisualForgeStatus,
   VoiceProfile,
   VoiceProfileInput,
   XcanChecklistInput,
@@ -4235,6 +4237,80 @@ export const useGenerateCharacterImage = <TError = ErrorType<ErrorEnvelope | voi
         TContext
       > => {
       return useMutation(getGenerateCharacterImageMutationOptions(options));
+    }
+
+export const getGenerateVisualForgeImageUrl = (id: number,) => {
+
+
+
+
+  return `/api/characters/${id}/visual-forge/generate`
+}
+
+/**
+ * Generates an image for the character from the supplied shot type, art style, and final (user-reviewed) prompt. Image generation is performed by an external image-generation API wired into the server's Visual Forge integration point. Until a provider is connected this returns 503 with a provider_not_configured status.
+
+ * @summary Generate a character image from a composed Visual Forge prompt
+ */
+export const generateVisualForgeImage = async (id: number,
+    visualForgeRequest: VisualForgeRequest, options?: RequestInit): Promise<CharacterImage> => {
+
+  return customFetch<CharacterImage>(getGenerateVisualForgeImageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      visualForgeRequest,)
+  }
+);}
+
+
+
+
+export const getGenerateVisualForgeImageMutationOptions = <TError = ErrorType<ErrorEnvelope | void | VisualForgeStatus>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateVisualForgeImage>>, TError,{id: number;data: BodyType<VisualForgeRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateVisualForgeImage>>, TError,{id: number;data: BodyType<VisualForgeRequest>}, TContext> => {
+
+const mutationKey = ['generateVisualForgeImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateVisualForgeImage>>, {id: number;data: BodyType<VisualForgeRequest>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  generateVisualForgeImage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateVisualForgeImageMutationResult = NonNullable<Awaited<ReturnType<typeof generateVisualForgeImage>>>
+    export type GenerateVisualForgeImageMutationBody = BodyType<VisualForgeRequest>
+    export type GenerateVisualForgeImageMutationError = ErrorType<ErrorEnvelope | void | VisualForgeStatus>
+
+    /**
+ * @summary Generate a character image from a composed Visual Forge prompt
+ */
+export const useGenerateVisualForgeImage = <TError = ErrorType<ErrorEnvelope | void | VisualForgeStatus>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateVisualForgeImage>>, TError,{id: number;data: BodyType<VisualForgeRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateVisualForgeImage>>,
+        TError,
+        {id: number;data: BodyType<VisualForgeRequest>},
+        TContext
+      > => {
+      return useMutation(getGenerateVisualForgeImageMutationOptions(options));
     }
 
 export const getUpdateCharacterImageUrl = (id: number,

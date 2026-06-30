@@ -406,6 +406,39 @@ export interface CharacterStats {
   recentCharacters: Character[];
 }
 
+export type VisualForgeRequestShotType = typeof VisualForgeRequestShotType[keyof typeof VisualForgeRequestShotType];
+
+
+export const VisualForgeRequestShotType = {
+  portrait: 'portrait',
+  full_body: 'full_body',
+  action_scene: 'action_scene',
+  environment: 'environment',
+} as const;
+
+export type VisualForgeRequestArtStyle = typeof VisualForgeRequestArtStyle[keyof typeof VisualForgeRequestArtStyle];
+
+
+export const VisualForgeRequestArtStyle = {
+  realistic: 'realistic',
+  cinematic: 'cinematic',
+  pixar: 'pixar',
+  anime: 'anime',
+  claymation: 'claymation',
+} as const;
+
+export interface VisualForgeRequest {
+  shotType: VisualForgeRequestShotType;
+  artStyle: VisualForgeRequestArtStyle;
+  /** @minLength 1 */
+  prompt: string;
+}
+
+export interface VisualForgeStatus {
+  status: string;
+  message: string;
+}
+
 export interface MasterPrompt {
   characterId: number;
   prompt: string;

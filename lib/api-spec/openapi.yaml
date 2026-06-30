@@ -43,6 +43,8 @@ tags:
     description: X-Can Coach Ant AI chat
   - name: dashboard
     description: X-Can dashboard summary
+  - name: visual-forge
+    description: Compose and generate character images via Visual Forge
 
 paths:
   /resources:
@@ -1125,6 +1127,51 @@ paths:
         "404":
           description: Character not found
 
+  /characters/{id}/visual-forge/generate:
+    post:
+      operationId: generateVisualForgeImage
+      tags: [visual-forge]
+      summary: Generate a character image from a composed Visual Forge prompt
+      description: >
+        Generates an image for the character from the supplied shot type, art
+        style, and final (user-reviewed) prompt. Image generation is performed by
+        an external image-generation API wired into the server's Visual Forge
+        integration point. Until a provider is connected this returns 503 with a
+        provider_not_configured status.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisualForgeRequest"
+      responses:
+        "201":
+          description: Generated image saved as a character variation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterImage"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Character not found
+        "503":
+          description: No image-generation provider is configured yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VisualForgeStatus"
+
   /characters/{id}/images/{imageId}:
     patch:
       operationId: updateCharacterImage
@@ -1836,6 +1883,29 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Character"
+
+    VisualForgeRequest:
+      type: object
+      required: [shotType, artStyle, prompt]
+      properties:
+        shotType:
+          type: string
+          enum: [portrait, full_body, action_scene, environment]
+        artStyle:
+          type: string
+          enum: [realistic, cinematic, pixar, anime, claymation]
+        prompt:
+          type: string
+          minLength: 1
+
+    VisualForgeStatus:
+      type: object
+      required: [status, message]
+      properties:
+        status:
+          type: string
+        message:
+          type: string
 
     MasterPrompt:
       type: object

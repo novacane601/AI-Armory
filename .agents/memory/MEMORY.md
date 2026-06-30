@@ -11,5 +11,6 @@
 - [Founder Character](founder-character.md) — single isFounder-flagged protected row; self-healing startup seed; trim+lowercase name matching to avoid duplicates
 - [Reduced-motion + keyframes](reduced-motion-keyframes.md) — global reduce-motion !important neutralizes new anims to their final keyframe; design neutral end states + static active cues
 - [New entity full-stack](new-entity-fullstack.md) — ordered steps to add a DB entity + REST + typed client; api-server is build+start (restart after route edits), curl localhost:8080 not dev domain
+- [Seam + editable derived text](feature-seam-and-derived-text.md) — "integrate external API later" = typed provider-not-configured seam → 503; auto-composed editable text needs isDirty flag so live updates don't clobber edits
 - [Collapsible section scope](collapsible-section-scope.md) — only collapse surfaces with 2+ stacked sections; leave single-content tabs (Voice/Timeline/Relationships) expanded
 - [Official Reference Images](official-reference-images.md) — "official" role = multi-valued canonical set; ALL officials (cap 8) passed to image generator, not a single primary

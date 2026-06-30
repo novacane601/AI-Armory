@@ -104,6 +104,7 @@ import {
   RefreshCw,
   Bug,
   X,
+  Wand2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -114,6 +115,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useUpload } from "@/hooks/use-upload";
 import { CharacterImage } from "@/components/character-image";
+import { VisualForge } from "@/components/visual-forge";
 
 type AiPromptKey = "image" | "chatgpt" | "suno" | "kling" | "elevenlabs";
 
@@ -964,6 +966,10 @@ export default function CharacterDetail() {
             <Sparkles className="h-3.5 w-3.5 mr-1.5" />
             AI Prompts
           </TabsTrigger>
+          <TabsTrigger value="visual-forge">
+            <Wand2 className="h-3.5 w-3.5 mr-1.5" />
+            Visual Forge
+          </TabsTrigger>
           <TabsTrigger value="voice">
             <Mic2 className="h-3.5 w-3.5 mr-1.5" />
             Voice Profile
@@ -1052,6 +1058,11 @@ export default function CharacterDetail() {
               )}
             </div>
           </div>
+        </TabsContent>
+
+        {/* Visual Forge Tab */}
+        <TabsContent value="visual-forge" className="space-y-4">
+          <VisualForge character={character} />
         </TabsContent>
 
         {/* Reference Images Tab */}

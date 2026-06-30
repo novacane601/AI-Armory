@@ -1160,6 +1160,25 @@ export const GenerateCharacterImageBody = zod.object({
 
 
 /**
+ * Generates an image for the character from the supplied shot type, art style, and final (user-reviewed) prompt. Image generation is performed by an external image-generation API wired into the server's Visual Forge integration point. Until a provider is connected this returns 503 with a provider_not_configured status.
+
+ * @summary Generate a character image from a composed Visual Forge prompt
+ */
+export const GenerateVisualForgeImageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const GenerateVisualForgeImageBody = zod.object({
+  "shotType": zod.enum(['portrait', 'full_body', 'action_scene', 'environment']),
+  "artStyle": zod.enum(['realistic', 'cinematic', 'pixar', 'anime', 'claymation']),
+  "prompt": zod.string().min(1)
+})
+
+
+/**
  * @summary Update a reference image role or label
  */
 export const UpdateCharacterImageParams = zod.object({
