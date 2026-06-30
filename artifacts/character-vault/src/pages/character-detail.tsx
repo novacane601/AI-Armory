@@ -10,12 +10,6 @@ import {
   useListPrompts,
   useCreatePrompt,
   useDeletePrompt,
-  useListEvents,
-  useCreateEvent,
-  useDeleteEvent,
-  useListRelationships,
-  useCreateRelationship,
-  useDeleteRelationship,
   useListCharacterImages,
   useAddCharacterImage,
   useGenerateCharacterImage,
@@ -26,8 +20,6 @@ import {
   getGetCharacterQueryKey,
   getGetMasterPromptQueryKey,
   getListPromptsQueryKey,
-  getListEventsQueryKey,
-  getListRelationshipsQueryKey,
   getListCharacterImagesQueryKey,
   getListCharactersQueryKey,
   getGetCharacterStatsQueryKey,
@@ -83,12 +75,7 @@ import {
   Video,
   MessageSquare,
   Zap,
-  Calendar,
-  Users,
-  Disc,
   Film,
-  BookOpen,
-  Star,
   MoreHorizontal,
   Mic2,
   Save,
@@ -205,15 +192,6 @@ const PROMPT_CARDS = [
 ] as const;
 
 const STUDIO_TABS = PROMPT_CARDS;
-
-const EVENT_TYPES = [
-  { value: "song", label: "Song", icon: Music },
-  { value: "album", label: "Album", icon: Disc },
-  { value: "video", label: "Video", icon: Film },
-  { value: "story", label: "Story", icon: BookOpen },
-  { value: "milestone", label: "Milestone", icon: Star },
-  { value: "other", label: "Other", icon: MoreHorizontal },
-] as const;
 
 type Character = {
   name: string;
@@ -473,14 +451,6 @@ function CollapsibleSection({
   );
 }
 
-function EventTypeIcon({ type }: { type: string }) {
-  const found = EVENT_TYPES.find((t) => t.value === type);
-  if (!found) return <MoreHorizontal className="h-4 w-4" />;
-  const Icon = found.icon;
-  return <Icon className="h-4 w-4" />;
-}
-
-
 export default function CharacterDetail() {
   const { id } = useParams<{ id: string }>();
   const characterId = Number(id);
@@ -496,12 +466,6 @@ export default function CharacterDetail() {
   const { data: prompts } = useListPrompts(characterId, {
     query: { enabled: !!characterId, queryKey: getListPromptsQueryKey(characterId) },
   });
-  const { data: events } = useListEvents(characterId, {
-    query: { enabled: !!characterId, queryKey: getListEventsQueryKey(characterId) },
-  });
-  const { data: relationships } = useListRelationships(characterId, {
-    query: { enabled: !!characterId, queryKey: getListRelationshipsQueryKey(characterId) },
-  });
   const { data: images } = useListCharacterImages(characterId, {
     query: { enabled: !!characterId, queryKey: getListCharacterImagesQueryKey(characterId) },
   });
@@ -514,10 +478,6 @@ export default function CharacterDetail() {
   const archiveMutation = useToggleArchiveCharacter();
   const createPrompt = useCreatePrompt();
   const deletePrompt = useDeletePrompt();
-  const createEvent = useCreateEvent();
-  const deleteEvent = useDeleteEvent();
-  const createRelationship = useCreateRelationship();
-  const deleteRelationship = useDeleteRelationship();
   const addImage = useAddCharacterImage();
   const generateImage = useGenerateCharacterImage();
   const updateImage = useUpdateCharacterImage();
@@ -612,18 +572,6 @@ export default function CharacterDetail() {
   const [newPromptTitle, setNewPromptTitle] = useState("");
   const [newPromptContent, setNewPromptContent] = useState("");
   const [sceneContext, setSceneContext] = useState("");
-
-  const [newEventOpen, setNewEventOpen] = useState(false);
-  const [newEventType, setNewEventType] = useState<string>("song");
-  const [newEventTitle, setNewEventTitle] = useState("");
-  const [newEventDesc, setNewEventDesc] = useState("");
-  const [newEventDate, setNewEventDate] = useState("");
-  const [timelineFilter, setTimelineFilter] = useState<string>("all");
-
-  const [newRelOpen, setNewRelOpen] = useState(false);
-  const [newRelName, setNewRelName] = useState("");
-  const [newRelType, setNewRelType] = useState("");
-  const [newRelDesc, setNewRelDesc] = useState("");
 
   const [headerDeleteOpen, setHeaderDeleteOpen] = useState(false);
   const [newImageOpen, setNewImageOpen] = useState(false);
@@ -724,39 +672,6 @@ export default function CharacterDetail() {
     );
   }
 
-  function handleAddEvent() {
-    if (!newEventTitle.trim()) return;
-    createEvent.mutate(
-      { data: { type: newEventType as any, title: newEventTitle, description: newEventDesc || undefined, eventDate: newEventDate || undefined }, id: characterId },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListEventsQueryKey(characterId) });
-          setNewEventOpen(false);
-          setNewEventTitle("");
-          setNewEventDesc("");
-          setNewEventDate("");
-          setNewEventType("song");
-        },
-      }
-    );
-  }
-
-  function handleAddRelationship() {
-    if (!newRelName.trim() || !newRelType.trim()) return;
-    createRelationship.mutate(
-      { data: { relatedCharacterName: newRelName, relationshipType: newRelType, description: newRelDesc || undefined }, id: characterId },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListRelationshipsQueryKey(characterId) });
-          setNewRelOpen(false);
-          setNewRelName("");
-          setNewRelType("");
-          setNewRelDesc("");
-        },
-      }
-    );
-  }
-
   function handleAddImageUrl() {
     if (!newImageUrl.trim()) return;
     addImage.mutate(
@@ -815,10 +730,6 @@ export default function CharacterDetail() {
       </div>
     );
   }
-
-  const filteredEvents = timelineFilter === "all"
-    ? (events ?? [])
-    : (events ?? []).filter((e) => e.type === timelineFilter);
 
   const hasVoiceProfile = voiceProfile && (
     voiceProfile.voiceName || voiceProfile.elevenLabsVoiceId ||
@@ -974,12 +885,6 @@ export default function CharacterDetail() {
             <Mic2 className="h-3.5 w-3.5 mr-1.5" />
             Voice Profile
             {hasVoiceProfile && <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-primary inline-block" />}
-          </TabsTrigger>
-          <TabsTrigger value="timeline">
-            Timeline {events && events.length > 0 && <span className="ml-1.5 text-xs bg-primary/20 text-primary rounded-full px-1.5">{events.length}</span>}
-          </TabsTrigger>
-          <TabsTrigger value="relationships">
-            Relationships {relationships && relationships.length > 0 && <span className="ml-1.5 text-xs bg-primary/20 text-primary rounded-full px-1.5">{relationships.length}</span>}
           </TabsTrigger>
         </TabsList>
 
@@ -1776,203 +1681,6 @@ export default function CharacterDetail() {
           </div>
         </TabsContent>
 
-        {/* Timeline Tab */}
-        <TabsContent value="timeline" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Button
-                variant={timelineFilter === "all" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setTimelineFilter("all")}
-                className="h-7 text-xs"
-              >
-                All {events && events.length > 0 && `(${events.length})`}
-              </Button>
-              {EVENT_TYPES.map((et) => {
-                const count = (events ?? []).filter((e) => e.type === et.value).length;
-                if (count === 0) return null;
-                const Icon = et.icon;
-                return (
-                  <Button
-                    key={et.value}
-                    variant={timelineFilter === et.value ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setTimelineFilter(et.value)}
-                    className="h-7 text-xs gap-1.5"
-                  >
-                    <Icon className="h-3 w-3" />
-                    {et.label} ({count})
-                  </Button>
-                );
-              })}
-            </div>
-            <Dialog open={newEventOpen} onOpenChange={setNewEventOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="gap-2"><Plus className="h-4 w-4" />Add Event</Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader><DialogTitle>New Timeline Event</DialogTitle></DialogHeader>
-                <div className="space-y-4 pt-2">
-                  <div className="space-y-2">
-                    <Label>Event Type</Label>
-                    <Select value={newEventType} onValueChange={setNewEventType}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {EVENT_TYPES.map((t) => (
-                          <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Title</Label>
-                    <Input value={newEventTitle} onChange={(e) => setNewEventTitle(e.target.value)} placeholder="e.g. Debut Album Release" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Date (optional)</Label>
-                    <Input value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)} placeholder="e.g. 2024-03-15" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Description (optional)</Label>
-                    <Textarea value={newEventDesc} onChange={(e) => setNewEventDesc(e.target.value)} placeholder="Notes about this event..." rows={3} />
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setNewEventOpen(false)}>Cancel</Button>
-                    <Button onClick={handleAddEvent} disabled={!newEventTitle.trim()}>Add Event</Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          {filteredEvents.length > 0 ? (
-            <div className="space-y-3">
-              {/* Group by type when showing all */}
-              {timelineFilter === "all" ? (
-                EVENT_TYPES.map((et) => {
-                  const typeEvents = filteredEvents.filter((e) => e.type === et.value);
-                  if (typeEvents.length === 0) return null;
-                  const Icon = et.icon;
-                  return (
-                    <div key={et.value} className="space-y-2">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider pt-2">
-                        <Icon className="h-3.5 w-3.5" />
-                        {et.label}s
-                        <div className="flex-1 h-px bg-border" />
-                      </div>
-                      {typeEvents.map((event) => (
-                        <TimelineEventCard
-                          key={event.id}
-                          event={event}
-                          characterId={characterId}
-                          queryClient={queryClient}
-                          deleteEvent={deleteEvent}
-                          getListEventsQueryKey={getListEventsQueryKey}
-                        />
-                      ))}
-                    </div>
-                  );
-                })
-              ) : (
-                filteredEvents.map((event) => (
-                  <TimelineEventCard
-                    key={event.id}
-                    event={event}
-                    characterId={characterId}
-                    queryClient={queryClient}
-                    deleteEvent={deleteEvent}
-                    getListEventsQueryKey={getListEventsQueryKey}
-                  />
-                ))
-              )}
-            </div>
-          ) : (
-            <div className="py-16 text-center border border-dashed rounded-lg text-muted-foreground">
-              <p className="font-medium">
-                {timelineFilter === "all" ? "No events yet" : `No ${timelineFilter}s yet`}
-              </p>
-              <p className="text-sm mt-1">Track songs, albums, videos, and story milestones</p>
-            </div>
-          )}
-        </TabsContent>
-
-        {/* Relationships Tab */}
-        <TabsContent value="relationships" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <p className="text-sm text-muted-foreground">Connections to other characters</p>
-            <Dialog open={newRelOpen} onOpenChange={setNewRelOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="gap-2"><Plus className="h-4 w-4" />Add Relationship</Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader><DialogTitle>New Relationship</DialogTitle></DialogHeader>
-                <div className="space-y-4 pt-2">
-                  <div className="space-y-2">
-                    <Label>Character Name</Label>
-                    <Input value={newRelName} onChange={(e) => setNewRelName(e.target.value)} placeholder="e.g. Jordan Vex" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Relationship Type</Label>
-                    <Input value={newRelType} onChange={(e) => setNewRelType(e.target.value)} placeholder="e.g. Rival, Mentor, Love Interest, Producer" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Description (optional)</Label>
-                    <Textarea value={newRelDesc} onChange={(e) => setNewRelDesc(e.target.value)} placeholder="How they know each other, the history..." rows={3} />
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setNewRelOpen(false)}>Cancel</Button>
-                    <Button onClick={handleAddRelationship} disabled={!newRelName.trim() || !newRelType.trim()}>Add Relationship</Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          {relationships && relationships.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {relationships.map((rel) => (
-                <Card key={rel.id}>
-                  <CardContent className="py-4 px-4">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                          <Users className="h-4 w-4 text-primary" />
-                        </div>
-                        <div>
-                          <p className="font-semibold text-sm">{rel.relatedCharacterName}</p>
-                          <Badge variant="outline" className="text-xs mt-0.5">{rel.relationshipType}</Badge>
-                          {rel.description && <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{rel.description}</p>}
-                        </div>
-                      </div>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0">
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Remove this relationship?</AlertDialogTitle>
-                            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => deleteRelationship.mutate({ id: characterId, relId: rel.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListRelationshipsQueryKey(characterId) }) })} className="bg-destructive text-destructive-foreground">Remove</AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="py-16 text-center border border-dashed rounded-lg text-muted-foreground">
-              <p className="font-medium">No relationships yet</p>
-              <p className="text-sm mt-1">Map this character's connections to other characters</p>
-            </div>
-          )}
-        </TabsContent>
       </Tabs>
     </div>
   );
@@ -2132,58 +1840,3 @@ function ImageCard({
   );
 }
 
-function TimelineEventCard({
-  event,
-  characterId,
-  queryClient,
-  deleteEvent,
-  getListEventsQueryKey,
-}: {
-  event: any;
-  characterId: number;
-  queryClient: any;
-  deleteEvent: any;
-  getListEventsQueryKey: any;
-}) {
-  return (
-    <Card>
-      <CardContent className="py-3 px-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-medium text-sm">{event.title}</span>
-              {event.eventDate && (
-                <span className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Calendar className="h-3 w-3" />{event.eventDate}
-                </span>
-              )}
-            </div>
-            {event.description && <p className="text-sm text-muted-foreground mt-1">{event.description}</p>}
-          </div>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0">
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete this event?</AlertDialogTitle>
-                <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => deleteEvent.mutate({ id: characterId, eventId: event.id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListEventsQueryKey(characterId) }) })}
-                  className="bg-destructive text-destructive-foreground"
-                >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}

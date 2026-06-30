@@ -6,8 +6,6 @@ import generateImageRouter from "./generate-image";
 import visualForgeRouter from "./visual-forge";
 import describeImageRouter from "./describe-image";
 import promptsRouter from "./prompts";
-import eventsRouter from "./events";
-import relationshipsRouter from "./relationships";
 import voiceProfileRouter from "./voice-profile";
 import storageRouter from "./storage";
 import projectsRouter from "./projects";
@@ -41,8 +39,6 @@ router.use(visualForgeRouter);
 router.use(describeImageRouter);
 router.use(characterImagesRouter);
 router.use(promptsRouter);
-router.use(eventsRouter);
-router.use(relationshipsRouter);
 router.use(voiceProfileRouter);
 
 export default router;

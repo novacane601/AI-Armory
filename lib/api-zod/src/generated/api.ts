@@ -472,24 +472,6 @@ export const GetProjectResponse = zod.object({
   "content": zod.string(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
-})).optional(),
-  "events": zod.array(zod.object({
-  "id": zod.number(),
-  "characterId": zod.number(),
-  "type": zod.enum(['album', 'song', 'video', 'story', 'milestone', 'other']),
-  "title": zod.string(),
-  "description": zod.string().nullish(),
-  "eventDate": zod.string().nullish(),
-  "createdAt": zod.string()
-})).optional(),
-  "relationships": zod.array(zod.object({
-  "id": zod.number(),
-  "characterId": zod.number(),
-  "relatedCharacterId": zod.number().nullable(),
-  "relatedCharacterName": zod.string(),
-  "relationshipType": zod.string(),
-  "description": zod.string().nullish(),
-  "createdAt": zod.string()
 })).optional()
 }))
 })
@@ -887,24 +869,6 @@ export const GetCharacterResponse = zod.object({
   "content": zod.string(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
-})).optional(),
-  "events": zod.array(zod.object({
-  "id": zod.number(),
-  "characterId": zod.number(),
-  "type": zod.enum(['album', 'song', 'video', 'story', 'milestone', 'other']),
-  "title": zod.string(),
-  "description": zod.string().nullish(),
-  "eventDate": zod.string().nullish(),
-  "createdAt": zod.string()
-})).optional(),
-  "relationships": zod.array(zod.object({
-  "id": zod.number(),
-  "characterId": zod.number(),
-  "relatedCharacterId": zod.number().nullable(),
-  "relatedCharacterName": zod.string(),
-  "relationshipType": zod.string(),
-  "description": zod.string().nullish(),
-  "createdAt": zod.string()
 })).optional()
 })
 
@@ -1274,144 +1238,6 @@ export const UpdatePromptResponse = zod.object({
 export const DeletePromptParams = zod.object({
   "id": zod.coerce.number(),
   "promptId": zod.coerce.number()
-})
-
-
-/**
- * @summary List timeline events for character
- */
-export const ListEventsParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const ListEventsResponseItem = zod.object({
-  "id": zod.number(),
-  "characterId": zod.number(),
-  "type": zod.enum(['album', 'song', 'video', 'story', 'milestone', 'other']),
-  "title": zod.string(),
-  "description": zod.string().nullish(),
-  "eventDate": zod.string().nullish(),
-  "createdAt": zod.string()
-})
-export const ListEventsResponse = zod.array(ListEventsResponseItem)
-
-
-/**
- * @summary Create a timeline event
- */
-export const CreateEventParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const CreateEventBody = zod.object({
-  "type": zod.enum(['album', 'song', 'video', 'story', 'milestone', 'other']),
-  "title": zod.string(),
-  "description": zod.string().optional(),
-  "eventDate": zod.string().optional()
-})
-
-
-/**
- * @summary Update a timeline event
- */
-export const UpdateEventParams = zod.object({
-  "id": zod.coerce.number(),
-  "eventId": zod.coerce.number()
-})
-
-export const UpdateEventBody = zod.object({
-  "type": zod.enum(['album', 'song', 'video', 'story', 'milestone', 'other']).optional(),
-  "title": zod.string().optional(),
-  "description": zod.string().optional(),
-  "eventDate": zod.string().optional()
-})
-
-export const UpdateEventResponse = zod.object({
-  "id": zod.number(),
-  "characterId": zod.number(),
-  "type": zod.enum(['album', 'song', 'video', 'story', 'milestone', 'other']),
-  "title": zod.string(),
-  "description": zod.string().nullish(),
-  "eventDate": zod.string().nullish(),
-  "createdAt": zod.string()
-})
-
-
-/**
- * @summary Delete a timeline event
- */
-export const DeleteEventParams = zod.object({
-  "id": zod.coerce.number(),
-  "eventId": zod.coerce.number()
-})
-
-
-/**
- * @summary List relationships for character
- */
-export const ListRelationshipsParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const ListRelationshipsResponseItem = zod.object({
-  "id": zod.number(),
-  "characterId": zod.number(),
-  "relatedCharacterId": zod.number().nullable(),
-  "relatedCharacterName": zod.string(),
-  "relationshipType": zod.string(),
-  "description": zod.string().nullish(),
-  "createdAt": zod.string()
-})
-export const ListRelationshipsResponse = zod.array(ListRelationshipsResponseItem)
-
-
-/**
- * @summary Add a relationship
- */
-export const CreateRelationshipParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const CreateRelationshipBody = zod.object({
-  "relatedCharacterId": zod.number().optional(),
-  "relatedCharacterName": zod.string(),
-  "relationshipType": zod.string(),
-  "description": zod.string().optional()
-})
-
-
-/**
- * @summary Update a relationship
- */
-export const UpdateRelationshipParams = zod.object({
-  "id": zod.coerce.number(),
-  "relId": zod.coerce.number()
-})
-
-export const UpdateRelationshipBody = zod.object({
-  "relatedCharacterId": zod.number().optional(),
-  "relatedCharacterName": zod.string().optional(),
-  "relationshipType": zod.string().optional(),
-  "description": zod.string().optional()
-})
-
-export const UpdateRelationshipResponse = zod.object({
-  "id": zod.number(),
-  "characterId": zod.number(),
-  "relatedCharacterId": zod.number().nullable(),
-  "relatedCharacterName": zod.string(),
-  "relationshipType": zod.string(),
-  "description": zod.string().nullish(),
-  "createdAt": zod.string()
-})
-
-
-/**
- * @summary Remove a relationship
- */
-export const DeleteRelationshipParams = zod.object({
-  "id": zod.coerce.number(),
-  "relId": zod.coerce.number()
 })
 
 

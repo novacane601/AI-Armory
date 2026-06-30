@@ -270,42 +270,6 @@ export interface Prompt {
   updatedAt: string;
 }
 
-export type TimelineEventType = typeof TimelineEventType[keyof typeof TimelineEventType];
-
-
-export const TimelineEventType = {
-  album: 'album',
-  song: 'song',
-  video: 'video',
-  story: 'story',
-  milestone: 'milestone',
-  other: 'other',
-} as const;
-
-export interface TimelineEvent {
-  id: number;
-  characterId: number;
-  type: TimelineEventType;
-  title: string;
-  /** @nullable */
-  description?: string | null;
-  /** @nullable */
-  eventDate?: string | null;
-  createdAt: string;
-}
-
-export interface Relationship {
-  id: number;
-  characterId: number;
-  /** @nullable */
-  relatedCharacterId: number | null;
-  relatedCharacterName: string;
-  relationshipType: string;
-  /** @nullable */
-  description?: string | null;
-  createdAt: string;
-}
-
 export interface CharacterDetail {
   id: number;
   name: string;
@@ -349,8 +313,6 @@ export interface CharacterDetail {
   updatedAt: string;
   images?: CharacterImage[];
   prompts?: Prompt[];
-  events?: TimelineEvent[];
-  relationships?: Relationship[];
 }
 
 export interface CharacterInput {
@@ -577,58 +539,6 @@ export interface PromptUpdate {
   type?: PromptUpdateType;
   title?: string;
   content?: string;
-}
-
-export type TimelineEventInputType = typeof TimelineEventInputType[keyof typeof TimelineEventInputType];
-
-
-export const TimelineEventInputType = {
-  album: 'album',
-  song: 'song',
-  video: 'video',
-  story: 'story',
-  milestone: 'milestone',
-  other: 'other',
-} as const;
-
-export interface TimelineEventInput {
-  type: TimelineEventInputType;
-  title: string;
-  description?: string;
-  eventDate?: string;
-}
-
-export type TimelineEventUpdateType = typeof TimelineEventUpdateType[keyof typeof TimelineEventUpdateType];
-
-
-export const TimelineEventUpdateType = {
-  album: 'album',
-  song: 'song',
-  video: 'video',
-  story: 'story',
-  milestone: 'milestone',
-  other: 'other',
-} as const;
-
-export interface TimelineEventUpdate {
-  type?: TimelineEventUpdateType;
-  title?: string;
-  description?: string;
-  eventDate?: string;
-}
-
-export interface RelationshipInput {
-  relatedCharacterId?: number;
-  relatedCharacterName: string;
-  relationshipType: string;
-  description?: string;
-}
-
-export interface RelationshipUpdate {
-  relatedCharacterId?: number;
-  relatedCharacterName?: string;
-  relationshipType?: string;
-  description?: string;
 }
 
 export interface VoiceProfile {

@@ -14,7 +14,7 @@ const FOUNDER_DEFAULTS = {
   personalityTraits:
     "Driven, disciplined, and generous. A natural mentor who leads by example, speaks plainly, and believes effort compounds over time.",
   backstory:
-    "Founder of AI Armory. Maurice built this platform to help creators keep their fictional characters consistent across images, voices, and stories. He serves as the example character — explore his profile to see how appearance, voice, prompts, and timeline come together.",
+    "Founder of AI Armory. Maurice built this platform to help creators keep their fictional characters consistent across images, voices, and stories. He serves as the example character — explore his profile to see how appearance, voice, and prompts come together.",
   voiceInfo:
     "Calm, measured baritone with a confident, encouraging cadence. Speaks with intention, rarely rushed.",
   catchphrases: "The grind pays. Stay consistent. Build it once, use it everywhere.",

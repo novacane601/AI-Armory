@@ -5,8 +5,6 @@ import {
   characterImagesTable,
   characterTypesTable,
   promptsTable,
-  timelineEventsTable,
-  relationshipsTable,
 } from "@workspace/db";
 import { eq, ilike, and } from "drizzle-orm";
 import {
@@ -46,14 +44,6 @@ function serializeImage(img: typeof characterImagesTable.$inferSelect) {
 
 function serializePrompt(p: typeof promptsTable.$inferSelect) {
   return { ...p, createdAt: p.createdAt.toISOString(), updatedAt: p.updatedAt.toISOString() };
-}
-
-function serializeEvent(e: typeof timelineEventsTable.$inferSelect) {
-  return { ...e, createdAt: e.createdAt.toISOString() };
-}
-
-function serializeRelationship(r: typeof relationshipsTable.$inferSelect) {
-  return { ...r, createdAt: r.createdAt.toISOString() };
 }
 
 async function resolveType(typeId: number | null | undefined): Promise<CharType> {
@@ -181,11 +171,9 @@ router.get("/characters/:id", async (req, res) => {
     .where(eq(charactersTable.id, params.data.id));
   if (!character) { res.status(404).json({ error: "Not found" }); return; }
 
-  const [images, prompts, events, relationships, type, tags] = await Promise.all([
+  const [images, prompts, type, tags] = await Promise.all([
     db.select().from(characterImagesTable).where(eq(characterImagesTable.characterId, character.id)),
     db.select().from(promptsTable).where(eq(promptsTable.characterId, character.id)),
-    db.select().from(timelineEventsTable).where(eq(timelineEventsTable.characterId, character.id)),
-    db.select().from(relationshipsTable).where(eq(relationshipsTable.characterId, character.id)),
     resolveType(character.typeId),
     getCharacterTags(character.id),
   ]);
@@ -194,8 +182,6 @@ router.get("/characters/:id", async (req, res) => {
     ...serializeCharacter(character, type, tags),
     images: images.map(serializeImage),
     prompts: prompts.map(serializePrompt),
-    events: events.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).map(serializeEvent),
-    relationships: relationships.map(serializeRelationship),
   });
 });
 

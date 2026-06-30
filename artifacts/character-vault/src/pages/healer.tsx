@@ -142,16 +142,6 @@ const HELP: HelpCategory[] = [
     blurb: "Connect characters into a living world.",
     articles: [
       {
-        q: "How do I build relationships between characters?",
-        a: "Open a character's detail page and use the Relationships tab to link them to others — ally, rival, mentor, family. A web of relationships makes a cast feel like a real world rather than a list.",
-        tip: "Even one or two relationships per character adds depth to group scenes and storylines.",
-      },
-      {
-        q: "What is the Timeline for?",
-        a: "The Timeline records key events in a character's history — origins, turning points, victories, losses. Filter by event type to trace an arc and keep continuity straight across content.",
-        example: "Event: Knighted after the Siege of Ember Hollow · Type: milestone",
-      },
-      {
         q: "How should I organize a large cast?",
         a: "Lean on Projects, Types, and Tags together. Group a cast in a Project, classify each member by Type, and tag shared traits so you can filter your roster instantly as it grows.",
       },

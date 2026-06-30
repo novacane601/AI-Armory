@@ -9,9 +9,7 @@ import type { CharacterDetailStatus } from './characterDetailStatus';
 import type { CharacterImage } from './characterImage';
 import type { CharacterType } from './characterType';
 import type { Prompt } from './prompt';
-import type { Relationship } from './relationship';
 import type { Tag } from './tag';
-import type { TimelineEvent } from './timelineEvent';
 
 export interface CharacterDetail {
   id: number;
@@ -56,6 +54,4 @@ export interface CharacterDetail {
   updatedAt: string;
   images?: CharacterImage[];
   prompts?: Prompt[];
-  events?: TimelineEvent[];
-  relationships?: Relationship[];
 }

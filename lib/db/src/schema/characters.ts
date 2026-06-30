@@ -12,15 +12,6 @@ export const promptTypeEnum = pgEnum("prompt_type", [
   "custom",
 ]);
 
-export const eventTypeEnum = pgEnum("event_type", [
-  "album",
-  "song",
-  "video",
-  "story",
-  "milestone",
-  "other",
-]);
-
 export const imageRoleEnum = pgEnum("image_role", ["official", "variation", "reference"]);
 
 /* ── Character Types ────────────────────────────────────────────── */
@@ -89,26 +80,6 @@ export const promptsTable = pgTable("prompts", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const timelineEventsTable = pgTable("timeline_events", {
-  id: serial("id").primaryKey(),
-  characterId: integer("character_id").notNull().references(() => charactersTable.id, { onDelete: "cascade" }),
-  type: eventTypeEnum("type").notNull(),
-  title: text("title").notNull(),
-  description: text("description"),
-  eventDate: text("event_date"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const relationshipsTable = pgTable("relationships", {
-  id: serial("id").primaryKey(),
-  characterId: integer("character_id").notNull().references(() => charactersTable.id, { onDelete: "cascade" }),
-  relatedCharacterId: integer("related_character_id"),
-  relatedCharacterName: text("related_character_name").notNull(),
-  relationshipType: text("relationship_type").notNull(),
-  description: text("description"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
 export const voiceProfilesTable = pgTable("voice_profiles", {
   id: serial("id").primaryKey(),
   characterId: integer("character_id").notNull().unique().references(() => charactersTable.id, { onDelete: "cascade" }),
@@ -146,8 +117,6 @@ export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: 
 export const insertCharacterSchema = createInsertSchema(charactersTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCharacterImageSchema = createInsertSchema(characterImagesTable).omit({ id: true, createdAt: true });
 export const insertPromptSchema = createInsertSchema(promptsTable).omit({ id: true, createdAt: true, updatedAt: true });
-export const insertTimelineEventSchema = createInsertSchema(timelineEventsTable).omit({ id: true, createdAt: true });
-export const insertRelationshipSchema = createInsertSchema(relationshipsTable).omit({ id: true, createdAt: true });
 
 /* ── Types ───────────────────────────────────────────────────────── */
 export type Project = typeof projectsTable.$inferSelect;
@@ -159,9 +128,5 @@ export type CharacterImage = typeof characterImagesTable.$inferSelect;
 export type InsertCharacterImage = z.infer<typeof insertCharacterImageSchema>;
 export type Prompt = typeof promptsTable.$inferSelect;
 export type InsertPrompt = z.infer<typeof insertPromptSchema>;
-export type TimelineEvent = typeof timelineEventsTable.$inferSelect;
-export type InsertTimelineEvent = z.infer<typeof insertTimelineEventSchema>;
-export type Relationship = typeof relationshipsTable.$inferSelect;
-export type InsertRelationship = z.infer<typeof insertRelationshipSchema>;
 export type CharacterType = typeof characterTypesTable.$inferSelect;
 export type Tag = typeof tagsTable.$inferSelect;
