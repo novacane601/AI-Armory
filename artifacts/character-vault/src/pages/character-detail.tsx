@@ -6,6 +6,7 @@ import {
   useDeleteCharacter,
   useDuplicateCharacter,
   useToggleArchiveCharacter,
+  useToggleFavoriteCharacter,
   useUpdateCharacter,
   useListPrompts,
   useCreatePrompt,
@@ -92,6 +93,7 @@ import {
   Bug,
   X,
   Wand2,
+  Star,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -476,6 +478,7 @@ export default function CharacterDetail() {
   const deleteMutation = useDeleteCharacter();
   const duplicateMutation = useDuplicateCharacter();
   const archiveMutation = useToggleArchiveCharacter();
+  const favoriteMutation = useToggleFavoriteCharacter();
   const createPrompt = useCreatePrompt();
   const deletePrompt = useDeletePrompt();
   const addImage = useAddCharacterImage();
@@ -657,6 +660,61 @@ export default function CharacterDetail() {
     });
   }
 
+  function handleFavorite() {
+    favoriteMutation.mutate({ id: characterId }, {
+      onSuccess: () => {
+        invalidateCharacter();
+        queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetCharacterStatsQueryKey() });
+      },
+    });
+  }
+
+  function handleExportSheet() {
+    if (!character) return;
+    const lines: string[] = [];
+    lines.push(`CHARACTER SHEET: ${character.name}`);
+    lines.push("=".repeat(40));
+    if (character.type) lines.push(`Type: ${character.type.name}`);
+    if (character.tags && character.tags.length) {
+      lines.push(`Tags: ${character.tags.map((t) => t.name).join(", ")}`);
+    }
+    lines.push(`Status: ${character.status}`);
+    if (character.age) lines.push(`Age: ${character.age}`);
+    if (character.gender) lines.push(`Gender: ${character.gender}`);
+    const section = (label: string, val?: string | null) => {
+      if (val && val.trim()) {
+        lines.push("");
+        lines.push(`## ${label}`);
+        lines.push(val.trim());
+      }
+    };
+    section("Physical Appearance", character.physicalAppearance);
+    section("Personality Traits", character.personalityTraits);
+    section("Backstory", character.backstory);
+    section("Voice", character.voiceInfo);
+    section("Catchphrases", character.catchphrases);
+    section("Visual DNA (consistent features)", character.consistentFeatures);
+    section("Variable Styling", character.variableElements);
+    if (masterPrompt?.prompt) {
+      lines.push("");
+      lines.push("## Master Prompt");
+      lines.push(masterPrompt.prompt);
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const safe =
+      character.name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() ||
+      "character";
+    a.download = `${safe}-character-sheet.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   function handleAddPrompt() {
     if (!newPromptContent.trim()) return;
     createPrompt.mutate(
@@ -792,6 +850,17 @@ export default function CharacterDetail() {
                 Edit
               </Button>
             </Link>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleFavorite}
+              disabled={favoriteMutation.isPending}
+              aria-pressed={character.isFavorite}
+              className="gap-2"
+            >
+              <Star className={`h-4 w-4 ${character.isFavorite ? "fill-amber-400 text-amber-400" : ""}`} />
+              {character.isFavorite ? "Pinned" : "Pin"}
+            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
@@ -799,13 +868,22 @@ export default function CharacterDetail() {
                   More
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem onSelect={handleDuplicate}>
-                  <Copy className="h-4 w-4" /> Duplicate
+                  <Copy className="h-4 w-4" /> Clone
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={handleArchive}>
                   <Archive className="h-4 w-4" />
                   {character.status === "active" ? "Archive" : "Unarchive"}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {masterPrompt?.prompt && (
+                  <DropdownMenuItem onSelect={() => navigator.clipboard.writeText(masterPrompt.prompt)}>
+                    <Copy className="h-4 w-4" /> Copy prompt
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onSelect={handleExportSheet}>
+                  <Download className="h-4 w-4" /> Export as text
                 </DropdownMenuItem>
                 {!character.isFounder && (
                   <>

@@ -182,6 +182,7 @@ export interface Character {
   id: number;
   name: string;
   isFounder: boolean;
+  isFavorite: boolean;
   /** @nullable */
   age?: string | null;
   /** @nullable */
@@ -274,6 +275,7 @@ export interface CharacterDetail {
   id: number;
   name: string;
   isFounder: boolean;
+  isFavorite: boolean;
   /** @nullable */
   age?: string | null;
   /** @nullable */

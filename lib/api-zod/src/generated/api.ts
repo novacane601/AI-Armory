@@ -535,6 +535,7 @@ export const ListCharactersResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "isFounder": zod.boolean(),
+  "isFavorite": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -608,6 +609,7 @@ export const GetCharacterStatsResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "isFounder": zod.boolean(),
+  "isFavorite": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -653,6 +655,7 @@ export const GetCharacterResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "isFounder": zod.boolean(),
+  "isFavorite": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -738,6 +741,7 @@ export const UpdateCharacterResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "isFounder": zod.boolean(),
+  "isFavorite": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),
@@ -798,6 +802,52 @@ export const ToggleArchiveCharacterResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "isFounder": zod.boolean(),
+  "isFavorite": zod.boolean(),
+  "age": zod.string().nullish(),
+  "gender": zod.string().nullish(),
+  "typeId": zod.number().nullish(),
+  "type": zod.union([zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isDefault": zod.boolean(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "createdAt": zod.string()
+})),
+  "profileImageUrl": zod.string().nullish(),
+  "physicalAppearance": zod.string().nullish(),
+  "personalityTraits": zod.string().nullish(),
+  "backstory": zod.string().nullish(),
+  "voiceInfo": zod.string().nullish(),
+  "catchphrases": zod.string().nullish(),
+  "consistentFeatures": zod.string().nullish(),
+  "variableElements": zod.string().nullish(),
+  "sunoPrompt": zod.string().nullish(),
+  "chatgptPrompt": zod.string().nullish(),
+  "klingPrompt": zod.string().nullish(),
+  "elevenlabsPrompt": zod.string().nullish(),
+  "imagePrompt": zod.string().nullish(),
+  "status": zod.enum(['active', 'archived']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Toggle favorite (pin) status
+ */
+export const ToggleFavoriteCharacterParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ToggleFavoriteCharacterResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "isFounder": zod.boolean(),
+  "isFavorite": zod.boolean(),
   "age": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "typeId": zod.number().nullish(),

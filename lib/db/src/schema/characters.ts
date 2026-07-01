@@ -44,6 +44,7 @@ export const charactersTable = pgTable("characters", {
   typeId: integer("type_id").references(() => characterTypesTable.id, { onDelete: "set null" }),
   status: characterStatusEnum("status").notNull().default("active"),
   isFounder: boolean("is_founder").notNull().default(false),
+  isFavorite: boolean("is_favorite").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

@@ -3118,6 +3118,76 @@ export const useToggleArchiveCharacter = <TError = ErrorType<void>,
       return useMutation(getToggleArchiveCharacterMutationOptions(options));
     }
 
+export const getToggleFavoriteCharacterUrl = (id: number,) => {
+
+
+
+
+  return `/api/characters/${id}/favorite`
+}
+
+/**
+ * @summary Toggle favorite (pin) status
+ */
+export const toggleFavoriteCharacter = async (id: number, options?: RequestInit): Promise<Character> => {
+
+  return customFetch<Character>(getToggleFavoriteCharacterUrl(id),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+);}
+
+
+
+
+export const getToggleFavoriteCharacterMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleFavoriteCharacter>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof toggleFavoriteCharacter>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['toggleFavoriteCharacter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof toggleFavoriteCharacter>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  toggleFavoriteCharacter(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ToggleFavoriteCharacterMutationResult = NonNullable<Awaited<ReturnType<typeof toggleFavoriteCharacter>>>
+
+    export type ToggleFavoriteCharacterMutationError = ErrorType<void>
+
+    /**
+ * @summary Toggle favorite (pin) status
+ */
+export const useToggleFavoriteCharacter = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleFavoriteCharacter>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof toggleFavoriteCharacter>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getToggleFavoriteCharacterMutationOptions(options));
+    }
+
 export const getGetMasterPromptUrl = (id: number,) => {
 
 

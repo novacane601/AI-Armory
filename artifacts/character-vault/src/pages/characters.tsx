@@ -1,16 +1,32 @@
-import { useListCharacters } from "@workspace/api-client-react";
+import {
+  useListCharacters,
+  useToggleFavoriteCharacter,
+  getListCharactersQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Search, Plus, Hammer, User, Crown, Users } from "lucide-react";
+import { Search, Plus, Hammer, User, Crown, Users, Star } from "lucide-react";
 import { CharacterImage } from "@/components/character-image";
 
 export default function Characters() {
   const [search, setSearch] = useState("");
   const { data: characters, isLoading } = useListCharacters({ search });
+  const queryClient = useQueryClient();
+  const favoriteMutation = useToggleFavoriteCharacter();
+
+  function handleFavorite(e: React.MouseEvent, id: number) {
+    e.preventDefault();
+    e.stopPropagation();
+    favoriteMutation.mutate(
+      { id },
+      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() }) }
+    );
+  }
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto">
@@ -104,12 +120,25 @@ export default function Characters() {
                           </Badge>
                         )}
                       </div>
-                      <Badge
-                        variant={char.status === "active" ? "default" : "secondary"}
-                        className="text-[10px] px-1.5 py-0 h-4 shrink-0"
-                      >
-                        {char.status}
-                      </Badge>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => handleFavorite(e, char.id)}
+                          aria-label={char.isFavorite ? "Unpin character" : "Pin character"}
+                          aria-pressed={char.isFavorite}
+                          className="p-1 -m-1 rounded hover:bg-secondary transition-colors"
+                        >
+                          <Star
+                            className={`h-3.5 w-3.5 ${char.isFavorite ? "fill-amber-400 text-amber-400" : "text-muted-foreground/60"}`}
+                          />
+                        </button>
+                        <Badge
+                          variant={char.status === "active" ? "default" : "secondary"}
+                          className="text-[10px] px-1.5 py-0 h-4"
+                        >
+                          {char.status}
+                        </Badge>
+                      </div>
                     </div>
                     {(char.age || char.gender) && (
                       <p className="text-xs text-muted-foreground mt-0.5">

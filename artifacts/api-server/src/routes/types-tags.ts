@@ -13,21 +13,20 @@ const DEFAULT_TYPES = [
   "Protagonist", "Antagonist", "Supporting Character", "Villain",
   "Hero", "Anti-Hero", "Mentor", "Sidekick", "Love Interest",
   "Comic Relief", "Narrator", "Mascot", "Host", "Brand Ambassador", "NPC",
+  "Music Artist", "Actor", "Podcast Character", "Original Character", "Custom",
 ];
 
 let defaultsSeeded = false;
 
 async function ensureDefaultTypes() {
   if (defaultsSeeded) return;
-  const existing = await db
-    .select()
-    .from(characterTypesTable)
-    .where(eq(characterTypesTable.isDefault, true));
-  if (existing.length === 0) {
-    await db.insert(characterTypesTable).values(
-      DEFAULT_TYPES.map((name) => ({ name, isDefault: true }))
-    );
-  }
+  // Idempotently insert any missing default types. Using onConflictDoNothing
+  // (name is unique) means new defaults added to DEFAULT_TYPES over time get
+  // seeded even when some defaults already exist, without duplicating rows.
+  await db
+    .insert(characterTypesTable)
+    .values(DEFAULT_TYPES.map((name) => ({ name, isDefault: true })))
+    .onConflictDoNothing();
   defaultsSeeded = true;
 }
 

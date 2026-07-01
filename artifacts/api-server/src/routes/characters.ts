@@ -14,6 +14,7 @@ import {
   DeleteCharacterParams,
   DuplicateCharacterParams,
   ToggleArchiveCharacterParams,
+  ToggleFavoriteCharacterParams,
   GetMasterPromptParams,
   ListCharactersQueryParams,
 } from "@workspace/api-zod";
@@ -112,6 +113,7 @@ router.get("/characters", async (req, res) => {
 
   results.sort((a, b) => {
     if (a.char.isFounder !== b.char.isFounder) return a.char.isFounder ? -1 : 1;
+    if (a.char.isFavorite !== b.char.isFavorite) return a.char.isFavorite ? -1 : 1;
     return b.char.updatedAt.getTime() - a.char.updatedAt.getTime();
   });
   res.json(results.map((r) => serializeCharacter(r.char, r.type)));
@@ -266,7 +268,7 @@ router.post("/characters/:id/duplicate", async (req, res) => {
   const { id, createdAt, updatedAt, ...rest } = existing;
   const [duplicate] = await db
     .insert(charactersTable)
-    .values({ ...rest, name: `${rest.name} (Copy)`, status: "active", isFounder: false })
+    .values({ ...rest, name: `${rest.name} (Copy)`, status: "active", isFounder: false, isFavorite: false })
     .returning();
 
   const originalTags = await getCharacterTags(existing.id);
@@ -291,6 +293,27 @@ router.patch("/characters/:id/archive", async (req, res) => {
   const [updated] = await db
     .update(charactersTable)
     .set({ status: newStatus, updatedAt: new Date() })
+    .where(eq(charactersTable.id, params.data.id))
+    .returning();
+  const [type, tags] = await Promise.all([
+    resolveType(updated.typeId),
+    getCharacterTags(updated.id),
+  ]);
+  res.json(serializeCharacter(updated, type, tags));
+});
+
+/* ── Favorite (pin) toggle ───────────────────────────────────────── */
+
+router.patch("/characters/:id/favorite", async (req, res) => {
+  const params = ToggleFavoriteCharacterParams.safeParse({ id: Number(req.params.id) });
+  if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
+  const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
+  if (!existing) { res.status(404).json({ error: "Not found" }); return; }
+  // Deliberately do NOT bump updatedAt: pinning shouldn't reorder a character
+  // within its (un)favorited tier once it is unpinned.
+  const [updated] = await db
+    .update(charactersTable)
+    .set({ isFavorite: !existing.isFavorite })
     .where(eq(charactersTable.id, params.data.id))
     .returning();
   const [type, tags] = await Promise.all([

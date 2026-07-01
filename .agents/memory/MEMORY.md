@@ -15,3 +15,4 @@
 - [Collapsible section scope](collapsible-section-scope.md) — only collapse surfaces with 2+ stacked sections; leave single-content tabs (Voice/Timeline/Relationships) expanded
 - [Official Reference Images](official-reference-images.md) — "official" role = multi-valued canonical set; ALL officials (cap 8) passed to image generator, not a single primary
 - [Feature removal openapi orphans](feature-removal-openapi-orphans.md) — request-body schemas not named after the feature (e.g. AssignCharacterBody) survive a name-based grep; check generated output
+- [Character seed + duplicate flags](character-seed-and-duplicate-flags.md) — default-type seed must upsert (not seed-only-when-empty); duplicate route must explicitly reset new boolean flags (isFounder/isFavorite)
