@@ -617,11 +617,6 @@ paths:
           in: query
           schema:
             type: string
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [active, archived]
       responses:
         "200":
           description: List of characters
@@ -744,11 +739,11 @@ paths:
         "404":
           description: Not found
 
-  /characters/{id}/archive:
-    patch:
-      operationId: toggleArchiveCharacter
+  /characters/{id}/use:
+    post:
+      operationId: recordCharacterUse
       tags: [characters]
-      summary: Toggle archive status
+      summary: Record a character use (increments usage frequency)
       parameters:
         - name: id
           in: path
@@ -756,12 +751,8 @@ paths:
           schema:
             type: integer
       responses:
-        "200":
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Character"
+        "204":
+          description: Recorded
         "404":
           description: Not found
 
@@ -1322,7 +1313,7 @@ components:
 
     Character:
       type: object
-      required: [id, name, status, isFounder, isFavorite, createdAt, updatedAt, tags]
+      required: [id, name, isFounder, isFavorite, createdAt, updatedAt, tags]
       properties:
         id:
           type: integer
@@ -1372,9 +1363,6 @@ components:
           type: ["string", "null"]
         imagePrompt:
           type: ["string", "null"]
-        status:
-          type: string
-          enum: [active, archived]
         createdAt:
           type: string
         updatedAt:
@@ -1382,7 +1370,7 @@ components:
 
     CharacterDetail:
       type: object
-      required: [id, name, status, isFounder, isFavorite, createdAt, updatedAt, tags]
+      required: [id, name, isFounder, isFavorite, createdAt, updatedAt, tags]
       properties:
         id:
           type: integer
@@ -1432,9 +1420,6 @@ components:
           type: ["string", "null"]
         imagePrompt:
           type: ["string", "null"]
-        status:
-          type: string
-          enum: [active, archived]
         createdAt:
           type: string
         updatedAt:
@@ -1537,13 +1522,9 @@ components:
 
     CharacterStats:
       type: object
-      required: [total, active, archived, recentCharacters]
+      required: [total]
       properties:
         total:
-          type: integer
-        active:
-          type: integer
-        archived:
           type: integer
         recentCharacters:
           type: array

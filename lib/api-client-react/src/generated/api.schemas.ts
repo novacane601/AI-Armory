@@ -157,14 +157,6 @@ export interface HealthStatus {
   status: string;
 }
 
-export type CharacterStatus = typeof CharacterStatus[keyof typeof CharacterStatus];
-
-
-export const CharacterStatus = {
-  active: 'active',
-  archived: 'archived',
-} as const;
-
 export interface CharacterType {
   id: number;
   name: string;
@@ -217,18 +209,9 @@ export interface Character {
   elevenlabsPrompt?: string | null;
   /** @nullable */
   imagePrompt?: string | null;
-  status: CharacterStatus;
   createdAt: string;
   updatedAt: string;
 }
-
-export type CharacterDetailStatus = typeof CharacterDetailStatus[keyof typeof CharacterDetailStatus];
-
-
-export const CharacterDetailStatus = {
-  active: 'active',
-  archived: 'archived',
-} as const;
 
 export type CharacterImageRole = typeof CharacterImageRole[keyof typeof CharacterImageRole];
 
@@ -310,7 +293,6 @@ export interface CharacterDetail {
   elevenlabsPrompt?: string | null;
   /** @nullable */
   imagePrompt?: string | null;
-  status: CharacterDetailStatus;
   createdAt: string;
   updatedAt: string;
   images?: CharacterImage[];
@@ -365,9 +347,7 @@ export interface CharacterUpdate {
 
 export interface CharacterStats {
   total: number;
-  active: number;
-  archived: number;
-  recentCharacters: Character[];
+  recentCharacters?: Character[];
 }
 
 export type VisualForgeRequestShotType = typeof VisualForgeRequestShotType[keyof typeof VisualForgeRequestShotType];
@@ -637,14 +617,5 @@ saved?: boolean;
 
 export type ListCharactersParams = {
 search?: string;
-status?: ListCharactersStatus;
 };
-
-export type ListCharactersStatus = typeof ListCharactersStatus[keyof typeof ListCharactersStatus];
-
-
-export const ListCharactersStatus = {
-  active: 'active',
-  archived: 'archived',
-} as const;
 

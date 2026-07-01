@@ -35,26 +35,12 @@ export default function Dashboard() {
 
       {/* Stats row */}
       {stats && (
-        <div className="grid grid-cols-3 gap-4">
-          <Card>
-            <CardContent className="pt-5 pb-4">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Total</p>
-              <p className="text-3xl font-bold">{stats.total}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-5 pb-4">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Active</p>
-              <p className="text-3xl font-bold text-primary">{stats.active}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-5 pb-4">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Archived</p>
-              <p className="text-3xl font-bold text-muted-foreground">{stats.archived}</p>
-            </CardContent>
-          </Card>
-        </div>
+        <Card>
+          <CardContent className="pt-5 pb-4">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Total Characters</p>
+            <p className="text-3xl font-bold text-primary">{stats.total}</p>
+          </CardContent>
+        </Card>
       )}
 
       {/* Characters */}
@@ -125,12 +111,6 @@ export default function Dashboard() {
                             </Badge>
                           )}
                         </div>
-                        <Badge
-                          variant={char.status === "active" ? "default" : "secondary"}
-                          className="text-[10px] px-1.5 py-0 h-4 shrink-0"
-                        >
-                          {char.status}
-                        </Badge>
                       </div>
                       {(char.age || char.gender) && (
                         <p className="text-xs text-muted-foreground mt-0.5">

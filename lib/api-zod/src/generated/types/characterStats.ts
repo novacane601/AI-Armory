@@ -9,7 +9,5 @@ import type { Character } from './character';
 
 export interface CharacterStats {
   total: number;
-  active: number;
-  archived: number;
-  recentCharacters: Character[];
+  recentCharacters?: Character[];
 }

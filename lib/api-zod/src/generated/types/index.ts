@@ -8,7 +8,6 @@
 
 export * from './character';
 export * from './characterDetail';
-export * from './characterDetailStatus';
 export * from './characterImage';
 export * from './characterImageInput';
 export * from './characterImageInputRole';
@@ -17,7 +16,6 @@ export * from './characterImageUpdate';
 export * from './characterImageUpdateRole';
 export * from './characterInput';
 export * from './characterStats';
-export * from './characterStatus';
 export * from './characterType';
 export * from './characterTypeInput';
 export * from './characterUpdate';
@@ -34,7 +32,6 @@ export * from './generateImageDebugReferenceRole';
 export * from './generateImageInput';
 export * from './healthStatus';
 export * from './listCharactersParams';
-export * from './listCharactersStatus';
 export * from './listJobsParams';
 export * from './listResourcesParams';
 export * from './masterPrompt';

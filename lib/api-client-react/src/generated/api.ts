@@ -3048,23 +3048,23 @@ export const useDuplicateCharacter = <TError = ErrorType<void>,
       return useMutation(getDuplicateCharacterMutationOptions(options));
     }
 
-export const getToggleArchiveCharacterUrl = (id: number,) => {
+export const getRecordCharacterUseUrl = (id: number,) => {
 
 
 
 
-  return `/api/characters/${id}/archive`
+  return `/api/characters/${id}/use`
 }
 
 /**
- * @summary Toggle archive status
+ * @summary Record a character use (increments usage frequency)
  */
-export const toggleArchiveCharacter = async (id: number, options?: RequestInit): Promise<Character> => {
+export const recordCharacterUse = async (id: number, options?: RequestInit): Promise<void> => {
 
-  return customFetch<Character>(getToggleArchiveCharacterUrl(id),
+  return customFetch<void>(getRecordCharacterUseUrl(id),
   {
     ...options,
-    method: 'PATCH'
+    method: 'POST'
 
 
   }
@@ -3073,11 +3073,11 @@ export const toggleArchiveCharacter = async (id: number, options?: RequestInit):
 
 
 
-export const getToggleArchiveCharacterMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleArchiveCharacter>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof toggleArchiveCharacter>>, TError,{id: number}, TContext> => {
+export const getRecordCharacterUseMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordCharacterUse>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordCharacterUse>>, TError,{id: number}, TContext> => {
 
-const mutationKey = ['toggleArchiveCharacter'];
+const mutationKey = ['recordCharacterUse'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -3087,10 +3087,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof toggleArchiveCharacter>>, {id: number}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordCharacterUse>>, {id: number}> = (props) => {
           const {id} = props ?? {};
 
-          return  toggleArchiveCharacter(id,requestOptions)
+          return  recordCharacterUse(id,requestOptions)
         }
 
 
@@ -3100,22 +3100,22 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type ToggleArchiveCharacterMutationResult = NonNullable<Awaited<ReturnType<typeof toggleArchiveCharacter>>>
+    export type RecordCharacterUseMutationResult = NonNullable<Awaited<ReturnType<typeof recordCharacterUse>>>
 
-    export type ToggleArchiveCharacterMutationError = ErrorType<void>
+    export type RecordCharacterUseMutationError = ErrorType<void>
 
     /**
- * @summary Toggle archive status
+ * @summary Record a character use (increments usage frequency)
  */
-export const useToggleArchiveCharacter = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleArchiveCharacter>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+export const useRecordCharacterUse = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordCharacterUse>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof toggleArchiveCharacter>>,
+        Awaited<ReturnType<typeof recordCharacterUse>>,
         TError,
         {id: number},
         TContext
       > => {
-      return useMutation(getToggleArchiveCharacterMutationOptions(options));
+      return useMutation(getRecordCharacterUseMutationOptions(options));
     }
 
 export const getToggleFavoriteCharacterUrl = (id: number,) => {

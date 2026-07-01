@@ -6,14 +6,14 @@ import {
   characterTypesTable,
   promptsTable,
 } from "@workspace/db";
-import { eq, ilike, and } from "drizzle-orm";
+import { eq, ilike, and, sql } from "drizzle-orm";
 import {
   GetCharacterParams,
   UpdateCharacterParams,
   UpdateCharacterBody,
   DeleteCharacterParams,
   DuplicateCharacterParams,
-  ToggleArchiveCharacterParams,
+  RecordCharacterUseParams,
   ToggleFavoriteCharacterParams,
   GetMasterPromptParams,
   ListCharactersQueryParams,
@@ -78,14 +78,7 @@ function buildMasterPrompt(
 
 router.get("/characters/stats", async (_req, res) => {
   const all = await db.select().from(charactersTable);
-  const total = all.length;
-  const active = all.filter((c) => c.status === "active").length;
-  const archived = all.filter((c) => c.status === "archived").length;
-  const recentCharacters = all
-    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
-    .slice(0, 5)
-    .map((c) => serializeCharacter(c));
-  res.json({ total, active, archived, recentCharacters });
+  res.json({ total: all.length });
 });
 
 /* ── List ────────────────────────────────────────────────────────── */
@@ -93,7 +86,6 @@ router.get("/characters/stats", async (_req, res) => {
 router.get("/characters", async (req, res) => {
   const parsed = ListCharactersQueryParams.safeParse(req.query);
   const search = parsed.success ? parsed.data.search : undefined;
-  const status = parsed.success ? parsed.data.status : undefined;
 
   const rows = await db
     .select({ character: charactersTable, type: characterTypesTable })
@@ -105,15 +97,21 @@ router.get("/characters", async (req, res) => {
     type: r.type ? { id: r.type.id, name: r.type.name, isDefault: r.type.isDefault } : null,
   }));
 
-  if (status) results = results.filter((r) => r.char.status === status);
   if (search) {
     const lower = search.toLowerCase();
     results = results.filter((r) => r.char.name.toLowerCase().includes(lower));
   }
 
+  // Ordering: the protected Founder pins first, then manually pinned favorites,
+  // then automatic frequency of use (most-used first), with most-recently-used
+  // and last-updated as tiebreakers.
   results.sort((a, b) => {
     if (a.char.isFounder !== b.char.isFounder) return a.char.isFounder ? -1 : 1;
     if (a.char.isFavorite !== b.char.isFavorite) return a.char.isFavorite ? -1 : 1;
+    if (a.char.usageCount !== b.char.usageCount) return b.char.usageCount - a.char.usageCount;
+    const aUsed = a.char.lastUsedAt ? a.char.lastUsedAt.getTime() : 0;
+    const bUsed = b.char.lastUsedAt ? b.char.lastUsedAt.getTime() : 0;
+    if (aUsed !== bUsed) return bUsed - aUsed;
     return b.char.updatedAt.getTime() - a.char.updatedAt.getTime();
   });
   res.json(results.map((r) => serializeCharacter(r.char, r.type)));
@@ -268,7 +266,7 @@ router.post("/characters/:id/duplicate", async (req, res) => {
   const { id, createdAt, updatedAt, ...rest } = existing;
   const [duplicate] = await db
     .insert(charactersTable)
-    .values({ ...rest, name: `${rest.name} (Copy)`, status: "active", isFounder: false, isFavorite: false })
+    .values({ ...rest, name: `${rest.name} (Copy)`, isFounder: false, isFavorite: false, usageCount: 0, lastUsedAt: null })
     .returning();
 
   const originalTags = await getCharacterTags(existing.id);
@@ -282,24 +280,21 @@ router.post("/characters/:id/duplicate", async (req, res) => {
   res.status(201).json(serializeCharacter(duplicate, type, tags));
 });
 
-/* ── Archive toggle ──────────────────────────────────────────────── */
+/* ── Record use (frequency tracking) ─────────────────────────────── */
 
-router.patch("/characters/:id/archive", async (req, res) => {
-  const params = ToggleArchiveCharacterParams.safeParse({ id: Number(req.params.id) });
+router.post("/characters/:id/use", async (req, res) => {
+  const params = RecordCharacterUseParams.safeParse({ id: Number(req.params.id) });
   if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
   const [existing] = await db.select().from(charactersTable).where(eq(charactersTable.id, params.data.id));
   if (!existing) { res.status(404).json({ error: "Not found" }); return; }
-  const newStatus = existing.status === "active" ? "archived" : "active";
-  const [updated] = await db
+  // Atomic increment (usage_count = usage_count + 1) so concurrent /use calls
+  // can't lose updates via read-then-write. Usage tracking is intentionally
+  // decoupled from updatedAt so it never looks like the character was edited.
+  await db
     .update(charactersTable)
-    .set({ status: newStatus, updatedAt: new Date() })
-    .where(eq(charactersTable.id, params.data.id))
-    .returning();
-  const [type, tags] = await Promise.all([
-    resolveType(updated.typeId),
-    getCharacterTags(updated.id),
-  ]);
-  res.json(serializeCharacter(updated, type, tags));
+    .set({ usageCount: sql`${charactersTable.usageCount} + 1`, lastUsedAt: new Date() })
+    .where(eq(charactersTable.id, params.data.id));
+  res.status(204).send();
 });
 
 /* ── Favorite (pin) toggle ───────────────────────────────────────── */

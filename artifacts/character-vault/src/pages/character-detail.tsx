@@ -5,7 +5,7 @@ import {
   useGetMasterPrompt,
   useDeleteCharacter,
   useDuplicateCharacter,
-  useToggleArchiveCharacter,
+  useRecordCharacterUse,
   useToggleFavoriteCharacter,
   useUpdateCharacter,
   useListPrompts,
@@ -65,7 +65,6 @@ import {
   ArrowLeft,
   Edit,
   Copy,
-  Archive,
   ChevronDown,
   Trash2,
   Plus,
@@ -453,6 +452,11 @@ function CollapsibleSection({
   );
 }
 
+// Module-scoped so it survives React strict-mode remounts: maps characterId ->
+// timestamp of the last recorded use, used to debounce duplicate mount fires.
+const recentUseRecords = new Map<number, number>();
+const USE_DEDUPE_WINDOW_MS = 3000;
+
 export default function CharacterDetail() {
   const { id } = useParams<{ id: string }>();
   const characterId = Number(id);
@@ -477,8 +481,25 @@ export default function CharacterDetail() {
 
   const deleteMutation = useDeleteCharacter();
   const duplicateMutation = useDuplicateCharacter();
-  const archiveMutation = useToggleArchiveCharacter();
+  const recordUse = useRecordCharacterUse();
   const favoriteMutation = useToggleFavoriteCharacter();
+
+  // Record a "use" when a character is opened so the roster can auto-sort by
+  // frequency of use. The dedupe map is module-scoped (survives React
+  // strict-mode remounts, which a component-local ref would not) and uses a
+  // short time window so genuine revisits later still count.
+  useEffect(() => {
+    if (!characterId) return;
+    const now = Date.now();
+    const last = recentUseRecords.get(characterId);
+    if (last && now - last < USE_DEDUPE_WINDOW_MS) return;
+    recentUseRecords.set(characterId, now);
+    recordUse.mutate(
+      { id: characterId },
+      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() }) }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [characterId]);
   const createPrompt = useCreatePrompt();
   const deletePrompt = useDeletePrompt();
   const addImage = useAddCharacterImage();
@@ -650,16 +671,6 @@ export default function CharacterDetail() {
     });
   }
 
-  function handleArchive() {
-    archiveMutation.mutate({ id: characterId }, {
-      onSuccess: () => {
-        invalidateCharacter();
-        queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetCharacterStatsQueryKey() });
-      },
-    });
-  }
-
   function handleFavorite() {
     favoriteMutation.mutate({ id: characterId }, {
       onSuccess: () => {
@@ -679,7 +690,6 @@ export default function CharacterDetail() {
     if (character.tags && character.tags.length) {
       lines.push(`Tags: ${character.tags.map((t) => t.name).join(", ")}`);
     }
-    lines.push(`Status: ${character.status}`);
     if (character.age) lines.push(`Age: ${character.age}`);
     if (character.gender) lines.push(`Gender: ${character.gender}`);
     const section = (label: string, val?: string | null) => {
@@ -818,9 +828,6 @@ export default function CharacterDetail() {
                 Founder
               </Badge>
             )}
-            <Badge variant={character.status === "active" ? "default" : "secondary"} className="text-xs shrink-0">
-              {character.status}
-            </Badge>
             {character.type && (
               <Badge variant="outline" className="text-xs shrink-0 border-primary/40 text-primary">
                 {character.type.name}
@@ -871,10 +878,6 @@ export default function CharacterDetail() {
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem onSelect={handleDuplicate}>
                   <Copy className="h-4 w-4" /> Clone
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={handleArchive}>
-                  <Archive className="h-4 w-4" />
-                  {character.status === "active" ? "Archive" : "Unarchive"}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 {masterPrompt?.prompt && (

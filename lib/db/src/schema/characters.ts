@@ -2,8 +2,6 @@ import { pgTable, text, serial, timestamp, integer, pgEnum, unique, boolean } fr
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
-export const characterStatusEnum = pgEnum("character_status", ["active", "archived"]);
-
 export const promptTypeEnum = pgEnum("prompt_type", [
   "image_generator",
   "suno_music",
@@ -42,9 +40,10 @@ export const charactersTable = pgTable("characters", {
   elevenlabsPrompt: text("elevenlabs_prompt"),
   imagePrompt: text("image_prompt"),
   typeId: integer("type_id").references(() => characterTypesTable.id, { onDelete: "set null" }),
-  status: characterStatusEnum("status").notNull().default("active"),
   isFounder: boolean("is_founder").notNull().default(false),
   isFavorite: boolean("is_favorite").notNull().default(false),
+  usageCount: integer("usage_count").notNull().default(0),
+  lastUsedAt: timestamp("last_used_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

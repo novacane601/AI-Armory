@@ -175,9 +175,9 @@ const HELP: HelpCategory[] = [
         a: "Characters and images are saved when you confirm them with Save or the relevant action — look for the confirmation toast. The Armory keeps your roster between visits.",
       },
       {
-        q: "Can I delete or archive a character?",
-        a: "Open the character's detail page and use the ⋯ More menu in the header for Duplicate, Archive, and Delete. Archiving hides a character without erasing them; deleting is permanent.",
-        tip: "Archive instead of delete when you might want a character back later.",
+        q: "Can I delete or clone a character?",
+        a: "Open the character's detail page and use the ⋯ More menu in the header for Clone, Copy prompt, Export as text, and Delete. Deleting is permanent, so clone a character first if you want a variation to fall back on.",
+        tip: "Your most-used characters automatically rise to the top of the roster — pin a favorite with the star to keep it up top regardless.",
       },
       {
         q: "How do I get the best results from the Healer's advice?",

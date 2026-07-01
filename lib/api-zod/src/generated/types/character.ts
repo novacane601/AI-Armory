@@ -5,7 +5,6 @@
  * AI Armory API
  * OpenAPI spec version: 0.1.0
  */
-import type { CharacterStatus } from './characterStatus';
 import type { CharacterType } from './characterType';
 import type { Tag } from './tag';
 
@@ -48,7 +47,6 @@ export interface Character {
   elevenlabsPrompt?: string | null;
   /** @nullable */
   imagePrompt?: string | null;
-  status: CharacterStatus;
   createdAt: string;
   updatedAt: string;
 }

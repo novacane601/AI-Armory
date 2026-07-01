@@ -5,7 +5,6 @@
  * AI Armory API
  * OpenAPI spec version: 0.1.0
  */
-import type { CharacterDetailStatus } from './characterDetailStatus';
 import type { CharacterImage } from './characterImage';
 import type { CharacterType } from './characterType';
 import type { Prompt } from './prompt';
@@ -50,7 +49,6 @@ export interface CharacterDetail {
   elevenlabsPrompt?: string | null;
   /** @nullable */
   imagePrompt?: string | null;
-  status: CharacterDetailStatus;
   createdAt: string;
   updatedAt: string;
   images?: CharacterImage[];

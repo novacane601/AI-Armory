@@ -5,9 +5,7 @@
  * AI Armory API
  * OpenAPI spec version: 0.1.0
  */
-import type { ListCharactersStatus } from './listCharactersStatus';
 
 export type ListCharactersParams = {
 search?: string;
-status?: ListCharactersStatus;
 };

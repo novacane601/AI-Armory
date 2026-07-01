@@ -132,12 +132,6 @@ export default function Characters() {
                             className={`h-3.5 w-3.5 ${char.isFavorite ? "fill-amber-400 text-amber-400" : "text-muted-foreground/60"}`}
                           />
                         </button>
-                        <Badge
-                          variant={char.status === "active" ? "default" : "secondary"}
-                          className="text-[10px] px-1.5 py-0 h-4"
-                        >
-                          {char.status}
-                        </Badge>
                       </div>
                     </div>
                     {(char.age || char.gender) && (

@@ -527,8 +527,7 @@ export const DeleteTagParams = zod.object({
  * @summary List all characters
  */
 export const ListCharactersQueryParams = zod.object({
-  "search": zod.coerce.string().optional(),
-  "status": zod.enum(['active', 'archived']).optional()
+  "search": zod.coerce.string().optional()
 })
 
 export const ListCharactersResponseItem = zod.object({
@@ -563,7 +562,6 @@ export const ListCharactersResponseItem = zod.object({
   "klingPrompt": zod.string().nullish(),
   "elevenlabsPrompt": zod.string().nullish(),
   "imagePrompt": zod.string().nullish(),
-  "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -603,8 +601,6 @@ export const CreateCharacterBody = zod.object({
  */
 export const GetCharacterStatsResponse = zod.object({
   "total": zod.number(),
-  "active": zod.number(),
-  "archived": zod.number(),
   "recentCharacters": zod.array(zod.object({
   "id": zod.number(),
   "name": zod.string(),
@@ -637,10 +633,9 @@ export const GetCharacterStatsResponse = zod.object({
   "klingPrompt": zod.string().nullish(),
   "elevenlabsPrompt": zod.string().nullish(),
   "imagePrompt": zod.string().nullish(),
-  "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
-}))
+})).optional()
 })
 
 
@@ -683,7 +678,6 @@ export const GetCharacterResponse = zod.object({
   "klingPrompt": zod.string().nullish(),
   "elevenlabsPrompt": zod.string().nullish(),
   "imagePrompt": zod.string().nullish(),
-  "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
   "images": zod.array(zod.object({
@@ -769,7 +763,6 @@ export const UpdateCharacterResponse = zod.object({
   "klingPrompt": zod.string().nullish(),
   "elevenlabsPrompt": zod.string().nullish(),
   "imagePrompt": zod.string().nullish(),
-  "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -792,47 +785,10 @@ export const DuplicateCharacterParams = zod.object({
 
 
 /**
- * @summary Toggle archive status
+ * @summary Record a character use (increments usage frequency)
  */
-export const ToggleArchiveCharacterParams = zod.object({
+export const RecordCharacterUseParams = zod.object({
   "id": zod.coerce.number()
-})
-
-export const ToggleArchiveCharacterResponse = zod.object({
-  "id": zod.number(),
-  "name": zod.string(),
-  "isFounder": zod.boolean(),
-  "isFavorite": zod.boolean(),
-  "age": zod.string().nullish(),
-  "gender": zod.string().nullish(),
-  "typeId": zod.number().nullish(),
-  "type": zod.union([zod.object({
-  "id": zod.number(),
-  "name": zod.string(),
-  "isDefault": zod.boolean(),
-  "createdAt": zod.string()
-}),zod.null()]).optional(),
-  "tags": zod.array(zod.object({
-  "id": zod.number(),
-  "name": zod.string(),
-  "createdAt": zod.string()
-})),
-  "profileImageUrl": zod.string().nullish(),
-  "physicalAppearance": zod.string().nullish(),
-  "personalityTraits": zod.string().nullish(),
-  "backstory": zod.string().nullish(),
-  "voiceInfo": zod.string().nullish(),
-  "catchphrases": zod.string().nullish(),
-  "consistentFeatures": zod.string().nullish(),
-  "variableElements": zod.string().nullish(),
-  "sunoPrompt": zod.string().nullish(),
-  "chatgptPrompt": zod.string().nullish(),
-  "klingPrompt": zod.string().nullish(),
-  "elevenlabsPrompt": zod.string().nullish(),
-  "imagePrompt": zod.string().nullish(),
-  "status": zod.enum(['active', 'archived']),
-  "createdAt": zod.string(),
-  "updatedAt": zod.string()
 })
 
 
@@ -875,7 +831,6 @@ export const ToggleFavoriteCharacterResponse = zod.object({
   "klingPrompt": zod.string().nullish(),
   "elevenlabsPrompt": zod.string().nullish(),
   "imagePrompt": zod.string().nullish(),
-  "status": zod.enum(['active', 'archived']),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
