@@ -92,36 +92,12 @@ export const voiceProfilesTable = pgTable("voice_profiles", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const projectCategoryEnum = pgEnum("project_category", ["music", "podcast", "youtube", "story", "other"]);
-export const projectStatusEnum = pgEnum("project_status", ["project_active", "project_archived"]);
-
-export const projectsTable = pgTable("projects", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  description: text("description"),
-  category: projectCategoryEnum("category").notNull().default("other"),
-  status: text("status").notNull().default("active"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
-
-export const characterProjectsTable = pgTable("character_projects", {
-  id: serial("id").primaryKey(),
-  characterId: integer("character_id").notNull().references(() => charactersTable.id, { onDelete: "cascade" }),
-  projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-}, (t) => [unique().on(t.characterId, t.projectId)]);
-
 /* ── Zod schemas ─────────────────────────────────────────────────── */
-export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCharacterSchema = createInsertSchema(charactersTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCharacterImageSchema = createInsertSchema(characterImagesTable).omit({ id: true, createdAt: true });
 export const insertPromptSchema = createInsertSchema(promptsTable).omit({ id: true, createdAt: true, updatedAt: true });
 
 /* ── Types ───────────────────────────────────────────────────────── */
-export type Project = typeof projectsTable.$inferSelect;
-export type InsertProject = z.infer<typeof insertProjectSchema>;
-export type CharacterProject = typeof characterProjectsTable.$inferSelect;
 export type Character = typeof charactersTable.$inferSelect;
 export type InsertCharacter = z.infer<typeof insertCharacterSchema>;
 export type CharacterImage = typeof characterImagesTable.$inferSelect;

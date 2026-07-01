@@ -14,3 +14,4 @@
 - [Seam + editable derived text](feature-seam-and-derived-text.md) — "integrate external API later" = typed provider-not-configured seam → 503; auto-composed editable text needs isDirty flag so live updates don't clobber edits
 - [Collapsible section scope](collapsible-section-scope.md) — only collapse surfaces with 2+ stacked sections; leave single-content tabs (Voice/Timeline/Relationships) expanded
 - [Official Reference Images](official-reference-images.md) — "official" role = multi-valued canonical set; ALL officials (cap 8) passed to image generator, not a single primary
+- [Feature removal openapi orphans](feature-removal-openapi-orphans.md) — request-body schemas not named after the feature (e.g. AssignCharacterBody) survive a name-based grep; check generated output

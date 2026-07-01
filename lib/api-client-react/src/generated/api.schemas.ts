@@ -566,124 +566,6 @@ export interface VoiceProfileInput {
   sampleDialogue?: string;
 }
 
-export type ProjectCategory = typeof ProjectCategory[keyof typeof ProjectCategory];
-
-
-export const ProjectCategory = {
-  music: 'music',
-  podcast: 'podcast',
-  youtube: 'youtube',
-  story: 'story',
-  other: 'other',
-} as const;
-
-export type ProjectStatus = typeof ProjectStatus[keyof typeof ProjectStatus];
-
-
-export const ProjectStatus = {
-  active: 'active',
-  archived: 'archived',
-} as const;
-
-export interface Project {
-  id: number;
-  name: string;
-  /** @nullable */
-  description?: string | null;
-  category: ProjectCategory;
-  status: ProjectStatus;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type ProjectSummaryCategory = typeof ProjectSummaryCategory[keyof typeof ProjectSummaryCategory];
-
-
-export const ProjectSummaryCategory = {
-  music: 'music',
-  podcast: 'podcast',
-  youtube: 'youtube',
-  story: 'story',
-  other: 'other',
-} as const;
-
-export type ProjectSummaryStatus = typeof ProjectSummaryStatus[keyof typeof ProjectSummaryStatus];
-
-
-export const ProjectSummaryStatus = {
-  active: 'active',
-  archived: 'archived',
-} as const;
-
-export interface ProjectSummary {
-  id: number;
-  name: string;
-  /** @nullable */
-  description?: string | null;
-  category: ProjectSummaryCategory;
-  status: ProjectSummaryStatus;
-  characterCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type ProjectDetailCategory = typeof ProjectDetailCategory[keyof typeof ProjectDetailCategory];
-
-
-export const ProjectDetailCategory = {
-  music: 'music',
-  podcast: 'podcast',
-  youtube: 'youtube',
-  story: 'story',
-  other: 'other',
-} as const;
-
-export type ProjectDetailStatus = typeof ProjectDetailStatus[keyof typeof ProjectDetailStatus];
-
-
-export const ProjectDetailStatus = {
-  active: 'active',
-  archived: 'archived',
-} as const;
-
-export interface ProjectDetail {
-  id: number;
-  name: string;
-  /** @nullable */
-  description?: string | null;
-  category: ProjectDetailCategory;
-  status: ProjectDetailStatus;
-  createdAt: string;
-  updatedAt: string;
-  characters: CharacterDetail[];
-}
-
-export type ProjectInputCategory = typeof ProjectInputCategory[keyof typeof ProjectInputCategory];
-
-
-export const ProjectInputCategory = {
-  music: 'music',
-  podcast: 'podcast',
-  youtube: 'youtube',
-  story: 'story',
-  other: 'other',
-} as const;
-
-export type ProjectInputStatus = typeof ProjectInputStatus[keyof typeof ProjectInputStatus];
-
-
-export const ProjectInputStatus = {
-  active: 'active',
-  archived: 'archived',
-} as const;
-
-export interface ProjectInput {
-  name: string;
-  description?: string;
-  category?: ProjectInputCategory;
-  status?: ProjectInputStatus;
-}
-
 export interface Feedback {
   id: number;
   /** @nullable */
@@ -709,10 +591,6 @@ export interface FeedbackInput {
   bugs?: string;
   /** @minLength 1 */
   features?: string;
-}
-
-export interface AssignCharacterBody {
-  characterId: number;
 }
 
 export interface UploadUrlRequest {

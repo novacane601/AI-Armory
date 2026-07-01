@@ -7,8 +7,7 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import CharacterForm from "@/pages/character-form";
 import CharacterDetail from "@/pages/character-detail";
-import Projects from "@/pages/projects";
-import ProjectDetail from "@/pages/project-detail";
+import Characters from "@/pages/characters";
 import Settings from "@/pages/settings";
 import Healer from "@/pages/healer";
 import { Layout } from "@/components/layout";
@@ -40,8 +39,7 @@ function Router() {
           {(params) => <CharacterForm characterId={Number(params.id)} />}
         </Route>
         <Route path="/characters/:id" component={CharacterDetail} />
-        <Route path="/projects" component={Projects} />
-        <Route path="/projects/:id" component={ProjectDetail} />
+        <Route path="/characters" component={Characters} />
         <Route path="/settings" component={Settings} />
         <Route path="/healer" component={Healer} />
         <Route component={NotFound} />

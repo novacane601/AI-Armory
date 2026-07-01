@@ -8,7 +8,6 @@ import describeImageRouter from "./describe-image";
 import promptsRouter from "./prompts";
 import voiceProfileRouter from "./voice-profile";
 import storageRouter from "./storage";
-import projectsRouter from "./projects";
 import feedbackRouter from "./feedback";
 import typesTagsRouter from "./types-tags";
 import xcanResourcesRouter from "./xcan-resources";
@@ -23,7 +22,6 @@ const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(storageRouter);
-router.use(projectsRouter);
 router.use(feedbackRouter);
 router.use(typesTagsRouter);
 router.use(xcanResourcesRouter);

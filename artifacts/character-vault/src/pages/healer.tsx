@@ -51,18 +51,13 @@ const HELP: HelpCategory[] = [
     articles: [
       {
         q: "What is the AI Armory?",
-        a: "The Armory is your forge for AI characters. You craft a character once — their look, voice, personality, and backstory — then reuse them across images, prompts, and content projects with a consistent identity.",
+        a: "The Armory is your forge for AI characters. You craft a character once — their look, voice, personality, and backstory — then reuse them across images, prompts, and content with a consistent identity.",
         tip: "Think of each character as a reusable hero. Build them well once, summon them anywhere.",
       },
       {
         q: "How do I create my first character?",
         a: "Open the Dashboard and tap New Character. Fill in the Basics (name, age, type, tags), then expand Appearance to add a photo and description. The other sections are optional — you can return and refine them anytime.",
         example: "Name: Sir Aldric · Type: Knight · Tags: medieval, leader, brooding",
-      },
-      {
-        q: "What are Projects?",
-        a: "Projects group characters and content around a single body of work — a music video, a podcast, a story. Add characters to a project to keep a cast organized and ready to deploy.",
-        tip: "Start a project before you have all your characters. It gives your roster a home as it grows.",
       },
     ],
   },
@@ -143,7 +138,7 @@ const HELP: HelpCategory[] = [
     articles: [
       {
         q: "How should I organize a large cast?",
-        a: "Lean on Projects, Types, and Tags together. Group a cast in a Project, classify each member by Type, and tag shared traits so you can filter your roster instantly as it grows.",
+        a: "Lean on Types and Tags together. Classify each member by Type, and tag shared traits so you can filter your roster instantly as it grows.",
       },
     ],
   },
@@ -177,11 +172,7 @@ const HELP: HelpCategory[] = [
     articles: [
       {
         q: "Is my work saved automatically?",
-        a: "Characters, projects, and images are saved when you confirm them with Save or the relevant action — look for the confirmation toast. The Armory keeps your roster between visits.",
-      },
-      {
-        q: "Can I reuse one character across many projects?",
-        a: "Yes. A character is built once and can be added to as many projects as you like. Their profile, references, and Visual DNA travel with them.",
+        a: "Characters and images are saved when you confirm them with Save or the relevant action — look for the confirmation toast. The Armory keeps your roster between visits.",
       },
       {
         q: "Can I delete or archive a character?",

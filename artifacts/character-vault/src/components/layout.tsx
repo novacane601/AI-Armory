@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Castle, ScrollText, Wand2, Settings as SettingsIcon, Hammer } from "lucide-react";
+import { Castle, Users, Wand2, Settings as SettingsIcon, Hammer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShieldLogo } from "@/components/logo";
 
@@ -12,7 +12,7 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", icon: Castle, exact: true },
-  { href: "/projects", label: "Projects", icon: ScrollText },
+  { href: "/characters", label: "Characters", icon: Users },
   { href: "/healer", label: "Healer", icon: Wand2 },
   { href: "/settings", label: "Settings", icon: SettingsIcon },
 ];
