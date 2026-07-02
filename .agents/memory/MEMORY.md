@@ -15,5 +15,6 @@
 - [Collapsible section scope](collapsible-section-scope.md) — only collapse surfaces with 2+ stacked sections; leave single-content tabs (Voice/Timeline/Relationships) expanded
 - [Official Reference Images](official-reference-images.md) — "official" role = multi-valued canonical set; ALL officials (cap 8) passed to image generator, not a single primary
 - [Feature removal openapi orphans](feature-removal-openapi-orphans.md) — request-body schemas not named after the feature (e.g. AssignCharacterBody) survive a name-based grep; check generated output
+- [Create orchestration rollback](create-orchestration-rollback.md) — client create→attach-required-child flows must delete the parent if the required child step fails, or "failed" is a lie + broken record
 - [Character seed + duplicate flags](character-seed-and-duplicate-flags.md) — default-type seed must upsert (not seed-only-when-empty); duplicate route must explicitly reset new boolean flags (isFounder/isFavorite)
 - [Drizzle push TTY + usage tracking](drizzle-push-tty-and-usage-tracking.md) — drop+add in one push needs a TTY (apply DDL directly); use-tracking must increment atomically + dedupe via module-scoped map, not a component ref

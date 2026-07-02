@@ -4,12 +4,14 @@ import {
   useCreateCharacter,
   useGetCharacter,
   useUpdateCharacter,
+  useDeleteCharacter,
   useListCharacterTypes,
   useCreateCharacterType,
   useUpdateCharacterType,
   useDeleteCharacterType,
   useListTags,
   useDescribeImage,
+  useAddCharacterImage,
   useListCharacterImages,
   getListCharacterImagesQueryKey,
   getListCharactersQueryKey,
@@ -328,6 +330,114 @@ function ManageTypesDialog({
   );
 }
 
+/* ── Official Reference Images (create flow) ────────────────────── */
+
+function OfficialImagesUploader({
+  value,
+  onChange,
+  uploadFile,
+  isUploading,
+  max = 2,
+}: {
+  value: string[];
+  onChange: (urls: string[]) => void;
+  uploadFile: (file: File) => Promise<string | null>;
+  isUploading: boolean;
+  max?: number;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [urlInput, setUrlInput] = useState("");
+  const canAddMore = value.length < max;
+
+  const addUrl = () => {
+    const url = urlInput.trim();
+    if (!url || value.includes(url) || !canAddMore) return;
+    onChange([...value, url]);
+    setUrlInput("");
+  };
+
+  return (
+    <div className="space-y-3">
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={async (e) => {
+          const files = Array.from(e.target.files ?? []);
+          e.target.value = "";
+          if (!files.length) return;
+          let next = [...value];
+          for (const file of files) {
+            if (next.length >= max) break;
+            const url = await uploadFile(file);
+            if (url) next = [...next, url];
+          }
+          onChange(next);
+        }}
+      />
+
+      {value.length > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {value.map((url) => (
+            <div key={url} className="relative w-24 h-24 rounded-md overflow-hidden border border-border group">
+              <img src={url} alt="Reference" className="w-full h-full object-cover" />
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((u) => u !== url))}
+                className="absolute top-1 right-1 rounded-full bg-background/80 p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive hover:text-destructive-foreground"
+                aria-label="Remove image"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {canAddMore && (
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full gap-2"
+            onClick={() => fileRef.current?.click()}
+            disabled={isUploading}
+          >
+            {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            {isUploading ? "Uploading…" : value.length === 0 ? "Upload Photo" : "Add Another"}
+          </Button>
+          <div className="relative flex items-center gap-2">
+            <div className="flex-1 h-px bg-border" />
+            <span className="text-xs text-muted-foreground">or paste URL</span>
+            <div className="flex-1 h-px bg-border" />
+          </div>
+          <div className="flex gap-2">
+            <Input
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addUrl();
+                }
+              }}
+              placeholder="https://..."
+            />
+            <Button type="button" variant="outline" onClick={addUrl} disabled={!urlInput.trim()}>
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        </>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Add 1–2 clear photos of your character. AI Armory locks in their look automatically for consistent image generation.
+      </p>
+    </div>
+  );
+}
+
 /* ── Character Form ─────────────────────────────────────────────── */
 
 export default function CharacterForm({ characterId }: Props) {
@@ -345,7 +455,12 @@ export default function CharacterForm({ characterId }: Props) {
       }),
   });
   const describeImage = useDescribeImage();
+  const addImageMutation = useAddCharacterImage();
   const [manageTypesOpen, setManageTypesOpen] = useState(false);
+  // Official reference images collected during creation (attached after the
+  // character exists). Edit mode manages images from the detail Images tab.
+  const [officialImages, setOfficialImages] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const { data: existing } = useGetCharacter(characterId ?? 0, {
     query: { enabled: isEdit, queryKey: getGetCharacterQueryKey(characterId ?? 0) },
@@ -402,6 +517,7 @@ export default function CharacterForm({ characterId }: Props) {
 
   const createMutation = useCreateCharacter();
   const updateMutation = useUpdateCharacter();
+  const deleteCharacterMutation = useDeleteCharacter();
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   function handleChange(field: string, value: string) {
@@ -420,8 +536,10 @@ export default function CharacterForm({ characterId }: Props) {
   )[0];
   const describeImageUrl = (
     officialImage?.url ??
+    officialImages[0] ??
     firstUploadedImage?.url ??
-    form.profileImageUrl
+    form.profileImageUrl ??
+    ""
   ).trim();
 
   function handleDescribeFromImage() {
@@ -450,6 +568,8 @@ export default function CharacterForm({ characterId }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Guard against rapid double-submits beyond button disabling.
+    if (submitting || isSaving) return;
     if (!form.name.trim()) {
       toast({
         title: "Name required",
@@ -467,24 +587,31 @@ export default function CharacterForm({ characterId }: Props) {
       });
       return;
     }
-
-    const payload = {
-      name: form.name.trim(),
-      age: form.age || undefined,
-      gender: form.gender || undefined,
-      typeId: form.typeId ?? null,
-      tagNames: form.tagNames,
-      profileImageUrl: form.profileImageUrl || undefined,
-      physicalAppearance: form.physicalAppearance || undefined,
-      personalityTraits: form.personalityTraits || undefined,
-      backstory: form.backstory || undefined,
-      voiceInfo: form.voiceInfo || undefined,
-      catchphrases: form.catchphrases || undefined,
-      consistentFeatures: form.consistentFeatures || undefined,
-      variableElements: form.variableElements || undefined,
-    };
+    if (!form.physicalAppearance.trim()) {
+      toast({
+        title: "Description required",
+        description: "Add a short character description before saving.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     if (isEdit && characterId) {
+      const payload = {
+        name: form.name.trim(),
+        age: form.age || undefined,
+        gender: form.gender || undefined,
+        typeId: form.typeId ?? null,
+        tagNames: form.tagNames,
+        profileImageUrl: form.profileImageUrl || undefined,
+        physicalAppearance: form.physicalAppearance || undefined,
+        personalityTraits: form.personalityTraits || undefined,
+        backstory: form.backstory || undefined,
+        voiceInfo: form.voiceInfo || undefined,
+        catchphrases: form.catchphrases || undefined,
+        consistentFeatures: form.consistentFeatures || undefined,
+        variableElements: form.variableElements || undefined,
+      };
       updateMutation.mutate(
         { id: characterId, data: payload },
         {
@@ -506,25 +633,90 @@ export default function CharacterForm({ characterId }: Props) {
             }),
         }
       );
-    } else {
-      createMutation.mutate(
-        { data: payload },
-        {
-          onSuccess: (char) => {
-            queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
-            queryClient.invalidateQueries({ queryKey: getGetCharacterStatsQueryKey() });
-            navigate(`/characters/${char.id}`);
-          },
-          onError: (err) =>
-            toast({
-              title: "Couldn't create character",
-              description: err instanceof Error ? err.message : "Please try again.",
-              variant: "destructive",
-            }),
+      return;
+    }
+
+    // ── Create flow ──────────────────────────────────────────────
+    // Require at least one official reference image so Visual DNA can be
+    // auto-generated and image generation stays face-consistent.
+    if (officialImages.length === 0) {
+      toast({
+        title: "Reference image required",
+        description: "Add 1–2 official reference images so we can lock in the look.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const created = await createMutation.mutateAsync({
+        data: {
+          name: form.name.trim(),
+          // The first reference image doubles as the roster avatar.
+          profileImageUrl: officialImages[0],
+          physicalAppearance: form.physicalAppearance.trim(),
+          age: form.age || undefined,
+          gender: form.gender || undefined,
+          typeId: form.typeId ?? null,
+          tagNames: form.tagNames,
+          personalityTraits: form.personalityTraits || undefined,
+          backstory: form.backstory || undefined,
+          voiceInfo: form.voiceInfo || undefined,
+          catchphrases: form.catchphrases || undefined,
+          variableElements: form.variableElements || undefined,
+        },
+      });
+
+      // Attach the reference images as "official" so they anchor face/identity
+      // consistency in the generator. If this fails, roll back the just-created
+      // character — otherwise it would exist with no official image and image
+      // generation would be permanently broken for it.
+      try {
+        for (const url of officialImages) {
+          await addImageMutation.mutateAsync({ id: created.id, data: { url, role: "official" } });
         }
-      );
+      } catch (attachErr) {
+        try {
+          await deleteCharacterMutation.mutateAsync({ id: created.id });
+        } catch {
+          // Best-effort cleanup; surface the original attach error regardless.
+        }
+        throw attachErr;
+      }
+
+      // Auto-generate Visual DNA from the primary reference image so the user
+      // never has to configure it manually. Best-effort: a failure here must not
+      // block character creation.
+      try {
+        const res = await describeImage.mutateAsync({ data: { imageUrl: officialImages[0] } });
+        const dna = res?.description?.trim();
+        if (dna) {
+          await updateMutation.mutateAsync({ id: created.id, data: { consistentFeatures: dna } });
+        }
+      } catch {
+        // Visual DNA can be generated later from the character page.
+      }
+
+      queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getGetCharacterStatsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getListCharacterImagesQueryKey(created.id) });
+      queryClient.invalidateQueries({ queryKey: getGetMasterPromptQueryKey(created.id) });
+      toast({ title: "Character created", description: `${created.name} is ready in your vault.` });
+      navigate(`/characters/${created.id}`);
+    } catch (err) {
+      toast({
+        title: "Couldn't create character",
+        description: err instanceof Error ? err.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
     }
   }
+
+  const busy = submitting || isSaving || imageUploading;
+  const existingOfficialImages = characterImages.filter((img) => img.role === "official");
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -540,32 +732,154 @@ export default function CharacterForm({ characterId }: Props) {
             {isEdit ? "Edit Character" : "New Character"}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {isEdit ? "Update your character's profile" : "Add a new character to the vault"}
+            {isEdit
+              ? "Update your character's profile"
+              : "Three quick fields and you're done — takes under a minute."}
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <Accordion type="multiple" defaultValue={["basics", "appearance"]} className="space-y-4">
-          <AccordionItem value="basics" className="rounded-lg border bg-card px-4">
-            <AccordionTrigger className="hover:no-underline">
-              <div className="text-left">
-                <div className="text-base font-semibold">Basics</div>
-                <div className="text-xs text-muted-foreground font-normal">Name, age, type & tags</div>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="space-y-4">
+        {/* ── Essentials (required) ─────────────────────────────── */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">The Essentials</CardTitle>
+            <CardDescription>
+              AI Armory locks in your character's look automatically from these.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="name">Character Name <span className="text-destructive">*</span></Label>
+              <Input
+                id="name"
+                value={form.name}
+                onChange={(e) => handleChange("name", e.target.value)}
+                placeholder="e.g. character name"
+                required
+              />
+            </div>
+
+            {isEdit ? (
               <div className="space-y-2">
-                <Label htmlFor="name">Character Name <span className="text-destructive">*</span></Label>
+                <Label>Profile Image</Label>
+                <input
+                  ref={profileImageFileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!file) return;
+                    const url = await uploadFile(file);
+                    if (url) handleChange("profileImageUrl", url);
+                  }}
+                />
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="gap-2 flex-1"
+                    onClick={() => profileImageFileRef.current?.click()}
+                    disabled={imageUploading}
+                  >
+                    {imageUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                    {imageUploading ? "Reading…" : "Upload Photo"}
+                  </Button>
+                  {form.profileImageUrl && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleChange("profileImageUrl", "")}
+                      className="gap-1 text-muted-foreground"
+                    >
+                      <X className="h-4 w-4" />
+                      Clear
+                    </Button>
+                  )}
+                </div>
+                {form.profileImageUrl && (
+                  <div className="w-20 h-20 rounded-md overflow-hidden border border-border">
+                    <img src={form.profileImageUrl} alt="Profile preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className="relative flex items-center gap-2">
+                  <div className="flex-1 h-px bg-border" />
+                  <span className="text-xs text-muted-foreground">or paste URL</span>
+                  <div className="flex-1 h-px bg-border" />
+                </div>
                 <Input
-                  id="name"
-                  value={form.name}
-                  onChange={(e) => handleChange("name", e.target.value)}
-                  placeholder="e.g. character name"
-                  required
+                  id="profileImageUrl"
+                  value={form.profileImageUrl.startsWith("/api/storage") ? "" : form.profileImageUrl}
+                  onChange={(e) => handleChange("profileImageUrl", e.target.value)}
+                  placeholder="https://..."
+                  disabled={form.profileImageUrl.startsWith("/api/storage")}
+                />
+                {existingOfficialImages.length > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Reference images ({existingOfficialImages.length} official) are managed from the Images tab on the character page.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label>Official Reference Images <span className="text-destructive">*</span></Label>
+                <OfficialImagesUploader
+                  value={officialImages}
+                  onChange={setOfficialImages}
+                  uploadFile={uploadFile}
+                  isUploading={imageUploading}
+                  max={2}
                 />
               </div>
+            )}
 
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="physicalAppearance">
+                  Character Description <span className="text-destructive">*</span>
+                </Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 gap-1.5 text-xs text-primary"
+                  onClick={handleDescribeFromImage}
+                  disabled={!describeImageUrl || describeImage.isPending}
+                  title={describeImageUrl ? "Fill the description from your reference photo" : "Add a photo first"}
+                >
+                  {describeImage.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  {describeImage.isPending ? "Analyzing…" : "Describe from Photo"}
+                </Button>
+              </div>
+              <Textarea
+                id="physicalAppearance"
+                value={form.physicalAppearance}
+                onChange={(e) => handleChange("physicalAppearance", e.target.value)}
+                placeholder="Who is this character? Describe their look, vibe, and anything that makes them recognizable..."
+                rows={4}
+              />
+              <p className="text-xs text-muted-foreground">
+                A short description is all you need — or tap “Describe from Photo” to generate one.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* ── Additional Details (optional) ─────────────────────── */}
+        <Accordion type="single" collapsible className="space-y-4">
+          <AccordionItem value="additional" className="rounded-lg border bg-card px-4">
+            <AccordionTrigger className="hover:no-underline">
+              <div className="text-left">
+                <div className="text-base font-semibold">Additional Details (Optional)</div>
+                <div className="text-xs text-muted-foreground font-normal">
+                  Age, type, personality, voice & more — add these anytime
+                </div>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="space-y-6 pt-2">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="age">Age</Label>
@@ -645,128 +959,51 @@ export default function CharacterForm({ characterId }: Props) {
                   allTags={allTags}
                 />
               </div>
-            </AccordionContent>
-          </AccordionItem>
 
-          <AccordionItem value="appearance" className="rounded-lg border bg-card px-4">
-            <AccordionTrigger className="hover:no-underline">
-              <div className="text-left">
-                <div className="text-base font-semibold">Appearance</div>
-                <div className="text-xs text-muted-foreground font-normal">Photo & how the character looks</div>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Profile Image</Label>
-                <input
-                  ref={profileImageFileRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    // Reset so selecting the same file again still fires onChange.
-                    e.target.value = "";
-                    if (!file) return;
-                    const url = await uploadFile(file);
-                    if (url) handleChange("profileImageUrl", url);
-                  }}
-                />
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="gap-2 flex-1"
-                    onClick={() => profileImageFileRef.current?.click()}
-                    disabled={imageUploading}
-                  >
-                    {imageUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                    {imageUploading ? "Reading…" : "Upload Photo"}
-                  </Button>
-                  {form.profileImageUrl && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleChange("profileImageUrl", "")}
-                      className="gap-1 text-muted-foreground"
-                    >
-                      <X className="h-4 w-4" />
-                      Clear
-                    </Button>
-                  )}
-                </div>
-                {form.profileImageUrl && (
-                  <div className="w-20 h-20 rounded-md overflow-hidden border border-border">
-                    <img src={form.profileImageUrl} alt="Profile preview" className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="relative flex items-center gap-2">
-                  <div className="flex-1 h-px bg-border" />
-                  <span className="text-xs text-muted-foreground">or paste URL</span>
-                  <div className="flex-1 h-px bg-border" />
-                </div>
-                <Input
-                  id="profileImageUrl"
-                  value={form.profileImageUrl.startsWith("/api/storage") ? "" : form.profileImageUrl}
-                  onChange={(e) => handleChange("profileImageUrl", e.target.value)}
-                  placeholder="https://..."
-                  disabled={form.profileImageUrl.startsWith("/api/storage")}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full gap-2"
-                  onClick={handleDescribeFromImage}
-                  disabled={!describeImageUrl || describeImage.isPending}
-                  title={describeImageUrl ? "Analyze the photo and fill in observable appearance traits" : "Add a photo first"}
-                >
-                  {describeImage.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                  {describeImage.isPending ? "Analyzing…" : "Describe from Photo"}
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  {describeImageUrl
-                    ? `Analyzes the ${officialImage ? "official image" : "photo"} and fills in observable appearance traits only — edit freely before saving.`
-                    : "Add a photo above to auto-generate an objective description from it."}
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="physicalAppearance">Physical Appearance</Label>
+                <Label htmlFor="personalityTraits">Personality Traits</Label>
                 <Textarea
-                  id="physicalAppearance"
-                  value={form.physicalAppearance}
-                  onChange={(e) => handleChange("physicalAppearance", e.target.value)}
-                  placeholder="Describe their look — height, build, hair, clothing style, distinctive features..."
-                  rows={4}
-                />
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-
-          <AccordionItem value="visual-dna" className="rounded-lg border bg-card px-4">
-            <AccordionTrigger className="hover:no-underline">
-              <div className="text-left">
-                <div className="text-base font-semibold">Advanced Visual (Visual DNA)</div>
-                <div className="text-xs text-muted-foreground font-normal">Lock the look for consistent image generation</div>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="consistentFeatures">
-                  Visual DNA{" "}
-                  <span className="text-xs text-muted-foreground font-normal">(locked — never changes between images)</span>
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  The physical features <em>and</em> artistic style that must stay identical in every generated image. This is automatically included in all image-generation prompts.
-                </p>
-                <Textarea
-                  id="consistentFeatures"
-                  value={form.consistentFeatures}
-                  onChange={(e) => handleChange("consistentFeatures", e.target.value)}
-                  placeholder="e.g. Facial features, hair, beard, eye color, skin tone — plus art style (photorealistic, cinematic lighting, color grade). Kept identical across every image."
+                  id="personalityTraits"
+                  value={form.personalityTraits}
+                  onChange={(e) => handleChange("personalityTraits", e.target.value)}
+                  placeholder="e.g. Confident, loyal, has a dark sense of humor, never backs down from a challenge..."
                   rows={3}
                 />
               </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="backstory">Backstory</Label>
+                <Textarea
+                  id="backstory"
+                  value={form.backstory}
+                  onChange={(e) => handleChange("backstory", e.target.value)}
+                  placeholder="Their history, origin, what shaped them..."
+                  rows={5}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="voiceInfo">Voice Information</Label>
+                <Textarea
+                  id="voiceInfo"
+                  value={form.voiceInfo}
+                  onChange={(e) => handleChange("voiceInfo", e.target.value)}
+                  placeholder="Voice type, accent, speaking style, ElevenLabs voice ID..."
+                  rows={3}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="catchphrases">Catchphrases</Label>
+                <Textarea
+                  id="catchphrases"
+                  value={form.catchphrases}
+                  onChange={(e) => handleChange("catchphrases", e.target.value)}
+                  placeholder="Signature lines they repeat, how they greet people, their verbal tics..."
+                  rows={3}
+                />
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="variableElements">
                   Variable Styling{" "}
@@ -780,68 +1017,25 @@ export default function CharacterForm({ characterId }: Props) {
                   rows={2}
                 />
               </div>
-            </AccordionContent>
-          </AccordionItem>
 
-          <AccordionItem value="personality" className="rounded-lg border bg-card px-4">
-            <AccordionTrigger className="hover:no-underline">
-              <div className="text-left">
-                <div className="text-base font-semibold">Personality & Story</div>
-                <div className="text-xs text-muted-foreground font-normal">Who they are inside</div>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="personalityTraits">Personality Traits</Label>
-                <Textarea
-                  id="personalityTraits"
-                  value={form.personalityTraits}
-                  onChange={(e) => handleChange("personalityTraits", e.target.value)}
-                  placeholder="e.g. Confident, loyal, has a dark sense of humor, never backs down from a challenge..."
-                  rows={3}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="backstory">Backstory</Label>
-                <Textarea
-                  id="backstory"
-                  value={form.backstory}
-                  onChange={(e) => handleChange("backstory", e.target.value)}
-                  placeholder="Their history, origin, what shaped them..."
-                  rows={5}
-                />
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-
-          <AccordionItem value="voice" className="rounded-lg border bg-card px-4">
-            <AccordionTrigger className="hover:no-underline">
-              <div className="text-left">
-                <div className="text-base font-semibold">Voice & Phrases</div>
-                <div className="text-xs text-muted-foreground font-normal">How they sound and speak</div>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="voiceInfo">Voice Information</Label>
-                <Textarea
-                  id="voiceInfo"
-                  value={form.voiceInfo}
-                  onChange={(e) => handleChange("voiceInfo", e.target.value)}
-                  placeholder="Voice type, accent, speaking style, ElevenLabs voice ID..."
-                  rows={3}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="catchphrases">Catchphrases</Label>
-                <Textarea
-                  id="catchphrases"
-                  value={form.catchphrases}
-                  onChange={(e) => handleChange("catchphrases", e.target.value)}
-                  placeholder="Signature lines they repeat, how they greet people, their verbal tics..."
-                  rows={3}
-                />
-              </div>
+              {isEdit && (
+                <div className="space-y-2 rounded-md border border-dashed border-border p-3">
+                  <Label htmlFor="consistentFeatures">
+                    Visual DNA{" "}
+                    <span className="text-xs text-muted-foreground font-normal">(auto-generated — locked across images)</span>
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    AI Armory generates this from the reference images to keep the look consistent. Edit only if you want to fine-tune it.
+                  </p>
+                  <Textarea
+                    id="consistentFeatures"
+                    value={form.consistentFeatures}
+                    onChange={(e) => handleChange("consistentFeatures", e.target.value)}
+                    placeholder="Auto-generated from reference images."
+                    rows={3}
+                  />
+                </div>
+              )}
             </AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -850,9 +1044,15 @@ export default function CharacterForm({ characterId }: Props) {
           <Link href={isEdit && characterId ? `/characters/${characterId}` : "/"}>
             <Button variant="outline" type="button">Cancel</Button>
           </Link>
-          <Button type="submit" disabled={isSaving || imageUploading} className="gap-2">
-            {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {imageUploading ? "Uploading photo…" : isEdit ? "Save Changes" : "Create Character"}
+          <Button type="submit" disabled={busy} className="gap-2">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {imageUploading
+              ? "Uploading photo…"
+              : submitting
+                ? "Creating…"
+                : isEdit
+                  ? "Save Changes"
+                  : "Create Character"}
           </Button>
         </div>
       </form>
